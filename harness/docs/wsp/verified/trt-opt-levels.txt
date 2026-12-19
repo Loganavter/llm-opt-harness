@@ -1,0 +1,248 @@
+# TensorRT builder optimization level 3 vs 5: build time vs runtime per architecture/config/shape.
+#
+# Binding (first row; every row carries its own): NVIDIA GeForce RTX 4060 Ti (CC 8.9), TensorRT 10.12.0.36, torch 2.9.0+cu130, CUDA 13.0.
+# Sessions: ['t-2026-12-13T23:45:43', 't-2026-12-13T23:46:48', 't-2026-12-13T23:49:13', 't-2026-12-14T05:50:17', 't-2026-12-14T09:53:55'].
+# Inputs: real frames - /workspace/user/Videos/batch1/clip1.mov @1440x1080 t=[10, 80, 160, 240, 320, 390]s; each cell resizes bank frame 0 (rife: frames 0->1) to its shape.
+# Method: shipped build path per lane (TorchTensorRTHandler fp16 tiling-full avg_timing_iters=8 static shape; InterpolateRifeTorch static shape), one subprocess
+# per (row, shape) cell, both levels built there, A/A identity gate (same engine twice, same
+# input, byte-equal output), then 6 interleaved rounds x 10 calls on CUDA events
+# (rife: wall time of __call__ consumption), median of rounds 2+ (round 1 discarded).
+# Decision rule (policy, not a measurement): recommend level 5 only where its median runtime
+# beats level 3 by >= 10%; otherwise level 3 (the build time is the tiebreak).
+#
+# lane arch/config | checkpoint | shape | build3_s | build5_s | ms3 | ms5 | delta% (5 vs 3) | A/A | recommend
+# wild ESRGAN/64nf23nb | 4x-eula-anifilm-v1.pth | 854x480 | 197.9 | 1693.2 | 524.65 | 416.70 | +20.6% | pass | 5 params=16700867
+# wild ESRGAN/64nf23nb | 4x-eula-anifilm-v1.pth | 1280x720 | 404.9 | 3777.9 | 1169.50 | 899.72 | +23.1% | pass | 5 params=16700867
+# wild ESRGAN/64nf23nb | 4x-eula-anifilm-v1.pth | 160x120 | 64.5 | 216.9 | 19.95 | 17.57 | +11.9% | pass | 5 params=16700867
+# wild ESRGAN/64nf23nb | 4x-eula-anifilm-v1.pth | 1920x1080 | ERROR: 
+# wild ESRGAN/32nf12nb | 4x-NMKD-YandereNeo.pth | 854x480 | 127.0 | 903.9 | 202.46 | 149.85 | +26.0% | pass | 5 params=5022595
+# wild ESRGAN/32nf12nb | 4x-NMKD-YandereNeo.pth | 1280x720 | 231.8 | 1549.5 | 446.69 | 356.24 | +20.2% | pass | 5 params=5022595
+# wild ESRGAN/32nf12nb | 4x-NMKD-YandereNeo.pth | 160x120 | 53.5 | 122.1 | 7.86 | 6.60 | +16.0% | pass | 5 params=5022595
+# wild Compact/64nf16nc | 2x_AnimeJaNai_V2_Compact_36k.pth | 854x480 | 5.5 | 29.9 | 16.21 | 9.55 | +41.1% | pass | 5 params=603532
+# wild Compact/64nf16nc | 2x_AnimeJaNai_V2_Compact_36k.pth | 1280x720 | 5.5 | 38.5 | 37.52 | 20.01 | +46.7% | pass | 5 params=603532
+# wild Compact/64nf16nc | 2x_AnimeJaNai_V2_Compact_36k.pth | 160x120 | 26.0 | 21.2 | 0.68 | 0.49 | +28.0% | pass | 5 params=603532
+# wild Compact/64nf16nc | 2x_AnimeJaNai_V2_Compact_36k.pth | 1920x1080 | 127.4 | 101.4 | 81.02 | 46.83 | +42.2% | pass | 5 params=603532
+# wild Compact/small-0.6M | 2x_OpenProteus_Compact_i2_70K.pth | 854x480 | 2.8 | 46.4 | 17.41 | 9.94 | +42.9% | pass | 5 params=603532
+# wild Compact/small-0.6M | 2x_OpenProteus_Compact_i2_70K.pth | 1280x720 | 5.5 | 44.4 | 37.41 | 20.59 | +45.0% | pass | 5 params=603532
+# wild Compact/small-0.6M | 2x_OpenProteus_Compact_i2_70K.pth | 160x120 | 5.3 | 18.3 | 0.68 | 0.49 | +28.0% | pass | 5 params=603532
+# wild Compact/24nf8nc | 2x-SuperUltraCompact-Pretrain.pth | 854x480 | 23.7 | 28.0 | 3.07 | 2.60 | +15.4% | pass | 5 params=46236
+# wild Compact/24nf8nc | 2x-SuperUltraCompact-Pretrain.pth | 1280x720 | 31.4 | 39.8 | 7.61 | 7.15 | +6.0% | pass | 3 params=46236
+# wild Compact/24nf8nc | 2x-SuperUltraCompact-Pretrain.pth | 160x120 | 18.2 | 12.0 | 0.19 | 0.14 | +28.9% | pass | 5 params=46236
+# wild SPAN/48nf | 2x_AniSD_G6i1_SPAN_215K.pth | 854x480 | 63.3 | 59.5 | 12.26 | 12.26 | -0.0% | pass | 3 params=2221140
+# wild SPAN/48nf | 2x_AniSD_G6i1_SPAN_215K.pth | 1280x720 | 101.9 | 99.1 | 27.32 | 27.32 | -0.0% | pass | 3 params=2221140
+# wild SPAN/48nf | 2x_AniSD_G6i1_SPAN_215K.pth | 160x120 | 36.3 | 41.1 | 0.67 | 0.60 | +9.5% | pass | 3 params=2221140
+# wild SPAN/48nf | 2x_AniSD_G6i1_SPAN_215K.pth | 1920x1080 | 192.0 | 194.2 | 61.67 | 61.78 | -0.2% | pass | 3 params=2221140
+# wild SPAN/DeH264-2.6M | 1x_DeH264_SPAN.safetensors | 854x480 | 62.0 | 66.5 | 16.75 | 16.75 | +0.0% | pass | 3 params=2600859
+# wild SPAN/DeH264-2.6M | 1x_DeH264_SPAN.safetensors | 1280x720 | 100.8 | 109.3 | 36.99 | 37.07 | -0.2% | pass | 3 params=2600859
+# wild SPAN/DeH264-2.6M | 1x_DeH264_SPAN.safetensors | 160x120 | 33.5 | 42.9 | 0.89 | 0.67 | +24.6% | pass | 5 params=2600859
+# wild DAT/medium-s64 | 4xTextureDAT2_otf.pth | 854x480 | ERROR: must be registered as buffers using the `register_buffer` API (https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_buffer).
+# wild DAT/medium-s64 | 4xTextureDAT2_otf.pth | 1280x720 | ERROR: RuntimeError: Input type (c10::Half) and bias type (float) should be the same
+# wild DAT/medium-s64 | 4xTextureDAT2_otf.pth | 160x120 | ERROR: RuntimeError: Input type (c10::Half) and bias type (float) should be the same
+# wild SwinIR/Medium-s64w8 | 003_realSR_BSRGAN_DFO_s64w8_SwinIR-M_x4_GAN.pth | 854x480 | ERROR: must be registered as buffers using the `register_buffer` API (https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_buffer).
+# wild SwinIR/Medium-s64w8 | 003_realSR_BSRGAN_DFO_s64w8_SwinIR-M_x4_GAN.pth | 1280x720 | ERROR: must be registered as buffers using the `register_buffer` API (https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_buffer).
+# wild SwinIR/Medium-s64w8 | 003_realSR_BSRGAN_DFO_s64w8_SwinIR-M_x4_GAN.pth | 160x120 | ERROR: must be registered as buffers using the `register_buffer` API (https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_buffer).
+# wild SwinIR/Small-s64w8 | 002_lightweightSR_DIV2K_s64w8_SwinIR-S_x4.pth | 854x480 | ERROR: must be registered as buffers using the `register_buffer` API (https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_buffer).
+# wild SwinIR/Small-s64w8 | 002_lightweightSR_DIV2K_s64w8_SwinIR-S_x4.pth | 1280x720 | ERROR: must be registered as buffers using the `register_buffer` API (https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_buffer).
+# wild SwinIR/Small-s64w8 | 002_lightweightSR_DIV2K_s64w8_SwinIR-S_x4.pth | 160x120 | ERROR: must be registered as buffers using the `register_buffer` API (https://pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.register_buffer).
+# wild OmniSR/64nf5nr | 4x-OmniSR-DIV2K.pth | 854x480 | 2525.9 | 2636.9 | 275.64 | 278.10 | -0.9% | pass | 3 params=805376
+# wild OmniSR/64nf5nr | 4x-OmniSR-DIV2K.pth | 1280x720 | ERROR: ror: Expected hasRecord("version") to be true, but got false.  (Could this error message be improved?  If so, please report an enhancement request to PyTorch.)
+# wild OmniSR/64nf5nr | 4x-OmniSR-DIV2K.pth | 160x120 | ERROR: ror: Expected hasRecord("version") to be true, but got false.  (Could this error message be improved?  If so, please report an enhancement request to PyTorch.)
+# wild PLKSR/catalog-1x | 1xDeH264_realplksr.pth | 854x480 | 120.3 | 191.1 | 179.27 | 176.67 | +1.5% | pass | 3 params=7366595
+# wild PLKSR/catalog-1x | 1xDeH264_realplksr.pth | 1280x720 | 206.4 | 303.8 | 408.19 | 396.22 | +2.9% | pass | 3 params=7366595
+# wild PLKSR/catalog-1x | 1xDeH264_realplksr.pth | 160x120 | 55.1 | 137.7 | 7.05 | 6.59 | +6.6% | pass | 3 params=7366595
+# creator DRUNet/only | drunet_color.pth | 854x480 | 66.5 | 766.5 | 27.27 | 27.54 | -1.0% | pass | 3 params=32640960
+# creator DRUNet/only | drunet_color.pth | 1280x720 | 108.3 | 983.2 | 62.19 | 62.13 | +0.1% | pass | 3 params=32640960
+# creator DRUNet/only | drunet_color.pth | 160x120 | 36.9 | 52.4 | 1.75 | 1.80 | -3.0% | pass | 3 params=32640960
+# creator DRUNet/only | drunet_color.pth | 1920x1080 | 205.8 | 2160.8 | 138.10 | 138.03 | +0.0% | pass | 3 params=32640960
+# creator DnCNN/only | dncnn_color_blind.pth | 854x480 | 32.5 | 136.9 | 9.41 | 9.47 | -0.7% | pass | 3 params=671107
+# creator DnCNN/only | dncnn_color_blind.pth | 1280x720 | 39.1 | 165.2 | 21.35 | 20.95 | +1.9% | pass | 3 params=671107
+# creator DnCNN/only | dncnn_color_blind.pth | 160x120 | 27.8 | 15.0 | 0.53 | 0.52 | +2.6% | pass | 3 params=671107
+# creator SCUNet/only | scunet_color_real_psnr.pth | 854x480 | 1276.2 | 1022.3 | 96.03 | 175.86 | -83.1% | pass | 3 params=17946072
+# rife RIFE/4.6 | rife4.6.pkl | 854x480 | 26.4 | 56.3 | 1.81 | 1.81 | +0.2% | pass | 3 (detected RIFE46)
+#
+# NOT RUN (the run was stopped before completion; resume by rerunning the script - done cells skip, raw rows persist):
+#   creator:SCUNet:only:scunet_color_real_psnr.pth@1280x720
+#   creator:SCUNet:only:scunet_color_real_psnr.pth@160x120
+#   creator:SCUNet:only:scunet_color_real_psnr.pth@1920x1080
+#   creator:NAFNet:only:nafnet_gopro1x.pth@854x480
+#   creator:NAFNet:only:nafnet_gopro1x.pth@1280x720
+#   creator:NAFNet:only:nafnet_gopro1x.pth@160x120
+#   creator:NAFNet:only:nafnet_gopro1x.pth@1920x1080
+#   creator:RTMoSR:only:1xDeH264_RTMoSR.pth@854x480
+#   creator:RTMoSR:only:1xDeH264_RTMoSR.pth@1280x720
+#   creator:RTMoSR:only:1xDeH264_RTMoSR.pth@160x120
+#   creator:SuperUltraCompact:only:deH264_SuperUltraCompact.safetensors@854x480
+#   creator:SuperUltraCompact:only:deH264_SuperUltraCompact.safetensors@1280x720
+#   creator:SuperUltraCompact:only:deH264_SuperUltraCompact.safetensors@160x120
+#   rife:RIFE:4.6:rife4.6.pkl@1280x720
+#   rife:RIFE:4.7:rife4.7.pkl@854x480
+#   rife:RIFE:4.7:rife4.7.pkl@1280x720
+#   rife:RIFE:4.13:rife4.15.pkl@854x480
+#   rife:RIFE:4.13:rife4.15.pkl@1280x720
+#   rife:RIFE:4.21:rife4.22.pkl@854x480
+#   rife:RIFE:4.21:rife4.22.pkl@1280x720
+#   rife:RIFE:4.22-lite:rife4.22-lite.pkl@854x480
+#   rife:RIFE:4.22-lite:rife4.22-lite.pkl@1280x720
+#   rife:RIFE:4.25:rife4.25.pkl@854x480
+#   rife:RIFE:4.25:rife4.25.pkl@1280x720
+#   rife:RIFE:4.25-heavy:rife4.26.heavy.pkl@854x480
+#   rife:RIFE:4.25-heavy:rife4.26.heavy.pkl@1280x720
+#
+# NOT checked (uncovered scope): level 4 (only the 3 and 5 endpoints are measured); other GPU
+# generations (magnitudes/build times are per-SM; the per-architecture/config decision is the
+# transfer hypothesis, spot-checks pending); fp32/int8; dynamic-shape engines; shapes other than
+# 854x480 / 1280x720 / 160x120 tile / 1920x1080 spot rows; wild configs beyond the measured ladder
+# (they interpolate between the measured endpoints, they are not measured); RIFE 4.20 class (no
+# checkpoint in the app catalog); TemporalSPAN (no catalog entry); GMFSS/GIMM/IFRNet (no TRT
+# build in the shipped path - 'TensorRT is not implemented yet' fallback to PyTorch); ESRGAN+ /
+# SPSR / CUGAN / tSCUNet wild tags (spandrel has no such architectures; a checkpoint filed under
+# them would surface as an error or aa-fail row above, not silently pass); scene-change nets;
+# ONNX and NCNN lanes (no TRT builder). App default stays 5 until this map is read.
+#
+# Run: python3 -m harness.cli check harness/docs/wsp/verified/trt-opt-levels.txt \
+#        --records harness/docs/wsp/verified/records/trt-opt-levels.jsonl
+# generated by harness.emit - populations are item-set hashes, not labels
+@claim TL001 197.871 s "checkpoint-shape [85878781d77a94f4] n=1" measured
+@claim TL002 524.654 ms "checkpoint-shape [85878781d77a94f4] n=1" measured
+@claim TL003 1693.214 s "checkpoint-shape [91ef868a326224aa] n=1" measured
+@claim TL004 416.698 ms "checkpoint-shape [91ef868a326224aa] n=1" measured
+@claim TL005 404.923 s "checkpoint-shape [d6b906232c1671bb] n=1" measured
+@claim TL006 1169.504 ms "checkpoint-shape [d6b906232c1671bb] n=1" measured
+@claim TL007 3777.941 s "checkpoint-shape [645b11d95925b468] n=1" measured
+@claim TL008 899.718 ms "checkpoint-shape [645b11d95925b468] n=1" measured
+@claim TL009 64.521 s "checkpoint-shape [6756de4364285322] n=1" measured
+@claim TL010 19.952 ms "checkpoint-shape [6756de4364285322] n=1" measured
+@claim TL011 216.867 s "checkpoint-shape [445db93fc1cf8ddc] n=1" measured
+@claim TL012 17.572 ms "checkpoint-shape [445db93fc1cf8ddc] n=1" measured
+@claim TL013 127.019 s "checkpoint-shape [a909335b62a03a7e] n=1" measured
+@claim TL014 202.46 ms "checkpoint-shape [a909335b62a03a7e] n=1" measured
+@claim TL015 903.896 s "checkpoint-shape [7d79412d9cab2086] n=1" measured
+@claim TL016 149.847 ms "checkpoint-shape [7d79412d9cab2086] n=1" measured
+@claim TL017 231.829 s "checkpoint-shape [5ca5f7e663ba97a6] n=1" measured
+@claim TL018 446.687 ms "checkpoint-shape [5ca5f7e663ba97a6] n=1" measured
+@claim TL019 1549.465 s "checkpoint-shape [2c450a4dfebbd8cd] n=1" measured
+@claim TL020 356.238 ms "checkpoint-shape [2c450a4dfebbd8cd] n=1" measured
+@claim TL021 53.467 s "checkpoint-shape [76b28b343cdf96c8] n=1" measured
+@claim TL022 7.861 ms "checkpoint-shape [76b28b343cdf96c8] n=1" measured
+@claim TL023 122.097 s "checkpoint-shape [32c9930392cadad9] n=1" measured
+@claim TL024 6.604 ms "checkpoint-shape [32c9930392cadad9] n=1" measured
+@claim TL025 5.453 s "checkpoint-shape [eb53136a2f29e0ec] n=1" measured
+@claim TL026 16.213 ms "checkpoint-shape [eb53136a2f29e0ec] n=1" measured
+@claim TL027 29.921 s "checkpoint-shape [c8bcda3892aa8760] n=1" measured
+@claim TL028 9.555 ms "checkpoint-shape [c8bcda3892aa8760] n=1" measured
+@claim TL029 5.476 s "checkpoint-shape [78c467d5940ec867] n=1" measured
+@claim TL030 37.521 ms "checkpoint-shape [78c467d5940ec867] n=1" measured
+@claim TL031 38.534 s "checkpoint-shape [d330eebcf8cf904f] n=1" measured
+@claim TL032 20.007 ms "checkpoint-shape [d330eebcf8cf904f] n=1" measured
+@claim TL033 26.027 s "checkpoint-shape [73f76064aa7820e6] n=1" measured
+@claim TL034 0.675 ms "checkpoint-shape [73f76064aa7820e6] n=1" measured
+@claim TL035 21.204 s "checkpoint-shape [af5fb985f5b686c0] n=1" measured
+@claim TL036 0.486 ms "checkpoint-shape [af5fb985f5b686c0] n=1" measured
+@claim TL037 127.374 s "checkpoint-shape [26cf80680fdd3894] n=1" measured
+@claim TL038 81.024 ms "checkpoint-shape [26cf80680fdd3894] n=1" measured
+@claim TL039 101.439 s "checkpoint-shape [d63ef9cf3e20040b] n=1" measured
+@claim TL040 46.831 ms "checkpoint-shape [d63ef9cf3e20040b] n=1" measured
+@claim TL041 2.769 s "checkpoint-shape [cefd42a4e90a9e59] n=1" measured
+@claim TL042 17.408 ms "checkpoint-shape [cefd42a4e90a9e59] n=1" measured
+@claim TL043 46.404 s "checkpoint-shape [1d4a0bff8f5b5ceb] n=1" measured
+@claim TL044 9.942 ms "checkpoint-shape [1d4a0bff8f5b5ceb] n=1" measured
+@claim TL045 5.493 s "checkpoint-shape [d0b4b90cd85d4570] n=1" measured
+@claim TL046 37.415 ms "checkpoint-shape [d0b4b90cd85d4570] n=1" measured
+@claim TL047 44.422 s "checkpoint-shape [93d30fbca30dfa39] n=1" measured
+@claim TL048 20.587 ms "checkpoint-shape [93d30fbca30dfa39] n=1" measured
+@claim TL049 5.313 s "checkpoint-shape [8f41e55544fc076b] n=1" measured
+@claim TL050 0.675 ms "checkpoint-shape [8f41e55544fc076b] n=1" measured
+@claim TL051 18.278 s "checkpoint-shape [aa3148cda1720508] n=1" measured
+@claim TL052 0.486 ms "checkpoint-shape [aa3148cda1720508] n=1" measured
+@claim TL053 23.743 s "checkpoint-shape [2c9398ba559779e7] n=1" measured
+@claim TL054 3.069 ms "checkpoint-shape [2c9398ba559779e7] n=1" measured
+@claim TL055 27.956 s "checkpoint-shape [e1a2f85854ca1a14] n=1" measured
+@claim TL056 2.597 ms "checkpoint-shape [e1a2f85854ca1a14] n=1" measured
+@claim TL057 31.428 s "checkpoint-shape [9121b47a462d6f30] n=1" measured
+@claim TL058 7.606 ms "checkpoint-shape [9121b47a462d6f30] n=1" measured
+@claim TL059 39.844 s "checkpoint-shape [5d69ebe25c8fa61b] n=1" measured
+@claim TL060 7.146 ms "checkpoint-shape [5d69ebe25c8fa61b] n=1" measured
+@claim TL061 18.172 s "checkpoint-shape [bbb10e89c433a9bd] n=1" measured
+@claim TL062 0.194 ms "checkpoint-shape [bbb10e89c433a9bd] n=1" measured
+@claim TL063 12.008 s "checkpoint-shape [286e6a55196b6f13] n=1" measured
+@claim TL064 0.138 ms "checkpoint-shape [286e6a55196b6f13] n=1" measured
+@claim TL065 63.29 s "checkpoint-shape [2ce5527fbb1a931c] n=1" measured
+@claim TL066 12.259 ms "checkpoint-shape [2ce5527fbb1a931c] n=1" measured
+@claim TL067 59.51 s "checkpoint-shape [e3cb10c0f05ef54b] n=1" measured
+@claim TL068 12.26 ms "checkpoint-shape [e3cb10c0f05ef54b] n=1" measured
+@claim TL069 101.921 s "checkpoint-shape [928daecb9aaa5630] n=1" measured
+@claim TL070 27.321 ms "checkpoint-shape [928daecb9aaa5630] n=1" measured
+@claim TL071 99.083 s "checkpoint-shape [6b0068b436880168] n=1" measured
+@claim TL072 27.323 ms "checkpoint-shape [6b0068b436880168] n=1" measured
+@claim TL073 36.292 s "checkpoint-shape [12c972c4596ffa69] n=1" measured
+@claim TL074 0.666 ms "checkpoint-shape [12c972c4596ffa69] n=1" measured
+@claim TL075 41.057 s "checkpoint-shape [91d97c81a86b771c] n=1" measured
+@claim TL076 0.603 ms "checkpoint-shape [91d97c81a86b771c] n=1" measured
+@claim TL077 192.031 s "checkpoint-shape [026c2ca89c8cec1a] n=1" measured
+@claim TL078 61.674 ms "checkpoint-shape [026c2ca89c8cec1a] n=1" measured
+@claim TL079 194.198 s "checkpoint-shape [d7010cae1b81f741] n=1" measured
+@claim TL080 61.784 ms "checkpoint-shape [d7010cae1b81f741] n=1" measured
+@claim TL081 61.966 s "checkpoint-shape [a226e480e9752da4] n=1" measured
+@claim TL082 16.753 ms "checkpoint-shape [a226e480e9752da4] n=1" measured
+@claim TL083 66.527 s "checkpoint-shape [960f7e8eeb4a45c3] n=1" measured
+@claim TL084 16.746 ms "checkpoint-shape [960f7e8eeb4a45c3] n=1" measured
+@claim TL085 100.815 s "checkpoint-shape [65e250e0291e43c1] n=1" measured
+@claim TL086 36.992 ms "checkpoint-shape [65e250e0291e43c1] n=1" measured
+@claim TL087 109.333 s "checkpoint-shape [c64390123349563c] n=1" measured
+@claim TL088 37.068 ms "checkpoint-shape [c64390123349563c] n=1" measured
+@claim TL089 33.477 s "checkpoint-shape [fd7185bb5a22e1d5] n=1" measured
+@claim TL090 0.891 ms "checkpoint-shape [fd7185bb5a22e1d5] n=1" measured
+@claim TL091 42.918 s "checkpoint-shape [d53bafb87befa836] n=1" measured
+@claim TL092 0.672 ms "checkpoint-shape [d53bafb87befa836] n=1" measured
+@claim TL093 2525.884 s "checkpoint-shape [494c4bfcb7740646] n=1" measured
+@claim TL094 275.638 ms "checkpoint-shape [494c4bfcb7740646] n=1" measured
+@claim TL095 2636.874 s "checkpoint-shape [5657dee0f86530e2] n=1" measured
+@claim TL096 278.102 ms "checkpoint-shape [5657dee0f86530e2] n=1" measured
+@claim TL097 120.272 s "checkpoint-shape [d7a4b75af5ae05c4] n=1" measured
+@claim TL098 179.271 ms "checkpoint-shape [d7a4b75af5ae05c4] n=1" measured
+@claim TL099 191.108 s "checkpoint-shape [16ed8703405c1036] n=1" measured
+@claim TL100 176.671 ms "checkpoint-shape [16ed8703405c1036] n=1" measured
+@claim TL101 206.373 s "checkpoint-shape [da82067cc08f009a] n=1" measured
+@claim TL102 408.19 ms "checkpoint-shape [da82067cc08f009a] n=1" measured
+@claim TL103 303.834 s "checkpoint-shape [7ece706a076ce82c] n=1" measured
+@claim TL104 396.219 ms "checkpoint-shape [7ece706a076ce82c] n=1" measured
+@claim TL105 55.144 s "checkpoint-shape [ce249861c1562c83] n=1" measured
+@claim TL106 7.054 ms "checkpoint-shape [ce249861c1562c83] n=1" measured
+@claim TL107 137.66 s "checkpoint-shape [4d4dc2f493eea57d] n=1" measured
+@claim TL108 6.587 ms "checkpoint-shape [4d4dc2f493eea57d] n=1" measured
+@claim TL109 66.549 s "checkpoint-shape [ff3c09eeed3b9fa0] n=1" measured
+@claim TL110 27.265 ms "checkpoint-shape [ff3c09eeed3b9fa0] n=1" measured
+@claim TL111 766.54 s "checkpoint-shape [86f2126bfc9ab977] n=1" measured
+@claim TL112 27.541 ms "checkpoint-shape [86f2126bfc9ab977] n=1" measured
+@claim TL113 108.315 s "checkpoint-shape [c49607e57c0a35d9] n=1" measured
+@claim TL114 62.185 ms "checkpoint-shape [c49607e57c0a35d9] n=1" measured
+@claim TL115 983.237 s "checkpoint-shape [fdb5b514792b6f98] n=1" measured
+@claim TL116 62.129 ms "checkpoint-shape [fdb5b514792b6f98] n=1" measured
+@claim TL117 36.944 s "checkpoint-shape [6c92e57c4f1e8f61] n=1" measured
+@claim TL118 1.747 ms "checkpoint-shape [6c92e57c4f1e8f61] n=1" measured
+@claim TL119 52.435 s "checkpoint-shape [941711e3f991ea4c] n=1" measured
+@claim TL120 1.799 ms "checkpoint-shape [941711e3f991ea4c] n=1" measured
+@claim TL121 205.85 s "checkpoint-shape [70342330752873d2] n=1" measured
+@claim TL122 138.097 ms "checkpoint-shape [70342330752873d2] n=1" measured
+@claim TL123 2160.807 s "checkpoint-shape [5509dda46b8490da] n=1" measured
+@claim TL124 138.028 ms "checkpoint-shape [5509dda46b8490da] n=1" measured
+@claim TL125 32.485 s "checkpoint-shape [88bef21c0becacd6] n=1" measured
+@claim TL126 9.412 ms "checkpoint-shape [88bef21c0becacd6] n=1" measured
+@claim TL127 136.884 s "checkpoint-shape [5000598d1e30f7d2] n=1" measured
+@claim TL128 9.475 ms "checkpoint-shape [5000598d1e30f7d2] n=1" measured
+@claim TL129 39.144 s "checkpoint-shape [54110ffa5e5c4d02] n=1" measured
+@claim TL130 21.349 ms "checkpoint-shape [54110ffa5e5c4d02] n=1" measured
+@claim TL131 165.238 s "checkpoint-shape [c50da50f13942b9c] n=1" measured
+@claim TL132 20.949 ms "checkpoint-shape [c50da50f13942b9c] n=1" measured
+@claim TL133 27.833 s "checkpoint-shape [22734d4ece5cd4f6] n=1" measured
+@claim TL134 0.53 ms "checkpoint-shape [22734d4ece5cd4f6] n=1" measured
+@claim TL135 15.003 s "checkpoint-shape [3f35189fac71556b] n=1" measured
+@claim TL136 0.516 ms "checkpoint-shape [3f35189fac71556b] n=1" measured
+@claim TL137 1276.211 s "checkpoint-shape [37b4eceb79b5ee86] n=1" measured
+@claim TL138 96.027 ms "checkpoint-shape [37b4eceb79b5ee86] n=1" measured
+@claim TL139 1022.306 s "checkpoint-shape [5c2c2dc56fcb9700] n=1" measured
+@claim TL140 175.859 ms "checkpoint-shape [5c2c2dc56fcb9700] n=1" measured
+@claim TL141 26.414 s "checkpoint-shape [ab642ad2b4c9ea0e] n=1" measured
+@claim TL142 1.812 ms "checkpoint-shape [ab642ad2b4c9ea0e] n=1" measured
+@claim TL143 56.341 s "checkpoint-shape [5eeb4e2ddeba9a1a] n=1" measured
+@claim TL144 1.809 ms "checkpoint-shape [5eeb4e2ddeba9a1a] n=1" measured
