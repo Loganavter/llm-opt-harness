@@ -47,7 +47,7 @@ On those eight the split + recursive correction reads:
 **Eight of eight over the bar**, worst 3.19% - 30x the bar and 16x the worst frame of the held-out action clip. The
 failure is **interior**, the opposite of the earlier class: 2.78-2.91% of the interior against 0.14-0.48% of the
 band, with peaks of **171-189 levels**. The picture is wrong, not softened: at frame 24 the hair strands are doubled
-and shifted (`images/motion24_ours.png` against `images/motion24_fresh.png`).
+and shifted (the two frames are named in the records; image binaries are not committed).
 
 The two numbers that separate this class from the accepted one: amplitude (189 levels against 39) and location
 (interior against a 1-2 px border line). The accepted population's worst frames are frames where the picture does
