@@ -65,13 +65,136 @@ def readers(stem):
 
 
 def verdicts_for(stem):
-    rd = readers(stem)
+    """Verdicts resting on a record file: their evidence page reads it, or points at it directly."""
+    rd = set(readers(stem))
     out = set()
     for v in VERDICTS:
         ev = os.path.basename(str(v.get("evidence") or ""))
-        if ev in rd or ev == f"{stem}.jsonl":
+        ev_stem = os.path.splitext(ev)[0]
+        if (ev.endswith(".txt") and ev_stem in rd) or ev == f"{stem}.jsonl":
             out.add(v["id"])
     return sorted(out)
+
+
+def code_cite(path: str, token: str, *, after: str | None = None,
+              first: bool = False, allow_comment: bool = False) -> str:
+    """Return `path:line` for the unique line holding `token`, resolved against the live tree.
+
+    A generated page must not carry a hand-maintained line number: when the code moves, generation must
+    either follow the token or fail loudly, never print a pointer to an unrelated line.
+    """
+    resolved = resolve_path(path)
+    if not resolved or not os.path.exists(resolved):
+        raise SystemExit(f"BAD CODE CITATION: {path} does not resolve")
+    lines = open(resolved, errors="replace").read().splitlines()
+    start = 0
+    if after is not None:
+        anchors = [i for i, text in enumerate(lines) if after in text]
+        if len(anchors) != 1:
+            raise SystemExit(f"BAD CODE ANCHOR {path}: {after!r} hit {len(anchors)} lines")
+        start = anchors[0] + 1
+    hits = [i + 1 for i in range(start, len(lines)) if token in lines[i]]
+    if first and hits:
+        hits = hits[:1]
+    if len(hits) != 1:
+        raise SystemExit(f"BAD CODE CITATION {path}: token={token!r} hits={hits}")
+    line = hits[0]
+    actual = lines[line - 1]
+    if not allow_comment and actual.lstrip().startswith("#"):
+        raise SystemExit(f"comment line cited: {path}:{line}: {actual!r}")
+    return f"{path}:{line}"
+
+
+def corpus_counts() -> tuple[int, int]:
+    """`db orphans` count and total record files, using the same rule as `harness.cli db orphans`."""
+    prose_parts = []
+    for evidence in sorted({str(v.get("evidence") or "") for v in VERDICTS if v.get("evidence")}):
+        try:
+            with open(resolve_path(evidence), errors="replace") as fh:
+                prose_parts.append(fh.read())
+        except OSError:
+            continue
+    prose = "\n".join(prose_parts)
+    names = {os.path.basename(f) for f in recs}
+    covered = {name for name in names
+               if re.search(r"(?<![\w.-])" + re.escape(name) + r"(?![\w.-])", prose)}
+    return len(names - covered), len(names)
+
+
+# Citations in the template prose are resolved from executable tokens, so moving code cannot
+# leave a stale line number in READING.md. A missing or ambiguous token aborts generation.
+CITE_RENDER_FP16 = code_cite(
+    "backend/src/render_video.py", 'return "fp16" if quality_preset == "best" else "int8"')
+CITE_DEFAULT_BEST = code_cite("backend/rve-backend.py", 'default="best",')
+CITE_TIME_REUSE_DEFAULT = code_cite(
+    "backend/rve-backend.py", "default=True,", after='"--temporal_reuse",', first=True)
+CITE_BODY_HOP_ARGS = code_cite(
+    "backend/src/pytorch/compact/int8_body.py",
+    "BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp,")
+CITE_BODY_TAIL_YUV = code_cite(
+    "backend/src/pytorch/compact/int8_body.py", "self.tail_yuv = bool(")
+CITE_BODY_GRID_AUTO = code_cite(
+    "backend/src/pytorch/compact/int8_body.py", "self.grid_auto = str(")
+CITE_UPSCALE_SANITY = code_cite(
+    "backend/src/pytorch/upscale_torch.py", "share, ok = body.certify(frame)")
+CITE_HALO_COMMENT = code_cite(
+    "backend/src/pytorch/compact/int8_body.py", "+0.61 ms/frame net (+2.3%)", allow_comment=True)
+CITE_HOP_HALO_DEFAULT = code_cite(
+    "backend/src/pytorch/compact/int8_body.py", "self.hop_halo = str(")
+CITE_TAIL_SHUFFLE_CALL = code_cite(
+    "backend/src/pytorch/compact/int8_body.py", "tail_int8_shuffle_kernel[grid](")
+CITE_TAIL_SHUFFLE_ENV = code_cite(
+    "backend/src/pytorch/compact/int8_body.py", 'os.environ.get("RVE_TAIL_SHUFFLE", "1")')
+CITE_HEAD_FUSED = code_cite(
+    "backend/src/pytorch/compact/int8_body.py", "self.head_fused = (")
+CITE_HEAD_KERNEL_CALL = code_cite(
+    "backend/src/pytorch/compact/int8_body.py", "head_int8_kernel[grid](")
+CITE_HALO_BUFFERS = code_cite(
+    "backend/src/pytorch/compact/int8_body.py", "def _halo_buffers(")
+CITE_HOP_KERNEL_CALL = code_cite(
+    "backend/src/pytorch/compact/int8_body.py", "hop_padded_kernel[grid](")
+CITE_G3_KERNEL = code_cite(
+    "harness/model/esrgan-compact/scripts/int8_pipeline.py", "def body_kernel_g3(")
+
+LEDGER_LINES = len(open("harness/docs/RESEARCH-LEDGER.md", errors="replace").read().splitlines())
+NO_VERDICT_STEMS = [os.path.basename(f)[:-6] for f in recs
+                    if not verdicts_for(os.path.basename(f)[:-6])]
+DB_ORPHANS, RECORD_FILES_TOTAL = corpus_counts()
+
+RETRACTION_CLASSES = [
+    ("population label", "`gate-exceeds-bar-on-bd`",
+     "the same defect read 0.49% on a 4 Mbps re-encode labelled \"BD\" and reproduced on the real "
+     "stream-copy cut; the label was false, not the measurement. `sources.yaml` and `source-check` now "
+     "mark those two inputs `contaminated: true`"),
+    ("instrument swap", "`trt-int8-two-pass`",
+     "\"PReLU cannot join an int8 epilogue\" was true of TRT's builder; `int8-triton-block` measured the "
+     "epilogue in our own Triton kernel. Same words, different object"),
+    ("session drift", "`int8-window`",
+     "a one-draw window number from `stage4` was replaced by a same-session window pair; the fp16 "
+     "comparator itself moved across draws, so cross-session ratios are downgraded to `assumed`"),
+    ("mean vs worst", "`gate-exceeds-acceptance-bar`",
+     "a `mean_abs` gate statistic was read as if it were the worst-frame share the acceptance bar is "
+     "defined on; the replacement verdict judges the worst frame"),
+    ("calibration fork", "`int8-body-built-before-calibration`",
+     "the certificate's reference called the upscaler, which built the body before the spread calibration "
+     "frames existed; the body calibrated on one frame"),
+    ("graph repartition", "`b3-prelu-forms`",
+     "at C=32 PReLU fuses and the a*x+(1-a)*relu rewrite is slower; at C=64 the old conclusion held. "
+     "Arithmetic unchanged, partition changed"),
+    ("shared fault", "`e17-prelu-rewrite`",
+     "two \"different\" PReLU forms agreed because they shared the same slope path; "
+     "`gates.suspicious_identity` now flags five-digit agreement across instruments before it is reported "
+     "as agreement"),
+    ("false refusal", "`int8-restart-under-gate`",
+     "`report8-no-temporal-reuse` refused the body as unreachable under the gate; with `tilesize=0` no "
+     "`tile_upscaler` is created and the branch is reachable. The refusal was refuted, not merely superseded"),
+    ("n=1", "`int8-certification-withdrawn`",
+     "the body's own first-frame certificate read a clean number on every run while the whole-clip "
+     "picture was far worse; it is now a labelled gross sanity check, not an acceptance number"),
+    ("artifact outside the repo", "`streams-no-overlap`",
+     "record `R001` in `records/streams.jsonl` carries only a digest and states in `artifact_note` that "
+     "no file in the tree matches it; the number survives, its material does not"),
+]
 
 
 def nlines(f):
@@ -115,10 +238,12 @@ A("## 1. The four layers, and who owns truth")
 A("")
 A("| layer | file | what it holds | who checks it |")
 A("|---|---|---|---|")
-A("| 1 — the numbers | `verified/records/<lane>.jsonl`, one JSON `Record` per line | value, unit, population item-set, "
+A("| 1 — the numbers | `records/<lane>.jsonl` under a corpus root declared in `harness/corpus.yaml`, one JSON "
+  "`Record` per line | value, unit, population item-set, "
   "instrument, config, session, statistic, tier, provenance | `core.Record.validate()` on emit and on use; "
   "`Store.load()` refuses a duplicate id or a forged `items_sha` |")
-A("| 2 — the page | `verified/<lane>.txt` | what was asked, the arms, the run command, the `@claim`/`@below` "
+A("| 2 — the page | `<pages-root>/<lane>.txt` (e.g. `verified/<lane>.txt` or `pages/<lane>.txt`) | what was asked, "
+  "the arms, the run command, the `@claim`/`@below` "
   "directives that cite record ids | `harness.cli check <page> --records <records> --bars ...` compares every "
   "directive field for field |")
 A("| 3 — the conclusion | `verdicts.yaml` | `id`, `lane`, `status`, `scope`, `date`, `statement`, `evidence`, "
@@ -128,13 +253,13 @@ A("| 4 — the view | `ledger.db`, `RESEARCH-LEDGER.md`'s generated `CURRENT STA
   "index and generated prose over layers 1–3 | `harness.cli db build` drops and rebuilds it from the files |")
 A("")
 A("**The DB is a cache; the files are truth.** Delete `ledger.db` and `db build` recreates it from a clone with no "
-  "network. `RESEARCH-LEDGER.md` is 2,400 lines of history, cited by line number from old provenance tables, so it "
-  "is never rewritten: only its marked `CURRENT STATE` block is generated. Everything below that block may be "
-  "superseded. Follow `superseded_by` in the registry, never the position of a line in the ledger.")
+  f"network. `RESEARCH-LEDGER.md` is {LEDGER_LINES:,} lines of history, cited by line number from old provenance "
+  "tables, so it is never rewritten: only its marked `CURRENT STATE` block is generated. Everything below that "
+  "block may be superseded. Follow `superseded_by` in the registry, never the position of a line in the ledger.")
 A("")
 A("Layer 2 is where people lose the thread: the page names its records in a `Records:` line and its run command, "
   "and ends with `@claim` lines. The prose can be skimmed; those directives are the load-bearing part. "
-  "Records are grouper by lane name only — a record file and a page with the same stem are a convention, not a "
+  "Records are grouped by lane name only — a record file and a page with the same stem are a convention, not a "
   "join; the join is the `@claim` id and the `Records:` line.")
 A("")
 A("## 2. How to read a `Record`")
@@ -185,10 +310,10 @@ A("5. Open that verdict's `evidence` page. Read the question, the arms and the r
 A("6. Read the verdict's `scope` sentence last and quote it with the number. It is the configuration the "
   "conclusion is true of; without it, a result about a TRT builder travels to our Triton kernel and one about "
   "a 4 Mbps re-encode travels to BD material.")
-A("7. If there is no verdict, stop calling the result a conclusion. The five verdict-less technique sets in "
-  "table B and the worked example below are measurements whose prose has no `scope` and no lifetime. "
-  "`db orphans` lists files no verdict's evidence page names; it cannot tell you whether a named file is "
-  "load-bearing (see §5).")
+A("7. If there is no verdict, stop calling the result a conclusion. Record files with no verdict resting on "
+  f"them show `—` in the last column of table B ({len(NO_VERDICT_STEMS)} of {len(recs)} at this generation); "
+  "their prose has no `scope` and no lifetime. `db orphans` lists files no verdict's evidence page names; it "
+  "cannot tell you whether a named file is load-bearing (see §5).")
 A("")
 A("Each step has a ceiling. The checker's own refusal list is printed by "
   "`PYTHONPATH=. python3 -m harness.cli scope` and is reproduced verbatim here:")
@@ -209,40 +334,18 @@ A("")
 A("The item-set hash proves *which* items were used, not that they were the right ones; "
   "`harness.cli source-check` is the partial mechanical answer for clip identity (§5).")
 A("")
-A("## 4. Lifetime and the ten retraction classes")
+A(f"## 4. Lifetime and the {len(RETRACTION_CLASSES)} retraction classes")
 A("")
 A("`status: current` is the only citable state. `superseded` and `refuted` both require a `superseded_by` that "
   "resolves to a current verdict; `verdicts` refuses a loop or a chain ending in a non-current verdict. "
-  "A refuted claim is not merely old: its premise was checked and failed. The ten classes below are the ways "
-  "this corpus produced retractions; each is named by verdict id, never by a line in the ledger.")
+  f"A refuted claim is not merely old: its premise was checked and failed. The {len(RETRACTION_CLASSES)} classes "
+  "below are the ways this corpus produced retractions; each is named by verdict id, never by a line in the "
+  "ledger.")
 A("")
 A("| failure class | verdict id | the corpus example (what the old reading missed) |")
 A("|---|---|---|")
-A("| population label | `gate-exceeds-bar-on-bd` | the same defect read 0.49% on a 4 Mbps re-encode labelled "
-  "\"BD\" and reproduced on the real stream-copy cut; the label was false, not the measurement. `sources.yaml` "
-  "and `source-check` now mark those two inputs `contaminated: true` |")
-A("| instrument swap | `trt-int8-two-pass` | \"PReLU cannot join an int8 epilogue\" was true of TRT's builder; "
-  "`int8-triton-block` measured the epilogue in our own Triton kernel. Same words, different object |")
-A("| session drift | `int8-window` | a one-draw window number from `stage4` was replaced by a same-session "
-  "window pair; the fp16 comparator itself moved across draws, so cross-session ratios are downgraded to `assumed` |")
-A("| mean vs worst | `gate-exceeds-acceptance-bar` | a `mean_abs` gate statistic was read as if it were the "
-  "worst-frame share the acceptance bar is defined on; the replacement verdict judges the worst frame |")
-A("| calibration fork | `int8-body-built-before-calibration` | the certificate's reference called the upscaler, "
-  "which built the body before the spread calibration frames existed; the body calibrated on one frame |")
-A("| graph repartition | `b3-prelu-forms` | at C=32 PReLU fuses and the a*x+(1-a)*relu rewrite is slower; at C=64 "
-  "the old conclusion held. Arithmetic unchanged, partition changed |")
-A("| shared fault | `e17-prelu-rewrite` | two \"different\" PReLU forms agreed because they shared the same "
-  "slope path; `gates.suspicious_identity` now flags five-digit agreement across instruments before it is "
-  "reported as agreement |")
-A("| false refusal | `int8-restart-under-gate` | `report8-no-temporal-reuse` refused the body as unreachable "
-  "under the gate; with `tilesize=0` no `tile_upscaler` is created and the branch is reachable. The refusal "
-  "was refuted, not merely superseded |")
-A("| n=1 | `int8-certification-withdrawn` | the body's own first-frame certificate read a clean number on every "
-  "run while the whole-clip picture was far worse; it is now a labelled gross sanity check, not an acceptance "
-  "number |")
-A("| artifact outside the repo | `streams-no-overlap` | record `R001` in `records/streams.jsonl` carries only a "
-  "digest and states in `artifact_note` that no file in the tree matches it; the number survives, its material "
-  "does not |")
+for failure_class, verdict_id, example in RETRACTION_CLASSES:
+    A(f"| {failure_class} | {verdict_id} | {example} |")
 A("")
 A("## 5. The check commands: what each proves")
 A("")
@@ -280,10 +383,10 @@ A("**What `db orphans` means now.** A verdict's `evidence` names a `.txt`/`.md` 
   "`.jsonl` files it reads. The view resolves each evidence locator through `harness.paths.resolve` (so old "
   "`docs/...` locators and plane `projects/...` locators still work), then lists the record files whose basename "
   "no cited page names. Basenames match as whole names: `int8-window.jsonl` is not covered by a mention of "
-  "`int8-window-measured.jsonl`. At this base the view reports **109 of the 132 files under "
-  "`verified/records/`**; a missing evidence page is warned about and cannot cover anything. It still says "
-  "**nothing about ownership**: a named file may be unused, and an unnamed one may be load-bearing. "
-  "Table B below is the ownership map you actually want.")
+  f"`int8-window-measured.jsonl`. At this base the view reports **{DB_ORPHANS} of the {RECORD_FILES_TOTAL} "
+  "record files across the declared corpus roots**; a missing evidence page is warned about and cannot cover "
+  "anything. It still says **nothing about ownership**: a named file may be unused, and an unnamed one may be "
+  "load-bearing. Table B below is the ownership map you actually want.")
 A("")
 A("## 6. Lane map (generated from the files)")
 A("")
@@ -313,8 +416,9 @@ A("The five technique sets that used to be measured with no conclusion - tail sh
   "chain, epilogue fold and the g3 three-accumulator variant - were registered as verdicts on 2026-12-07 "
   "(`int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`, `int8-epilogue-fold`, `int8-hop-g3`), "
   "each with its `scope` and the page as evidence. The channel-split experiment got one too (`int8-hop-csplit`, "
-  "a negative result), so as of that date no record file is conclusion-less. A new page with records and no "
-  "verdict shows up here as a `-` in the last column; the gate fails when that changes without this paragraph.")
+  f"a negative result). Other record files remain measurements without a verdict: {len(NO_VERDICT_STEMS)} of "
+  f"{len(recs)} at this generation show `—` in the last column. A new page with records and no verdict shows up "
+  "there; this table is generated and pinned by tests.")
 A("")
 
 # ---------------- production map ----------------
@@ -325,7 +429,7 @@ A("The corpus describes measurements; production is what the program executes. T
   "a guard or a `raise`. A comment, a page or a verdict is never evidence in the last column. "
   "Statuses use exactly: `shipped-on`, `shipped-opt-in-default-off`, `lab-only`, `withdrawn`, `not-in-code`. "
   "Where int8 is marked opt-in, the reason is the CLI default `best` → fp16; `--quality_preset fast` or "
-  "`--int8_fit int8` selects the body (`backend/src/render_video.py:100`).")
+  f"`--int8_fit int8` selects the body (`{CITE_RENDER_FP16}`).")
 A("")
 A("| technique / claim | verdict | page | records n | production status | code evidence |")
 A("|---|---|---|---|---|---|")
@@ -429,9 +533,9 @@ for name, v, page, rf, status, path, line, token in ROWS:
     A(f"| `{name}` | {('`'+v+'`') if v else '—'} | `{page}` | {n} | {status} | "
       f"`{path}:{line}` :: {esc(token)} |")
 A("")
-A("`lab-only` means the code that produced the number lives in `harness/scripts/`, not in the render path; "
+A("`lab-only` means the code that produced the number lives in `harness/scripts/` or `harness/model/esrgan-compact/scripts/`, not in the render path; "
   "`not-in-code` means the executable statement in the last column shows the production path doing something "
-  "else (the full-width CTA at `int8_body.py:789` has no channel split). `withdrawn` is a decision about a "
+  f"else (the full-width CTA at `{CITE_BODY_HOP_ARGS}` has no channel split). `withdrawn` is a decision about a "
   "conclusion, not an absent module: the calibration half still ships.")
 A("")
 A("### LIVE-PROOF WANTED (supervisor, app interpreter)")
@@ -447,32 +551,30 @@ A("")
 A("**Corpus says adopted, production does not do it (or only behind a default-off knob)**")
 A("")
 A("- `int8-window-measured`, `int8-triton-block`, `int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`: the "
-  "pages call the chain \"the shipped int8 default\", but `backend/rve-backend.py:643` sets `default=\"best\"` "
-  "and `backend/src/render_video.py:100` resolves that to `fp16`. The body ships; it is opt-in.")
-A("- `int8-epilogue-fold.txt` says `fold=1` is \"one environment variable away\"; on the default halo path "
-  "`hop_padded_kernel` (`int8_kernels.py:34`) has no `FOLD` parameter, so `RVE_INT8_EPILOGUE_FOLD=1` does not "
-  "reach a kernel call while `RVE_HOP_HALO` stays at its default 1.")
-A("- `reuse-correction-limit`'s scope says \"the gate ships off by default\"; `backend/rve-backend.py:598` sets "
-  "`--temporal_reuse` `default=True`, and `reuse-ships-on-with-correction` is the newer product verdict.")
+  f"pages call the chain \"the shipped int8 default\", but `{CITE_DEFAULT_BEST}` sets `default=\"best\"` "
+  f"and `{CITE_RENDER_FP16}` resolves that to `fp16`. The body ships; it is opt-in.")
+A("- `reuse-correction-limit`'s scope says \"the gate ships off by default\"; "
+  f"`{CITE_TIME_REUSE_DEFAULT}` sets `--temporal_reuse` `default=True`, and `reuse-ships-on-with-correction` "
+  "is the newer product verdict.")
 A("")
 A("**Production does it, no page/verdict records it**")
 A("")
-A("- `backend/src/pytorch/compact/int8_body.py:219-221` turns the tail's yuv420p payload on by default when the "
+A(f"- `{CITE_BODY_TAIL_YUV}` turns the tail's yuv420p payload on by default when the "
   "body runs (`int8-tail-csc.txt` has records but no verdict).")
-A("- `backend/src/pytorch/compact/int8_body.py:146` implements an automatic grid-K pick behind `RVE_INT8_GRID_K=auto` "
+A(f"- `{CITE_BODY_GRID_AUTO}` implements an automatic grid-K pick behind `RVE_INT8_GRID_K=auto` "
   "(off by default); `int8-grid-k-predict.txt` has no verdict.")
-A("- `backend/src/pytorch/upscale_torch.py:754` executes the first-frame sanity on every body build; no verdict "
+A(f"- `{CITE_UPSCALE_SANITY}` executes the first-frame sanity on every body build; no verdict "
   "covers the guard as a shipped behaviour (the verdict withdrawn is the probe certificate, not this call).")
 A("")
 A("**Page and code disagree on a number or a default**")
 A("")
-A("- `int8-epilogue-fold.txt:80` (\"one environment variable away\") vs "
-  "`backend/src/pytorch/compact/int8_body.py:787` (default halo kernel has no `FOLD` argument).")
-A("- `reuse-correction-limit` scope (\"ships off by default\") vs `backend/rve-backend.py:598` (`default=True`). "
+A("- `reuse-correction-limit` scope (\"ships off by default\") vs "
+  f"`{CITE_TIME_REUSE_DEFAULT}` (`default=True`). "
   "The corpus itself contradicts its own newer verdict; the executable line wins.")
 A("- `int8-hop-halo-chain.txt` reports a negative frame delta while an adjacent *comment* in "
-  "`int8_body.py:165` still reads `+0.61 ms/frame net (+2.3%)`; the executable default at line 170 and the "
-  "record file, not the comment, decide the shipped state. Comments are never code evidence here.")
+  f"`{CITE_HALO_COMMENT}` still reads `+0.61 ms/frame net (+2.3%)`; the executable default at "
+  f"`{CITE_HOP_HALO_DEFAULT}` and the record file, not the comment, decide the shipped state. Comments are "
+  "never code evidence here.")
 A("")
 
 A("## 8. Worked example: \"did we measure/build X for ESRGAN compact?\"")
@@ -494,27 +596,29 @@ A("### The tail epilogue: shuffle + residual")
 A("")
 A("- **Verdict:** `int8-tail-epilogue` — page `int8-tail-epilogue.txt` → records `records/int8-tail-shuffle.jsonl`.")
 A("- **Code:** `backend/src/pytorch/compact/int8_kernels.py::tail_int8_shuffle_kernel`, called from "
-  "`backend/src/pytorch/compact/int8_body.py:864`; the env default `RVE_TAIL_SHUFFLE=1` is at line 203. "
-  "The page's byte-identity claim is about the fold; with no verdict it has no `scope` field.")
+  f"`{CITE_TAIL_SHUFFLE_CALL}`; the env default `RVE_TAIL_SHUFFLE=1` is at `{CITE_TAIL_SHUFFLE_ENV}`. "
+  "The page's byte-identity claim is covered by the `int8-tail-epilogue` verdict, whose scope names "
+  "`RVE_TAIL_SHUFFLE=1`.")
 A("")
 A("### The head fusion")
 A("")
 A("- **Verdict:** `int8-head-fusion` — page `int8-head-fusion.txt` → records `records/int8-head-fusion.jsonl`.")
 A("- **Code:** `backend/src/pytorch/compact/int8_kernels.py::head_int8_kernel`, selected by "
-  "`RVE_HEAD_FUSED` (default 1) in `backend/src/pytorch/compact/int8_body.py:188` and called at line 701.")
+  f"`RVE_HEAD_FUSED` (default 1) in `{CITE_HEAD_FUSED}` and called at `{CITE_HEAD_KERNEL_CALL}`.")
 A("")
 A("### The halo chain")
 A("")
 A("- **Verdict:** `int8-hop-halo-chain` — page `int8-hop-halo-chain.txt` → records `records/int8-hop-halo.jsonl`.")
-A("- **Code:** `backend/src/pytorch/compact/int8_body.py::_halo_buffers` (line 588), "
-  "`RVE_HOP_HALO` default at line 170, `hop_padded_kernel` call at line 787 in "
+A(f"- **Code:** `backend/src/pytorch/compact/int8_body.py::_halo_buffers` ({CITE_HALO_BUFFERS}), "
+  f"`RVE_HOP_HALO` default at `{CITE_HOP_HALO_DEFAULT}`, `hop_padded_kernel` call at `{CITE_HOP_KERNEL_CALL}` in "
   "`backend/src/pytorch/compact/int8_kernels.py`.")
 A("")
 A("### The g3 three-accumulator variant")
 A("")
 A("- **Verdict:** `int8-hop-g3` — page `int8-window.txt` → records `records/int8-window.jsonl`; registered "
   "2026-12-07 so the lab variant has a scope of its own instead of living inside another row's table.")
-A("- **Code:** `harness/model/esrgan-compact/scripts/int8_pipeline.py::body_kernel_g3` (line 79), selected with `--kernel g3` / "
+A(f"- **Code:** `harness/model/esrgan-compact/scripts/int8_pipeline.py::body_kernel_g3` ({CITE_G3_KERNEL}), "
+  "selected with `--kernel g3` / "
   "`--g3-layers`. There is no g3 kernel in `backend/src/pytorch/compact/`; it is a lab variant, not the shipped "
   "body.")
 A("")
@@ -523,11 +627,12 @@ A("Read this the same way for any other X: find the id in table A, follow the pa
 A("")
 A("## 9. What a new finding must look like")
 A("")
-A("1. A record file under `verified/records/` with the full tuple; a `measured` record names a run or an artifact, "
-  "and an artifact is inside the repo with a matching digest (or `artifact_note` says it was not retained).")
-A("2. A page under `verified/` stating the question, the arms and the exact run command, with `@claim`/`@below` "
-  "directives that cite record ids and named bars; `harness.cli check <page> --records <file> --bars "
-  "harness/docs/claims-bars.json` stays green.")
+A("1. A record file under a declared corpus root (`harness/corpus.yaml`) with the full tuple; a `measured` record "
+  "names a run or an artifact, and an artifact is inside the repo with a matching digest (or `artifact_note` says "
+  "it was not retained).")
+A("2. A page under a declared pages root stating the question, the arms and the exact run command, with "
+  "`@claim`/`@below` directives that cite record ids and named bars; `harness.cli check <page> --records <file> "
+  "--bars harness/docs/claims-bars.json` stays green.")
 A("3. A verdict in `verdicts.yaml` with `status`, `scope`, `date`, `statement`, `evidence` pointing at that page; "
   "a superseding verdict also needs `superseded_by` resolving to a current one.")
 A("4. If the finding is about production, an executable `path:line` in the §7 table and a status from the fixed "

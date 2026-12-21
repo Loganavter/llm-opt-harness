@@ -9,12 +9,39 @@ Usage: python harness/scripts/model_fit_report.py [--inventory ...] [--fit ...] 
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
 import statistics
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
+from harness.paths import record_globs  # noqa: E402
+
+#: The app's start-up gross-error gate (percent of pixels >8 levels off, facing the model's own fp16).
+GROSS_GATE_PCT = 1.0
+#: The picture acceptance bar (stricter than the gate) and its frame count.
+PICTURE_BAR_PCT = 0.1
+ACCEPTANCE_FRAMES = 494
+CLEANEST_PCT = 0.0001
+
+
+def record_value(stem: str, rid: str) -> str:
+    """A record value + unit resolved from the corpus, never typed into the template."""
+    for pattern in record_globs():
+        for path in glob.glob(pattern):
+            if os.path.splitext(os.path.basename(path))[0] != stem:
+                continue
+            for line in open(path, errors="replace"):
+                line = line.strip()
+                if not line:
+                    continue
+                rec = json.loads(line)
+                if rec.get("id") == rid:
+                    return f"{rec['value']} {rec['unit']}"
+    raise SystemExit(f"record {stem}:{rid} is missing - the model-fit page cannot be rendered")
 
 
 def main(argv=None) -> int:
@@ -46,10 +73,15 @@ def main(argv=None) -> int:
     full = [r for r in fit_rows if r["verdict"] == "FULL"]
     times = [r["int8_ms"] for r in full]
     spread = 100.0 * (max(times) - min(times)) / statistics.median(times)
-    over_gate = [r for r in fit_rows if r["share"] > 1.0]
-    within = [r for r in fit_rows if r["share"] <= 1.0]
+    over_gate = [r for r in fit_rows if r["share"] > GROSS_GATE_PCT]
+    within = [r for r in fit_rows if r["share"] <= GROSS_GATE_PCT]
     closest = max(within, key=lambda r: r["share"]) if within else None
-    cleanest = [r for r in fit_rows if r["share"] <= 0.0001]
+    cleanest = [r for r in fit_rows if r["share"] <= CLEANEST_PCT]
+    heldout_frames = sorted({len(r.get("shares") or []) for r in fit_rows} - {0})
+    heldout_text = (str(heldout_frames[0]) if len(heldout_frames) == 1
+                    else "/".join(str(n) for n in heldout_frames))
+    fp16_median_ms = statistics.median(r["fp16_ms"] for r in fit_rows) if fit_rows else float("nan")
+    engine_ms = record_value("int8-tail-csc", "JC001")
 
     L = []
     A = L.append
@@ -91,8 +123,9 @@ def main(argv=None) -> int:
     A("## Measured, per model")
     A("")
     A("`share` is the int8 body's gross-error gate against its **own** fp16 model: percent of pixels more than")
-    A("8 levels off in any channel, worst of three held-out frames. It is the gate the app applies at start-up")
-    A("(1%), **not** the acceptance bar (0.1% on a 494-frame pair) - see the caveat below.")
+    A(f"8 levels off in any channel, worst of {heldout_text} held-out frames. It is the gate the app applies at "
+      f"start-up ({GROSS_GATE_PCT:g}%), **not** the acceptance bar ({PICTURE_BAR_PCT:g}% on a "
+      f"{ACCEPTANCE_FRAMES}-frame pair) - see the caveat below.")
     A("")
     A("| verdict | model | arch | scale | share, per-tensor | share, per-channel | body int8, ms |")
     A("|---|---|---|---|---|---|---|")
@@ -124,17 +157,20 @@ def main(argv=None) -> int:
     A("same shape (16x64 convs, 12-channel tail), and the sweep ran them one process at a time, so a warm clock")
     A("is what separates them. What model choice buys is the picture.")
     A("")
-    A(f"**The gate separates them.** {len(over_gate)} of {len(fit_rows)} models read above the app's 1%")
+    A(f"**The gate separates them.** {len(over_gate)} of {len(fit_rows)} models read above the app's "
+      f"{GROSS_GATE_PCT:g}%")
     A("start-up gate, i.e. that body would be refused and the fp16 engine would run instead: "
       + ", ".join(f"`{r['file']}` at {r['share']:.4f}%" for r in over_gate) + ".")
     if closest is not None:
-        A(f"The worst that still passes is `{closest['file']}` at {closest['share']:.4f}% - inside the 1% gate, but")
-        A(f"{closest['share'] / 0.1:.0f} times the 0.1% bar that actually decides a picture, so it would need a")
+        A(f"The worst that still passes is `{closest['file']}` at {closest['share']:.4f}% - inside the "
+          f"{GROSS_GATE_PCT:g}% gate, but")
+        A(f"{closest['share'] / PICTURE_BAR_PCT:.0f} times the {PICTURE_BAR_PCT:g}% bar that actually decides "
+          f"a picture, so it would need a")
         A("render pair before anyone trusted it.")
     A("")
     A("**The cleanest quantisers are not the model in production.** "
       + ", ".join(f"`{r['file']}`" for r in cleanest)
-      + f" read at or below 0.0001% on all three frames, against "
+      + f" read at or below {CLEANEST_PCT:g}% on all {heldout_text} frames, against "
       f"{next(r['share'] for r in fit_rows if r['file'].endswith('Custom-Anime(1).pth')):.4f}% for Custom. That is")
     A("a statement about how well each model's activations fit a per-tensor int8 grid, not about which model")
     A("upscales better - the fp16 picture is the model, and int8 only decides how much of it survives.")
@@ -162,7 +198,7 @@ def main(argv=None) -> int:
         A("## Two grids, and the predictor that failed")
         A("")
         A("`RVE_INT8_PER_CHANNEL=1` makes the int8 grid per channel instead of per tensor. It is not a small")
-        A("setting: on the same 21 models it rescues some and damages others.")
+        A(f"setting: on the same {len({f for f in pc if f in fit_by})} models it rescues some and damages others.")
         A("")
         A(f"**Rescued** (per-channel at least 3x better): "
           + ", ".join(f"`{f}` {b:.4f}% -> {a:.4f}%" for f, a, b in sorted(better, key=lambda t: -t[2])) + ".")
@@ -179,16 +215,18 @@ def main(argv=None) -> int:
         A("So the rule is not a threshold on the grid. The implementable version is to **measure both grids and")
         A("keep the better one**, choosing on frames disjoint from the ones the start-up gate certifies on -")
         A("otherwise the gate would pass by construction. That is a small change, and its cost is one extra")
-        A("build per render; the alternative (a flag nobody sets) leaves six models looking unquantisable when")
-        A("the grid was the problem.")
+        A("build per render; the alternative (a flag nobody sets) leaves the models that only clear the gate on")
+        A("the per-channel grid looking unquantisable when the grid was the problem.")
         A("")
     A("## Not covered")
     A("")
-    A("- **The fp16 column in the records is eager PyTorch, not the app's TensorRT engine.** It reads ~204 ms")
-    A("  where the engine reads 52.39 ms (`int8-tail-csc.jsonl` JC001), so the ratios in the records compare the")
+    A(f"- **The fp16 column in the records is eager PyTorch, not the app's TensorRT engine.** It reads "
+      f"~{fp16_median_ms:.0f} ms")
+    A(f"  where the engine reads {engine_ms} (`int8-tail-csc.jsonl` JC001), so the ratios in the records compare the")
     A("  BODY ACROSS MODELS. They are not the product's ratio and must not be quoted as one.")
-    A("- **n=3 frames of one clip.** The gross gate at 1% is a smoke test; the acceptance statistic needs a")
-    A("  494-frame pair per model, and none of these models has one.")
+    A(f"- **n={heldout_text} frames of one clip.** The gross gate at {GROSS_GATE_PCT:g}% is a smoke test; the "
+      f"acceptance statistic needs a")
+    A(f"  {ACCEPTANCE_FRAMES}-frame pair per model, and none of these models has one.")
     A("- **No model here was judged on its picture quality.** This page answers \"can the pipeline run it and")
     A("  does the quantiser survive it\", not \"does it upscale well\" - that is a different lane's question and")
     A("  needs the reference frames the model was trained against.")
