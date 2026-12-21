@@ -5,7 +5,7 @@
        python3 -m harness.cli db build && python3 -m harness.cli db export-md
        (the default target is harness/docs/wsp/ledger-export.md; --no-evidence keeps paths only)
      This is a SNAPSHOT, not a gate: its counts describe the corpus at the last rebuild, and the
-     files under harness/docs/wsp/ are truth if they disagree with it.
+     files under the corpus roots (harness/corpus.yaml) are truth if they disagree with it.
      Cite it by section heading or record id, never by line: a rebuild moves the lines.
 -->
 
@@ -13,7 +13,7 @@
 
 Generated from `harness/docs/wsp/ledger.db` (1941 records, 213 claims, 52 verdicts: 36 current, 15 superseded, 1 refuted).
 
-This is a snapshot. The source of truth is the files - `harness/docs/wsp/verdicts.yaml`, `harness/docs/wsp/verified/records/*.jsonl`, `harness/docs/claims-*.txt` - and the index is rebuilt from them with `python -m harness.cli db build`. A verdict marked *superseded* is kept only so that the replacement can be followed; do not cite one.
+This is a snapshot. The source of truth is the files - `harness/docs/wsp/verdicts.yaml` and the records/claims/pages roots declared in `harness/corpus.yaml` - and the index is rebuilt from them with `python -m harness.cli db build`. A verdict marked *superseded* is kept only so that the replacement can be followed; do not cite one.
 
 ## Current state, by lane
 
@@ -276,7 +276,7 @@ Evidence: `harness/docs/wsp/verified/gate-bd.txt`
 
 Each row is a measurement tuple: value, unit, statistic, and the population it was taken on. `of` is what the number is *of*, which is the field the old prose was missing.
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/block-mean-2x2.jsonl`
+### `harness/docs/wsp/verified/records/block-mean-2x2.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -284,7 +284,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 4.83 | levels | max | block_mean | measured | all 481 frames of grainy 20 s, gated against ungated |
 | R003 | 20.8 | % | single | reuse | measured | all 481 frames of grainy 20 s, gated against ungated |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/blockmax-and-veto-cost.jsonl`
+### `harness/docs/wsp/verified/records/blockmax-and-veto-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -292,7 +292,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 66.3 | % | single | reuse | measured | the 249 frames of the calm grainy cut at 5:00, chain 2, with a second  |
 | R003 | 0 | count | sum | count | measured | the 249 frames of the calm grainy cut at 5:00, chain 2, with a second  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/cone-budget.jsonl`
+### `harness/docs/wsp/verified/records/cone-budget.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -314,7 +314,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R016 | 1.41284 | x | single | work_ratio | derived | changed square r=40 (side 81 px), 1920x1080, cone halo 1 px/layer |
 | R017 | 0.265 | ms | single | cone_time_bound | assumed | changed square r=40 (side 81 px), 1920x1080, cone halo 1 px/layer |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/eight-second-sweep.jsonl`
+### `harness/docs/wsp/verified/records/eight-second-sweep.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -325,7 +325,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 66.3 | % | single | reuse | measured | 8 s cut at 5:00 of grainy clip ep01, 1920x1080 -> 2160p, gated vs unga |
 | R006 | 64 | % | single | reuse | measured | 8 s cut at 5:00 of reference clip ep01, 1920x1080 -> 2160p, gated vs u |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/flip-condition.jsonl`
+### `harness/docs/wsp/verified/records/flip-condition.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -334,7 +334,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 149 | levels | max | peak | measured | frame 330, the worst-peak frame under channel-max |
 | R004 | 37.27 | levels | max | block_mean | measured | frame 330, the worst-peak frame under channel-max |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/gate-action-scenes.jsonl`
+### `harness/docs/wsp/verified/records/gate-action-scenes.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -345,7 +345,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 481 | frames | sum | count | measured | the 481 frames of the 20 s grainy clip, compared twice by two instrume |
 | R006 | 4.3 | x | single | speedup | measured | the 481 frames of the 20 s grainy clip, compared twice by two instrume |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/gate-bd.jsonl`
+### `harness/docs/wsp/verified/records/gate-bd.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -426,7 +426,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | W5002 | 0.015 | % | worst_of |  | measured | BD 1080p24 stream copy, 2026-11-18 re-measurement |
 | W5003 | 25 | levels | max |  | measured | BD 1080p24 stream copy, 2026-11-18 re-measurement |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/gate-channel-max-calm.jsonl`
+### `harness/docs/wsp/verified/records/gate-channel-max-calm.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -437,7 +437,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 73 | % | single | reuse | measured | a 120-frame cut of grainy 20 s used for the tuner fail-open test |
 | R006 | 63.9 | % | single | reuse | measured | a 120-frame cut of grainy 20 s used for the tuner fail-open test |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/gate-channel-max-product.jsonl`
+### `harness/docs/wsp/verified/records/gate-channel-max-product.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -447,7 +447,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 0.003412 | % | worst_of | share | measured | the 3 depth-2 pairs the channel-max gate would reuse at 32 triples |
 | R005 | 0 | count | sum | count | measured | the 3 depth-2 pairs the channel-max gate would reuse at 32 triples |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/gate-channel-max.jsonl`
+### `harness/docs/wsp/verified/records/gate-channel-max.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -462,14 +462,14 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R009 | 9.5 | x | p90 | factor | measured | the 100 frames the shipped gate reused |
 | R010 | 3 | levels | max | levels | measured | one 1920x1080 frame |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/gate-decision-vs-acceptance.jsonl`
+### `harness/docs/wsp/verified/records/gate-decision-vs-acceptance.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | R001 | 3.294 | levels | single | block_mean | measured | frame 164 of grainy clip 20 s, the worst gated frame |
 | R002 | 0.49372 | % | single | share | measured | frame 164 of grainy clip 20 s, the worst gated frame |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/gate-default-vs-ungated.jsonl`
+### `harness/docs/wsp/verified/records/gate-default-vs-ungated.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -479,7 +479,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 14 | levels | max | peak | measured | the 481 frames of the gated fp16 render of grainy clip 20 s, 1920x1080 |
 | R005 | 3.91 | levels | max | block_mean | measured | the 481 frames of the gated fp16 render of grainy clip 20 s, 1920x1080 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/gate-roc.jsonl`
+### `harness/docs/wsp/verified/records/gate-roc.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -492,7 +492,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R007 | 50 | levels | median | levels | measured | frame 432, the worst by peak |
 | R008 | 4 | levels | max | peak | measured | one 1080p frame through the model |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/input-path.jsonl`
+### `harness/docs/wsp/verified/records/input-path.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -505,7 +505,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 0.021 | ms | median |  | derived | 1920x1080 yuv420p10le payload, arm conv+clone |
 | R003 | -0.071 | ms | median |  | derived | 1920x1080 yuv420p10le payload, arm nosync+clone |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/luma-cell-block-mean.jsonl`
+### `harness/docs/wsp/verified/records/luma-cell-block-mean.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -513,7 +513,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 37.27 | levels | max | block_mean | measured | all 480 frames of sample 20 s, gated against ungated, same comparator |
 | R003 | 5.32 | levels | max | block_mean | measured | all 480 frames of sample 20 s, gated against ungated, same comparator |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/pipe-ab.jsonl`
+### `harness/docs/wsp/verified/records/pipe-ab.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -538,7 +538,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PL003 | 1.98608 | levels | max | excess | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
 | PL004 | 11 | levels | max | peak | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/reuse-decision-statistic.jsonl`
+### `harness/docs/wsp/verified/records/reuse-decision-statistic.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -585,7 +585,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | RU064 | 0.00407 | % | median |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
 | RU065 | 40 | ms | median |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/reuse-motion-content.jsonl`
+### `harness/docs/wsp/verified/records/reuse-motion-content.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -595,7 +595,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | RU047 | 8 | count | single | instrument | measured | the 8 frames the gate reuses on the dense-motion cut (threshold forced |
 | RU048 | 31.16 | levels | single | instrument | measured | the 204 frames of the dense-motion cut |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/reuse-mv-reference.jsonl`
+### `harness/docs/wsp/verified/records/reuse-mv-reference.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -608,20 +608,20 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | RU042 | 4 | count | single | instrument | measured | the reused frames of the 960 s cut, the same set the split correction  |
 | RU043 | 4 | count | single | instrument | measured | the reused frames 15-60 of the 960 s cut, the window the upsampling pr |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/reuse-structural-gate.jsonl`
+### `harness/docs/wsp/verified/records/reuse-structural-gate.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | RV001 | 2.23 | levels | single |  | measured | the first 16 rendered frames (the tuner's window) |
 | RV002 | 63.8 | % | single |  | measured | reuse structural gate |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/shot-cascade.jsonl`
+### `harness/docs/wsp/verified/records/shot-cascade.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | R001 | 76.5169 | % | worst_of | share | measured | 2x_ModernSpanimationV1.pth against 2x-Custom-Anime(1).pth, 1920x1080 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/sources-bd.jsonl`
+### `harness/docs/wsp/verified/records/sources-bd.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -647,7 +647,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | S020 | 503 | count | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
 | S021 | 502 | count | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/tenbit-pipe.jsonl`
+### `harness/docs/wsp/verified/records/tenbit-pipe.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -661,7 +661,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | TB008 | 99.899 | % | max | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
 | TB009 | 1.957 | % | max | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/trt-opt-levels.jsonl`
+### `harness/docs/wsp/verified/records/trt-opt-levels.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -810,7 +810,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | TL143 | 56.341 | s | single |  | measured | engine build wall time: rife RIFE/4.6 rife4.6.pkl 854x480 level 5 |
 | TL144 | 1.809 | ms | median |  | measured | runtime per call median: rife RIFE/4.6 rife4.6.pkl 854x480 level 5 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/wsp/verified/records/trt-rtx-activation-fusion.jsonl`
+### `harness/docs/wsp/verified/records/trt-rtx-activation-fusion.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -903,13 +903,13 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | T023 | 2.14118 | ms | median | frame_time | measured | per-channel PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
 | T024 | 1.71522 | ms | median | frame_time | measured | per-channel PReLU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/control-ceiling.jsonl`
+### `harness/model/esrgan-compact/records/control-ceiling.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | R001 | 1 | count | sum | count | measured | the 481 frames of grainy 20 s under the channel-max gate |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/engine-fp16.jsonl`
+### `harness/model/esrgan-compact/records/engine-fp16.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -920,7 +920,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 56.3 | ms | median | frame_time | measured | /tmp/opencode/compact2x_1080p_static.plan: 1920x1080, fp16, one proces |
 | R006 | 56.34 | ms | max | frame_time | measured | /tmp/opencode/compact2x_1080p_static.plan: 1920x1080, fp16, one proces |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/engine-int8.jsonl`
+### `harness/model/esrgan-compact/records/engine-int8.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -936,7 +936,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R010 | 89.48 | levels | max | peak | measured | heldout_f100.raw: c2x_int8_fp16heads.plan vs compact2x_1080p_static.pl |
 | R011 | 37.95 | dB | single | quality | measured | heldout_f100.raw: c2x_int8_fp16heads.plan vs compact2x_1080p_static.pl |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/fast-preset.jsonl`
+### `harness/model/esrgan-compact/records/fast-preset.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -945,7 +945,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | F003 | 0.01599 | % | max | share | measured | BD sample first 494 frames, model realesr-animevideov3(1).pth (a SECON |
 | R001 | 1.22872 | x | median |  | derived | BD sample first 494 frames, model realesr-animevideov3(1).pth (a SECON |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/fp16-engine.jsonl`
+### `harness/model/esrgan-compact/records/fp16-engine.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -967,7 +967,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | FE016 | 280.72 | s | single |  | measured | the opt-5 build of this engine |
 | FE017 | 132.955 | s | single |  | measured | the default-opt build of this engine |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/frame-pack-queue.jsonl`
+### `harness/model/esrgan-compact/records/frame-pack-queue.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -998,7 +998,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PQ021 | 0 | count | single |  | measured | a 4 s 4K fixture (tile): 96 decoded output frames per arm |
 | PQ022 | 0 | count | single |  | measured | a 4 s 4K fixture (hdr): 96 decoded output frames per arm |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/frame-pipeline.jsonl`
+### `harness/model/esrgan-compact/records/frame-pipeline.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1019,7 +1019,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | -0.01 | ms | median |  | derived | sample20s.mkv, 494 frames, null sink, an event guard before the writer |
 | R004 | 0 | ms | median |  | derived | sample20s.mkv, 494 frames, null sink, an event guard before the writer |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/frame-upload.jsonl`
+### `harness/model/esrgan-compact/records/frame-upload.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1036,7 +1036,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | UP09 | 35.8 | ms | single |  | measured | a full 495-frame null-sink render, int8 fit, no temporal reuse, pack r |
 | UP10 | 34.48 | ms | single |  | measured | a full 495-frame null-sink render, int8 fit, no temporal reuse, pack r |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/hook-cost.jsonl`
+### `harness/model/esrgan-compact/records/hook-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1046,7 +1046,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 2.2 | ms | mean | time | measured | one 1920x1080 frame through the model |
 | R005 | 13.27 | ms | single | time | measured | one 1920x1080 frame through the model |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-1440x1080-native.jsonl`
+### `harness/model/esrgan-compact/records/int8-1440x1080-native.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1055,7 +1055,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 0.02826 | % | worst_of | share | measured | clip1440.mkv, 1080p, test frames [29, 44, 274, 400], body vs fp16 mode |
 | R004 | 0.46 | s | single | frame_time | measured | clip1440.mkv, 1080p, test frames [29, 44, 274, 400], body vs fp16 mode |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-1440x1080.jsonl`
+### `harness/model/esrgan-compact/records/int8-1440x1080.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1074,7 +1074,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | T005 | 0.64 | ms | single | frame_time | measured | sample1440.mkv, int8 body, reuse off, last 8 frames of one run |
 | T006 | 4.7 | ms | single | frame_time | measured | sample1440.mkv, int8 body, reuse off, last 8 frames of one run |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-and-sample-sweeps.jsonl`
+### `harness/model/esrgan-compact/records/int8-and-sample-sweeps.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1089,7 +1089,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R009 | 1.32 | x | median | factor | measured | the 2 reuses whose LR share falls in [0.04%, 0.10%] |
 | R010 | 0.07108 | % | single | share | measured | the 78 reuses the channel-max gate makes in the simulation |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-beacon-scale.jsonl`
+### `harness/model/esrgan-compact/records/int8-beacon-scale.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1108,21 +1108,21 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | BK013 | 31.2502 | % | max | saturation_fit | measured | the sixteen hops, frame sample_5.rgb |
 | BK014 | 2.8101 | x | max | grid_ratio | measured | the sixteen hops, frame sample_5.rgb |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-block-probe.jsonl`
+### `harness/model/esrgan-compact/records/int8-block-probe.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | R001 | 1.848 | ms | median | engine_time | measured | one 3x3 conv 64->64 NHWC int8 + per-channel PReLU + requant, 1920x1080 |
 | R002 | 82.8 | TOPS | median | rate | measured | one 3x3 conv 64->64 NHWC int8 + per-channel PReLU + requant, 1920x1080 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-block.jsonl`
+### `harness/model/esrgan-compact/records/int8-block.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | R001 | 1.84 | ms | median | engine_time | measured | one 3x3 conv 64->64 NHWC int8 + per-channel PReLU + requant, 1920x1080 |
 | R002 | 83.1 | TOPS | median | rate | measured | one 3x3 conv 64->64 NHWC int8 + per-channel PReLU + requant, 1920x1080 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-body-ve.jsonl`
+### `harness/model/esrgan-compact/records/int8-body-ve.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1130,7 +1130,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 11.95 | levels | max | peak | measured | int8_ve_out.raw vs ref_ve_out.raw at 3840x2160 |
 | R003 | 53.15 | dB | single | quality | measured | int8_ve_out.raw vs ref_ve_out.raw at 3840x2160 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-calib-crops.jsonl`
+### `harness/model/esrgan-compact/records/int8-calib-crops.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1145,7 +1145,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | SC003 | 5.84 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
 | SC004 | 1.28 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-calib-fade.jsonl`
+### `harness/model/esrgan-compact/records/int8-calib-fade.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1154,7 +1154,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | FD003 | 4.13308 | % | worst_of |  | measured | reference film cut, pure sequential |
 | FD004 | 6.05 | s | single |  | measured | one cold backend process, hybrid calibration |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-calib-seq.jsonl`
+### `harness/model/esrgan-compact/records/int8-calib-seq.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1163,7 +1163,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | SQ003 | 0.000434028 | % | worst_of |  | measured | BD sample, 494 frames, ffv1 lossless |
 | SQ004 | 4.95 | s | single |  | measured | one cold backend process, both changes on |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-calibration-crops-spread.jsonl`
+### `harness/model/esrgan-compact/records/int8-calibration-crops-spread.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1172,7 +1172,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 0.02139 | % | worst_of | share | measured | sample20s.mkv, 1080p, test frames [29, 44, 274, 400], body vs fp16 mod |
 | R004 | 0.42 | s | single | frame_time | measured | sample20s.mkv, 1080p, test frames [29, 44, 274, 400], body vs fp16 mod |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-calibration-crops.jsonl`
+### `harness/model/esrgan-compact/records/int8-calibration-crops.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1185,7 +1185,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | S003 | 0.02139 | % | worst_of | share | measured | sample20s.mkv, 1080p, test frames [29, 44, 274, 400], body vs fp16 mod |
 | S004 | 0.42 | s | single | frame_time | measured | sample20s.mkv, 1080p, test frames [29, 44, 274, 400], body vs fp16 mod |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-calibration-ordering.jsonl`
+### `harness/model/esrgan-compact/records/int8-calibration-ordering.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1202,7 +1202,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | C003 | 0 | levels | max |  | measured | the fix itself: certificate OFF before vs after |
 | C004 | 0 | levels | max |  | measured | the fix itself: certificate OFF before vs after |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-certificate-removal.jsonl`
+### `harness/model/esrgan-compact/records/int8-certificate-removal.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1223,7 +1223,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | D003 | 0 | levels | max |  | measured | A/A, same code twice |
 | D004 | 0 | levels | max |  | measured | A/A, same code twice |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-d2-control.jsonl`
+### `harness/model/esrgan-compact/records/int8-d2-control.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1246,7 +1246,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R017 | 0.0831887 | % | worst_of | share | measured | sample20s.mkv, 11 gate-reused pairs, both steps of 16 test pairs, samp |
 | R018 | 0.00449701 | % | worst_of | share | measured | sample20s.mkv, 11 gate-reused pairs, both steps of 16 test pairs, samp |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-defaults-material.jsonl`
+### `harness/model/esrgan-compact/records/int8-defaults-material.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1266,7 +1266,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | -3.08 | ms | median |  | derived | clip_1440_20s.mkv, null sink, rounds 2-3 of one session, 495 frames, a |
 | R005 | -4.85 | ms | median |  | derived | sample1440.mkv, null sink, rounds 2-3 of one session, 494 frames, arm  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-encoder-delta.jsonl`
+### `harness/model/esrgan-compact/records/int8-encoder-delta.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1287,7 +1287,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | ED015 | 1.6578 | x | median |  | derived | sample_same, null sink, rounds 2-3 of one session |
 | ED016 | 1.65971 | x | median |  | derived | sample_same, nvenc sink, rounds 2-3 of one session |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-epilogue-fold-pair.jsonl`
+### `harness/model/esrgan-compact/records/int8-epilogue-fold-pair.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1296,7 +1296,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | EF003 | 0.732422 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, fold=0 vs fold=1 epilogue, one se |
 | EF004 | 6 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, fold=0 vs fold=1 epilogue, one se |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-epilogue-fold.jsonl`
+### `harness/model/esrgan-compact/records/int8-epilogue-fold.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1321,7 +1321,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | -0.2 | ms | median |  | derived | sample20s.mkv, 494-frame render, null sink, arms alternating in one se |
 | R004 | -0.22 | ms | median |  | derived | sample20s.mkv, 494-frame render, null sink, arms alternating in one se |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-frame-accounting.jsonl`
+### `harness/model/esrgan-compact/records/int8-frame-accounting.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1348,7 +1348,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | LW03 | 35.52 | ms | single |  | measured | a full 495-frame null-sink render, int8 fit, no temporal reuse |
 | LW04 | 34.08 | ms | single |  | measured | a full 495-frame null-sink render, int8 fit, no temporal reuse |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-grid-k-ladder.jsonl`
+### `harness/model/esrgan-compact/records/int8-grid-k-ladder.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1485,7 +1485,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | GK131 | 0.04456 | % | worst_of | gross_error_share | measured | realesr-animevideov3(1).pth, three held-out frames, worst of the three |
 | GK132 | 0.02875 | % | worst_of | gross_error_share | measured | realesr-animevideov3(1).pth, three held-out frames, worst of the three |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-grid-k-perlayer.jsonl`
+### `harness/model/esrgan-compact/records/int8-grid-k-perlayer.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1494,7 +1494,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PK003 | 0.003283 | % | mean |  | measured | realesr-animevideov3(1).pth, three held-out frames, mean share |
 | PK004 | 0.001415 | % | mean |  | measured | realesr-animevideov3(1).pth, three held-out frames, mean share |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-grid-k.jsonl`
+### `harness/model/esrgan-compact/records/int8-grid-k.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1511,14 +1511,14 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | GM003 | 2.50781 | levels | max |  | measured | k2 vs base |
 | GM004 | 18 | levels | max |  | measured | k2 vs base |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-grid-pick-cost.jsonl`
+### `harness/model/esrgan-compact/records/int8-grid-pick-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | KP001 | 6.05 | s | single |  | measured | one cold backend process each, same clip and model |
 | KP002 | 7.49 | s | single |  | measured | one cold backend process each, same clip and model |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-head-conv.jsonl`
+### `harness/model/esrgan-compact/records/int8-head-conv.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1528,7 +1528,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | H004 | 3.196 | ms | mean | frame_time | measured | head conv 3->64 3x3 at 1920x1080, fp16, one process |
 | H005 | 3.663 | ms | mean | frame_time | measured | head conv with the engine's 3->8 padded input |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-head-fusion-pair.jsonl`
+### `harness/model/esrgan-compact/records/int8-head-fusion-pair.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1537,7 +1537,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | HF003 | 1.92798 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, separate head+quantise vs one fus |
 | HF004 | 13 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, separate head+quantise vs one fus |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-head-fusion.jsonl`
+### `harness/model/esrgan-compact/records/int8-head-fusion.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1558,7 +1558,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | -5.27 | ms | median |  | derived | sample20s.mkv, 494-frame render, null sink, head fused vs shipped, arm |
 | R003 | -5.5 | ms | median |  | derived | sample20s.mkv, 494-frame render, null sink, head fused vs shipped, arm |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-activation-entropy.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-activation-entropy.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1567,7 +1567,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | EN07 | 0.7468 | ms | median |  | measured | a full decompress pass: write 132,710,400 int8 codes |
 | EN08 | 3.4034 | count | max |  | measured | the sixteen intermediate activations of three frames (40, 169, 330), i |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-band-schedule.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-band-schedule.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1578,7 +1578,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | BS05 | 29.751 | ms | median |  | measured | the sixteen-hop int8 chain on one calibrated frame (1080p, 64 channels |
 | BS06 | 28.952 | ms | median |  | measured | the sixteen-hop int8 chain on one calibrated frame (1080p, 64 channels |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-batch.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-batch.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1586,7 +1586,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | Y002 | 1.764 | ms | median |  | measured | four consecutive frames' codes, one launch carrying 1, 2 or 3 of them |
 | Y003 | 1.763 | ms | median |  | measured | four consecutive frames' codes, one launch carrying 1, 2 or 3 of them |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-cache.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-cache.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1596,7 +1596,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | C004 | 1.65 | ms | median |  | measured | sample20s.mkv frame 169, one hop, cache policy varied |
 | C005 | 1.563 | ms | median |  | measured | sample20s.mkv frame 169, one hop, cache policy varied |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-constant.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-constant.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1607,7 +1607,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | S005 | 5.9124 | ms | median |  | measured | one hop over a synthetic 3840x2160 code buffer, 8.29 Mpx |
 | S006 | 0.0106 | ms | single | launch_constant | measured | the per-launch term implied by the two extreme frame sizes |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-csplit.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-csplit.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1616,7 +1616,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | X003 | 4.387 | ms | median |  | measured | sample20s.mkv frame 169, one hop, output channels split across CTAs |
 | X004 | 2.058 | ms | median |  | measured | sample20s.mkv frame 169, one hop, output channels split across CTAs |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-dram.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-dram.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1627,14 +1627,14 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | D005 | 156.67 | GB/s | single | DRAM throughput during the launch | measured | one hop launch of the int8 body, DRAM and L2 counters |
 | D006 | 1.6 | ms | single | the profiled launch's duration | measured | one hop launch of the int8 body, DRAM and L2 counters |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-fuse2.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-fuse2.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | F201 | 3.407 | ms | median |  | measured | sample20s frame 169 codes, two hops, padded buffers, two shipped Trito |
 | F202 | 431.534 | ms | median |  | measured | sample20s frame 169 codes, two hops, padded buffers, fused pair, one l |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-graph.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-graph.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1645,7 +1645,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | GC09 | 33.145 | ms | median |  | measured | 495 frames of sample20s.mkv, 1080p -> 4K, int8 body, null sink (no enc |
 | GC10 | 33.12 | ms | median |  | measured | 495 frames of sample20s.mkv, 1080p -> 4K, int8 body, null sink (no enc |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-halo-pair.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-halo-pair.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1654,7 +1654,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | HL003 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, plain hop buffers vs zero-halo bu |
 | HL004 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, plain hop buffers vs zero-halo bu |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-halo.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-halo.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1670,14 +1670,14 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R001 | 0.69 | ms | median |  | derived | sample20s.mkv frame 169, SIXTEEN hops chained, buffer layout varied, a |
 | R002 | -0.98 | ms | median |  | derived | sample20s.mkv, 494-frame render, null sink, halo vs plain, arms altern |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-inline-compression.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-inline-compression.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | EN13 | 1.7 | % | median |  | measured | 495-frame null-sink renders, 2 interleaved rounds per arm |
 | EN14 | 1.6 | x | single |  | measured | the same null-sink command measured twice in one session |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-loads.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-loads.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1687,7 +1687,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R001 | 0.016 | ms | median |  | derived | sample20s.mkv frame 169, ONE hop of the int8 body on its own codes, ar |
 | R002 | 0.94 | ms | median |  | derived | sample20s.mkv frame 169, ONE hop of the int8 body on its own codes, ar |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-mma.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-mma.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1707,7 +1707,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | HT014 | 42.3 | us | single |  | measured | one 16x64x64 output tile of sample20s frame 169 codes at origin (row0= |
 | HT015 | 0 | count | single |  | measured | three 16x64x64 output tiles of sample20s frame 169 codes |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-ncu.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-ncu.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1729,7 +1729,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | OC03 | 126 | regs | single |  | measured | one launch of hop_padded_kernel on frame 169 codes, 1920x1080 |
 | OC04 | 12.29 | KB | single |  | measured | one launch of hop_padded_kernel on frame 169 codes, 1920x1080 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-occupancy.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-occupancy.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1746,7 +1746,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | O011 | 1.479 | ms | median | epilogue | measured | one hop of the int8 body on its own codes, launch parameters varied |
 | O012 | 1.57 | ms | median | epilogue | measured | one hop of the int8 body on its own codes, launch parameters varied |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-persistent.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-persistent.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1756,7 +1756,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R001 | 2.006 | ms | median |  | derived | sample20s.mkv frame 169, ONE hop of the int8 body on its own codes, ar |
 | R002 | 0.548 | ms | median |  | derived | sample20s.mkv frame 169, ONE hop of the int8 body on its own codes, ar |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-prefetch.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-prefetch.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1767,7 +1767,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | P005 | 6.725 | ms | median | l2_vs_smem | measured | a scalar CUDA microbenchmark of the hop's address pattern: nine depend |
 | P006 | 8.107 | ms | median | l2_vs_smem | measured | a scalar CUDA microbenchmark of the hop's address pattern: nine depend |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-roof.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-roof.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1782,7 +1782,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 0.485 | ms | median | hop_time | measured | sample20s.mkv frame 169, one hop of the int8 body, decomposed, arm sto |
 | R005 | 0.018 | ms | median | hop_time | measured | sample20s.mkv frame 169, one hop of the int8 body, decomposed, arm no- |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-row-reuse.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-row-reuse.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1791,7 +1791,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | RR03 | 14.231 | ms | median |  | measured | sample20s frame 169 codes, one hop, padded buffers, hop_rows_f4 |
 | RR04 | 13.959 | ms | median |  | measured | sample20s frame 169 codes, one hop, padded buffers, hop_rows_f8 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-sensitivity.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-sensitivity.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1812,7 +1812,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | HS15 | 77.0915 | % | worst_of |  | measured | the 16 body blocks of 2x-Custom-Anime(1).pth (conv 3x3 64->64 + PReLU) |
 | HS16 | 25.6992 | % | worst_of |  | measured | the 16 body blocks of 2x-Custom-Anime(1).pth (conv 3x3 64->64 + PReLU) |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-separability.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-separability.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1821,7 +1821,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | SP03 | 0.8 | % | single |  | measured | every (out,in) 3x3 kernel of the 18 conv layers in the checkpoint: 66, |
 | SP04 | 45.9 | % | single |  | measured | every (out,in) 3x3 kernel of the 18 conv layers in the checkpoint: 66, |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-staging-async.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-staging-async.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1830,7 +1830,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | SA03 | 7.18 | ms | median |  | measured | nine int8 taps per pixel over 1080x1920x64 codes, scalar sums (no MMA) |
 | SA04 | 7.386 | ms | median |  | measured | nine int8 taps per pixel over 1080x1920x64 codes, scalar sums (no MMA) |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-store-residency.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-store-residency.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1840,7 +1840,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | SR04 | 990.4 | GB/s | median |  | measured | one frame's int8 activation write: 1080x1920x64 codes = 132.7 MB, writ |
 | SR05 | 267.1 | GB/s | median |  | measured | one frame's int8 activation write: 1080x1920x64 codes = 132.7 MB, writ |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-tapreuse.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-tapreuse.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1848,7 +1848,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | U002 | 19.895 | ms | median |  | measured | sample20s.mkv frame 169, one hop, three rows loaded once then nine tap |
 | U003 | 11.928 | ms | median |  | measured | sample20s.mkv frame 169, one hop, three rows loaded once then nine tap |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-tile-reuse.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-tile-reuse.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1860,7 +1860,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | TR06 | 0 | % | mean |  | measured | 95 consecutive frame pairs of id_gapless.mkv (ffv1, 1080p) |
 | TR07 | 1 | x | single |  | measured | frame 0 against itself |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-tile-sweep.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-tile-sweep.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1871,7 +1871,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | TS05 | 2.0627 | ms | median |  | measured | sample20s frame 169 codes, one hop on zero-haloed buffers, bm256_w8 |
 | TS06 | 1.8915 | ms | median |  | measured | sample20s frame 169 codes, one hop on zero-haloed buffers, bm128_w2 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-tiles.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-tiles.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1883,7 +1883,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | T006 | 1.548 | ms | median | hop_time | measured | one hop of the int8 body, buffer layout and CTA tile shape varied |
 | T007 | 1.757 | ms | median | hop_time | measured | one hop of the int8 body, buffer layout and CTA tile shape varied |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-traverse.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-traverse.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1891,7 +1891,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | V002 | 26.577 | ms | median |  | measured | sample20s.mkv frame 169, sixteen hops chained, CTA traversal order var |
 | V003 | 26.446 | ms | median |  | measured | sample20s.mkv frame 169, sixteen hops chained, CTA traversal order var |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-hop-unexplored-levers.jsonl`
+### `harness/model/esrgan-compact/records/int8-hop-unexplored-levers.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1902,7 +1902,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | UN05 | 1.958 | ms | mean |  | measured | one 4K yuv420p payload = 12,441,600 bytes |
 | UN06 | 2805 | count | single |  | measured | one memory-bound and one compute-bound kernel, 9 s each |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-ink-lift.jsonl`
+### `harness/model/esrgan-compact/records/int8-ink-lift.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1912,7 +1912,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | IK004 | 0.8382 | levels | mean |  | measured | sample_5.rgb, the dark line core (luma < 0.2) |
 | IK005 | 0.130807 | % | single |  | measured | sample_5.rgb, the dark line core (luma < 0.2) |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-live.jsonl`
+### `harness/model/esrgan-compact/records/int8-live.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1929,7 +1929,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R011 | 47.58 | ms | mean | frame_time | measured | grainy clip 20 s, 1920x1080 -> 2160p, gate on, int8 refused |
 | R012 | 0.66 | levels | p90 | reference_delta | measured | grainy clip 20 s, 1920x1080 -> 2160p, gate on, int8 refused |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-pack-ring-pair.jsonl`
+### `harness/model/esrgan-compact/records/int8-pack-ring-pair.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1938,7 +1938,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PK003 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, per-frame tobytes vs pinned ring  |
 | PK004 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, per-frame tobytes vs pinned ring  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-pack-ring.jsonl`
+### `harness/model/esrgan-compact/records/int8-pack-ring.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1959,7 +1959,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R101 | 0.07 | ms | median |  | derived | sample20s.mkv, nvenc sink, rounds 2-3 of one session, 494 frames, arm  |
 | R102 | 0.09 | ms | median |  | derived | sample20s.mkv, nvenc sink, rounds 2-3 of one session, 494 frames, arm  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-pipeline-ve.jsonl`
+### `harness/model/esrgan-compact/records/int8-pipeline-ve.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1967,7 +1967,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 12 | levels | max | peak | measured | ve60.raw 1920x1080, int8 chain vs fp16 model, 2x-Custom-Anime(1).pth |
 | R003 | 53.94 | ms | mean | engine_time | measured | 16 int8 hops at 1920x1080 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-price-predictor.jsonl`
+### `harness/model/esrgan-compact/records/int8-price-predictor.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1982,7 +1982,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PR009 | 3.88132e-06 | levels | single |  | measured | 2x-Custom-Anime(1).pth, three held-out frames |
 | PR010 | 1 | count | single | agreement | measured | the three models run |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-probe-cost.jsonl`
+### `harness/model/esrgan-compact/records/int8-probe-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1990,7 +1990,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 62.669 | s | max | frame_time | measured | /tmp/opencode/sample20s.mkv, probe cost, calibration + certificate (re |
 | R003 | 33.368 | s | max |  | derived | /tmp/opencode/sample20s.mkv, probe cost, calibration + certificate (re |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-scales-bd.jsonl`
+### `harness/model/esrgan-compact/records/int8-scales-bd.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2004,7 +2004,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | I08 | 0.00118152 | % | worst_of |  | measured | sample20s.mkv, int8 simulation against the fp16 reference |
 | I09 | 0.307991 | % | worst_of |  | measured | sample20s.mkv, int8 simulation against the fp16 reference |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-smoothing.jsonl`
+### `harness/model/esrgan-compact/records/int8-smoothing.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2015,7 +2015,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | S31 | 0.129762 | % | worst_of |  | measured | sample20s frames 29,44,274,400 (held out of the 24 calibration frames) |
 | S32 | 19.3 | levels | worst_of |  | measured | sample20s frames 29,44,274,400 (held out of the 24 calibration frames) |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-startup-split2.jsonl`
+### `harness/model/esrgan-compact/records/int8-startup-split2.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2027,7 +2027,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | CP006 | 0 | % | worst_of |  | measured | BD sample, 494 frames, ffv1 lossless |
 | CP007 | 0.000566647 | % | worst_of |  | measured | BD sample, 494 frames, ffv1 lossless |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-sub8-codes.jsonl`
+### `harness/model/esrgan-compact/records/int8-sub8-codes.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2040,14 +2040,14 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | S007 | 3.03557 | % | worst_of | share | measured | sample20s.mkv frames [29, 44, 274, 400] (held out: calibrated on [20,  |
 | S008 | 0.01536 | % | worst_of | share | measured | sample20s.mkv frames [29, 44, 274, 400] (held out: calibrated on [20,  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-tactics.jsonl`
+### `harness/model/esrgan-compact/records/int8-tactics.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | R001 | 67.67 | ms | median | frame_time | measured | int8 plan as-built: 1920x1080, one process, no encoder |
 | R002 | 79.2 | TOPS | median | per_conv_rate | measured | per-conv rate, as-built |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-tail-csc.jsonl`
+### `harness/model/esrgan-compact/records/int8-tail-csc.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2072,7 +2072,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | TC003 | 0.520996 | levels | max |  | measured | tail CSC in yuv |
 | TC004 | 6 | levels | max |  | measured | tail CSC in yuv |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-tail-hop-pair.jsonl`
+### `harness/model/esrgan-compact/records/int8-tail-hop-pair.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2081,7 +2081,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | TF003 | 0.482666 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, cuDNN fp16 tail vs one int8 tail  |
 | TF004 | 6 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, cuDNN fp16 tail vs one int8 tail  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-tail-hop.jsonl`
+### `harness/model/esrgan-compact/records/int8-tail-hop.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2108,7 +2108,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | TF003 | 0.482666 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, cuDNN fp16 tail vs one int8 tail  |
 | TF004 | 6 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, cuDNN fp16 tail vs one int8 tail  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-tail-layout-ratio.jsonl`
+### `harness/model/esrgan-compact/records/int8-tail-layout-ratio.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2145,7 +2145,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | W031 | 5.65 | ms | median | frame_time | measured | sample20s, null sink, rounds 2-3 of one session (round 1 dropped: the  |
 | W032 | 41 | ms | median | frame_time | measured | sample20s, null sink, rounds 2-3 of one session (round 1 dropped: the  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-tail-layout.jsonl`
+### `harness/model/esrgan-compact/records/int8-tail-layout.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2258,7 +2258,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | W031 | 5.65 | ms | median | frame_time | measured | sample20s, null sink, rounds 2-3 of one session (round 1 dropped: the  |
 | W032 | 41 | ms | median | frame_time | measured | sample20s, null sink, rounds 2-3 of one session (round 1 dropped: the  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-tail-shuffle-pair.jsonl`
+### `harness/model/esrgan-compact/records/int8-tail-shuffle-pair.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2267,7 +2267,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | SJ003 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, shuffle+residual separate vs fold |
 | SJ004 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, shuffle+residual separate vs fold |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-tail-shuffle.jsonl`
+### `harness/model/esrgan-compact/records/int8-tail-shuffle.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2284,7 +2284,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | SJ003 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, shuffle+residual separate vs fold |
 | SJ004 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, shuffle+residual separate vs fold |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-tail-split.jsonl`
+### `harness/model/esrgan-compact/records/int8-tail-split.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2301,14 +2301,14 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | T011 | 0.93 | ms | single | frame_time | measured | sample20s20s.mkv, int8 body, reuse off, last 8 frames of one run |
 | T012 | 7.8 | ms | single | frame_time | measured | sample20s20s.mkv, int8 body, reuse off, last 8 frames of one run |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-triton-warm.jsonl`
+### `harness/model/esrgan-compact/records/int8-triton-warm.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | TW001 | 8.64 | s | single |  | measured | one cold backend process each, same clip and model |
 | TW002 | 6.34 | s | single |  | measured | one cold backend process each, same clip and model |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-ultra.jsonl`
+### `harness/model/esrgan-compact/records/int8-ultra.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2320,7 +2320,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | SU003 | 3.23413 | levels | max |  | measured | sudo-UltraCompact eight-hop int8 K=2 vs the fp16 engine |
 | SU004 | 41 | levels | max |  | measured | sudo-UltraCompact eight-hop int8 K=2 vs the fp16 engine |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-wall-2026-12-07.jsonl`
+### `harness/model/esrgan-compact/records/int8-wall-2026-12-07.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2328,7 +2328,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | AB002 | 36.28 | ms | median | frame_time | measured | sample20s, null sink, rounds 2-3 of one session, arms interleaved |
 | AB003 | 1.67833 | x | median |  | derived | sample20s, null sink, rounds 2-3 of one session, arms interleaved |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-wall-ab.jsonl`
+### `harness/model/esrgan-compact/records/int8-wall-ab.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2405,7 +2405,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | W063 | 8.15 | ms | median | frame_time | measured | sample20s, nvenc sink, rounds 2-3 of one session (round 1 dropped: the |
 | W064 | 41.35 | ms | median | frame_time | measured | sample20s, nvenc sink, rounds 2-3 of one session (round 1 dropped: the |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-wall-defaults.jsonl`
+### `harness/model/esrgan-compact/records/int8-wall-defaults.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2473,7 +2473,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | W131 | 1 | ms | median | frame_time | measured | sample20s, nvenc sink, rounds 2-3 of one session (round 1 dropped: the |
 | W132 | 27.15 | ms | median | frame_time | measured | sample20s, nvenc sink, rounds 2-3 of one session (round 1 dropped: the |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-wall-final.jsonl`
+### `harness/model/esrgan-compact/records/int8-wall-final.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2494,7 +2494,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | W015 | 1.05 | ms | median | frame_time | measured | sample20s, null sink, rounds 2-3 of one session (round 1 dropped: the  |
 | W016 | 26.65 | ms | median | frame_time | measured | sample20s, null sink, rounds 2-3 of one session (round 1 dropped: the  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-width.jsonl`
+### `harness/model/esrgan-compact/records/int8-width.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2519,7 +2519,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | WX019 | 0 | % | worst_of | gross_error_share | measured | 1x-HurrDeblur-SuperUltraCompact(1).pth, three held-out frames, worst o |
 | WX020 | 6.3 | ms | median | body_time | measured | 1x-HurrDeblur-SuperUltraCompact(1).pth, interleaved rounds, medians of |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/int8-window.jsonl`
+### `harness/model/esrgan-compact/records/int8-window.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2529,7 +2529,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 0.09169 | % | worst_of | share | measured | 4 frames, 1920x1080, int8 epilogue chain vs fp16, calibration on frame |
 | R005 | 55 | levels | max | peak | measured | 4 frames, 1920x1080, int8 epilogue chain vs fp16, calibration on frame |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/model-fit.jsonl`
+### `harness/model/esrgan-compact/records/model-fit.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2644,7 +2644,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | MG109 | 0.02875 | % | worst_of | gross_error_share | measured | realesr-animevideov3(1).pth, three held-out frames, per-channel grid,  |
 | MG110 | 0.00134 | % | worst_of | gross_error_share | measured | 2x-sudo-UltraCompact(1).pth, three held-out frames, per-channel grid,  |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/model-prelu.jsonl`
+### `harness/model/esrgan-compact/records/model-prelu.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2652,7 +2652,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | -1.38866 | x | min | slope | measured | all 17 PReLU tensors of the 2x Custom model |
 | R003 | 1.62437 | x | median | slope | measured | all 17 PReLU tensors of the 2x Custom model |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/payload-guard-pair.jsonl`
+### `harness/model/esrgan-compact/records/payload-guard-pair.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2661,7 +2661,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PG003 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, payload read without an event gua |
 | PG004 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, payload read without an event gua |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/peak-look.jsonl`
+### `harness/model/esrgan-compact/records/peak-look.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2670,7 +2670,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | P003 | 19 | count | max | blob | measured | sample20s.mkv, 7 spread frames (held out of the 8 calibration frames), |
 | P004 | 4 | count | min | blob | measured | sample20s.mkv, 7 spread frames (held out of the 8 calibration frames), |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/prelu-form-third-model.jsonl`
+### `harness/model/esrgan-compact/records/prelu-form-third-model.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2682,7 +2682,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PF021 | 0.67298 | % | worst_of |  | measured | 16 held-out frames (8 per BD cut; sample/grainy, 480x270) |
 | PF022 | 0 | % | worst_of |  | measured | 16 held-out frames (8 per BD cut; sample/grainy, 480x270) |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/prelu-form.jsonl`
+### `harness/model/esrgan-compact/records/prelu-form.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2702,7 +2702,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PF014 | 39.24 | ms | median |  | measured | the same 52 frames and settings, the rewritten plan swapped in |
 | PF015 | 0.01767 | % | worst_of |  | measured | the ffv1 pair of the same 52 frames, base against form A |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/prelu-forms.jsonl`
+### `harness/model/esrgan-compact/records/prelu-forms.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2711,7 +2711,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 26.89 | ms | median | frame_time | measured | C=32 leaky: whole 16-block body, 1920x1080, synthesized random weights |
 | R004 | 46.8 | ms | median | frame_time | measured | C=64 prelu: whole 16-block body, 1920x1080, synthesized random weights |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/probe-adversarial.jsonl`
+### `harness/model/esrgan-compact/records/probe-adversarial.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2720,7 +2720,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 0 | % | worst_of | share | measured | the 4 depth-1 pairs of the 16-triple spread sample |
 | R004 | 0.168 | % | worst_of | share | measured | the 13 worst reuse events of sample 20 s, chain 4 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/probe-cost.jsonl`
+### `harness/model/esrgan-compact/records/probe-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2730,7 +2730,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 1.93 | s | single | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
 | R005 | 45.14 | s | sum | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/probe-mirror-and-blockmax.jsonl`
+### `harness/model/esrgan-compact/records/probe-mirror-and-blockmax.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2740,7 +2740,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 17.3 | % | single | reuse | measured | the 481 frames of grainy 20 s with the block-max condition at 8 |
 | R005 | 0 | count | sum | count | measured | the 8 test pairs of sample at 16 triples, mirrored order |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/probe-owner-and-scan-cost.jsonl`
+### `harness/model/esrgan-compact/records/probe-owner-and-scan-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2750,7 +2750,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 11.46 | s | single | time | measured | the 481 frames of grainy 20 s under int8 and the channel-max gate |
 | R005 | 1.7 | x | single | factor | measured | the product probe's 7 depth-2 pairs on sample |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/probe-owner-split-and-band.jsonl`
+### `harness/model/esrgan-compact/records/probe-owner-split-and-band.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2759,7 +2759,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 0.08738 | % | worst_of | share | measured | the 480 frames of sample 20 s under int8 and the channel-max gate |
 | R004 | 1 | frames | sum | count | measured | the 481 frames of grainy 20 s under the channel-max gate |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/probe-threshold-invariance.jsonl`
+### `harness/model/esrgan-compact/records/probe-threshold-invariance.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2767,7 +2767,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 0.217737 | % | worst_of | share | measured | the 1 depth-2 pair left when the gate's threshold is 3.0 |
 | R003 | 0.16745 | % | worst_of | share | measured | the 6 depth-2 pairs the gate would reuse on sample at 16 triples |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/product-probe-engine.jsonl`
+### `harness/model/esrgan-compact/records/product-probe-engine.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2776,7 +2776,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 0.216 | % | worst_of | share | measured | the product probe's 7 depth-2 pairs on sample, engine reference |
 | R004 | 0.082 | % | worst_of | share | measured | the product probe's 7 depth-2 pairs on sample, engine reference |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/pyramid-budget.jsonl`
+### `harness/model/esrgan-compact/records/pyramid-budget.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2789,7 +2789,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R007 | 118 | ms | single | dram_time_at_zero_absorption | assumed | 3840x2160, 64 ch fp16, 2-row reuse buffer per layer boundary |
 | R008 | 132.2 | ms | single | compute_floor_fp16 | assumed | 3840x2160, 64 ch fp16, 2-row reuse buffer per layer boundary |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/ratio-floor-payload-and-peak.jsonl`
+### `harness/model/esrgan-compact/records/ratio-floor-payload-and-peak.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2798,7 +2798,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 24.9 | MB | single | bytes | measured | the 481 frames of grainy 20 s at a null output |
 | R004 | 128 | levels | max | peak | measured | the 67 sample reuses whose fp16 share is at least 0.01% |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/residual-scale-ve.jsonl`
+### `harness/model/esrgan-compact/records/residual-scale-ve.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2809,7 +2809,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 33.3861 | levels | max | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
 | R006 | 99.8865 | % | single | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/residual-scale.jsonl`
+### `harness/model/esrgan-compact/records/residual-scale.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2820,7 +2820,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 109.031 | levels | max | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
 | R006 | 96.5152 | % | single | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/rrdb-scope.jsonl`
+### `harness/model/esrgan-compact/records/rrdb-scope.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2830,7 +2830,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | RB004 | 69.22 | TFLOP | single |  | measured | 2x-AnimeSharpV3.pth, one 1920x1080 frame, LR-resolution body |
 | RB005 | 14.2 | min | single |  | measured | one trtexec build of 2x-sudo-RealESRGAN at opt-5 |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/sample-calibration-fix.jsonl`
+### `harness/model/esrgan-compact/records/sample-calibration-fix.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2839,7 +2839,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 24 | frames | sum | count | measured | one 1080p frame (the fallback calibration) |
 | R004 | 7.31 | x | median | factor | measured | the 480 frames of sample 20 s, int8 forced with the SPREAD calibration |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/sample-int8-forced.jsonl`
+### `harness/model/esrgan-compact/records/sample-int8-forced.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2848,7 +2848,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 1.55 | x | single | speedup | measured | the 480 frames of reference clip 20 s, int8 FORCED under the channel-m |
 | R004 | 4.42 | ms | mean | time | measured | the 480 frames of reference clip 20 s, int8 FORCED under the channel-m |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/shipped-cell-and-coverage.jsonl`
+### `harness/model/esrgan-compact/records/shipped-cell-and-coverage.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2857,13 +2857,13 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 146 | levels | max | peak | measured | the 480 frames of sample 20 s under int8 and the channel-max gate |
 | R004 | 4.8 | % | single | share | measured | the product probe's 8 test pairs on grainy under the default luma gate |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/span-app.jsonl`
+### `harness/model/esrgan-compact/records/span-app.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | AB001 | 73.36 | ms | median | frame_time | measured | sample20s, null sink, rounds 1-1 of one session, arms interleaved |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/startup-split-crops.jsonl`
+### `harness/model/esrgan-compact/records/startup-split-crops.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2872,7 +2872,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | SC003 | 5.84 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
 | SC004 | 1.28 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/startup-split.jsonl`
+### `harness/model/esrgan-compact/records/startup-split.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2881,14 +2881,14 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | ST003 | 23.89 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
 | ST004 | 6.56 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/streams.jsonl`
+### `harness/model/esrgan-compact/records/streams.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | R001 | 1.001 | x | median | concurrency_ratio | measured | 2 independent contexts of one plan, 1920x1080, no encoder |
 | R002 | 1.001 | x | median | concurrency_ratio | measured | 2 independent contexts of one plan, 1920x1080, no encoder |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/trt-int8-calibrated.jsonl`
+### `harness/model/esrgan-compact/records/trt-int8-calibrated.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2937,7 +2937,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | TV017 | 0.008942 | % | single | share_gt8_pct | measured | eval_sample.rgb, held out from calibration |
 | TV018 | 49.358 | dB | single | psnr_db | measured | eval_sample.rgb, held out from calibration |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/trt-reference.jsonl`
+### `harness/model/esrgan-compact/records/trt-reference.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2946,7 +2946,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 0.216 | % | worst_of | share | measured | the 13 worst reuses of sample 20 s, TRT reference |
 | R004 | 0.081 | % | worst_of | share | measured | the 13 worst reuses of sample 20 s, TRT reference |
 
-### `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/records/wall-fixed-cost.jsonl`
+### `harness/model/esrgan-compact/records/wall-fixed-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -2963,219 +2963,219 @@ The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session t
 
 | name | value | unit | session | source:line |
 |---|---|---|---|---|
-| `F_total_s` | 65.4 | s | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:264` |
-| `acceptance_bar` | 0.1 | % | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:32` |
-| `adv_grainy_comp` | 0.022 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:10` |
-| `adv_sample_comp` | 0.165 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:15` |
-| `adv_sample_engine` | 0.058 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:14` |
-| `app_engine_ms` | 46.4 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:47` |
-| `app_engine_ms` | 46.4 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:110` |
-| `app_engine_tiled` | 1 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:146` |
-| `app_frame_ms` | 45.36 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:148` |
-| `app_gate_overspend` | 23.42 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:120` |
-| `app_head_fused` | 1 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:186` |
-| `app_inference_1080` | 35.85 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:147` |
-| `app_kill_overspend` | 16.2 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:118` |
-| `app_supports` | 0 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:184` |
-| `archivist_convs` | 18 | x | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:22` |
-| `archivist_feat` | 48 | ch | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:21` |
-| `bias_mean_body` | 2.11 | % | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:21` |
-| `body_4k_idle` | 240.51 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:131` |
-| `body_4k_nvenc` | 259.74 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:135` |
-| `body_4k_share` | 0.11579 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:138` |
-| `body_app_share` | 0 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:122` |
-| `body_before` | 2.876 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:27` |
-| `body_before_1080` | 3.53381 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:34` |
-| `body_before_512` | 1.27525 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:35` |
-| `body_built` | 1 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:191` |
-| `body_cert_fused` | 0.0082 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:233` |
-| `body_cert_share` | 0.00832 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:212` |
-| `body_idle_ms` | 60.41 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:53` |
-| `body_ms` | 56.56 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:48` |
-| `body_ms_app_base` | 48.55 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:114` |
-| `body_nvenc_ms` | 69.03 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:57` |
-| `body_per_launch` | 2.771 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:26` |
-| `body_rolled_ms` | 48.55 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:159` |
-| `body_share_1080` | 0 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:41` |
-| `body_share_256` | 0 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:39` |
-| `body_share_512` | 0 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:40` |
-| `body_vs_app` | 0.82 | x | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:49` |
-| `body_vs_app` | 0.953 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:115` |
-| `body_vs_app_median_ratio` | 0.962 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:117` |
-| `body_vs_app_unrolled` | 0.82 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:112` |
-| `body_vs_engine_share` | 1e-05 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:42` |
-| `body_vs_image_scale` | 28.3 | x | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:23` |
-| `breakeven_min_ht` | 5.6 | min | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:269` |
-| `breakeven_min_now` | 16.2 | min | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:267` |
-| `breakeven_rendered` | 47.8 | % | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:5` |
-| `build_cost_s` | 0.85 | s | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:263` |
-| `build_error` | 1 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:185` |
-| `c10_comp` | 0.011 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:11` |
-| `calib_frames_prod` | 1 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:253` |
-| `calibration_gap` | 1 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:250` |
-| `ceiling_body_ms` | 30.4 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:164` |
-| `ceiling_cycle_ms` | 43.7 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:166` |
-| `ceiling_ratio` | 1.062 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:168` |
-| `certify_line` | 0.00823 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:192` |
-| `comp_d1_grainy` | 0.002 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:277` |
-| `comp_d1_sample` | 0.104 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:279` |
-| `comp_d2_grainy` | 0.39 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:278` |
-| `comp_d2_sample` | 0.166 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:280` |
-| `comp_single_frame` | 0.116 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:254` |
-| `comp_single_sample` | 0.377 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:256` |
-| `comp_spread_frame` | 0.006 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:255` |
-| `comp_spread_sample` | 0.05 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:257` |
-| `composition_share` | 0.017 | % | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:25` |
-| `contig_head_gain` | -0.3 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:86` |
-| `cross_instrument_vs` | 0.631 | x | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:51` |
-| `custom_convs` | 18 | x | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:9` |
-| `custom_feat` | 64 | ch | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:8` |
-| `custom_ratio` | 1.489 | x | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:11` |
-| `custom_scale` | 2 | x | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:10` |
-| `custom_short` | -3.45 | ms | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:28` |
-| `cycle_idle_ms` | 56.82 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:92` |
-| `cycle_nvenc_ms` | 64.24 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:95` |
-| `delivered_fp16_ms` | 46.92 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:195` |
-| `delivered_frames` | 24 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:193` |
-| `delivered_int8_ms` | 96.88 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:194` |
-| `delivered_median` | 1 | levels | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:200` |
-| `delivered_peak` | 24 | levels | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:199` |
-| `delivered_ratio` | 0.484 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:196` |
-| `delivered_share` | 0.07592 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:198` |
-| `depth_ratio_grainy` | 195 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:281` |
-| `depth_ratio_sample` | 1.6 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:283` |
-| `dequant_block256` | 1.57 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:91` |
-| `dequant_fused` | 4 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:29` |
-| `design_floor_ms` | 29.9 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:174` |
-| `design_ratio` | 1.548 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:176` |
-| `dot_floor_ms` | 1.9 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:157` |
-| `dram_write_bytes` | 184.6 | MB | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:46` |
-| `dram_write_bytes_b` | 184.6 | MB | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:47` |
-| `engine_4k_idle` | 186.14 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:130` |
-| `engine_4k_nvenc` | 198.68 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:134` |
-| `engine_idle_ms` | 80.47 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:8` |
-| `engine_idle_ms` | 79.86 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:52` |
-| `engine_ms_other` | 56.3 | ms | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:52` |
-| `engine_ms_sample` | 51.4 | ms | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:51` |
-| `engine_nvenc_ms` | 91.91 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:12` |
-| `engine_nvenc_ms` | 91.65 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:56` |
-| `engine_share` | 0.006 | % | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:24` |
-| `engine_vs_torch` | 0 | % | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:24` |
-| `fixed_costs_ms` | 16.1 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:66` |
-| `four_x_out_of_scope` | 1 | x | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:41` |
-| `fp16_window_ms` | 51.06 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:208` |
-| `fused_head_ms` | 1.71 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:230` |
-| `gate_excess` | 3.34 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:64` |
-| `gate_margin` | -0.78 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:98` |
-| `gate_margin_nvenc` | -1.28 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:103` |
-| `gate_share` | 0.005 | % | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:23` |
-| `gather_ms` | 1.06 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:158` |
-| `grainy_composition` | 0.01 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:9` |
-| `grainy_engine` | 0.009 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:8` |
-| `head_codes_differ` | 98.34 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:36` |
-| `hop_floor_ms` | 1.037 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:172` |
-| `hop_ms` | 1.753 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:213` |
-| `hop_tops` | 87.2 | TOPS | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:214` |
-| `int8_idle_ms` | 54.03 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:9` |
-| `int8_nvenc_ms` | 61.06 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:13` |
-| `int8_vs_engine` | 4e-05 | % | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:22` |
-| `int8_vs_torch` | 1e-05 | % | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:23` |
-| `int8_window_ms` | 46.52 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:209` |
-| `int8_window_ms2` | 42.75 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:232` |
-| `kernel_regs` | 241 | regs | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:22` |
-| `kernel_vs_sim_grainy` | 1.71 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:246` |
-| `kernel_vs_sim_sample` | 1.69 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:248` |
-| `kill_excess` | -9.13 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:62` |
-| `kill_overspend2` | 8.3 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:162` |
-| `margin_grainy` | 18.6 | pp | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:6` |
-| `modernspan_convs` | 0 | x | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:23` |
-| `net_24min_ht` | 213.7 | s | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:273` |
-| `net_24min_now` | 31.8 | s | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:271` |
-| `nvenc_cost_engine` | 14.22 | % | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:17` |
-| `nvenc_cost_int8` | 13.01 | % | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:19` |
-| `pass_rate` | 0.6 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:16` |
-| `peak_tops` | 147.4 | TOPS | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:171` |
-| `peak_value` | 7 | levels | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:42` |
-| `pipeline_median` | 1.08 | levels | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:12` |
-| `pipeline_peak` | 7 | levels | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:11` |
-| `pipeline_sample_4k` | 0.03065 | % | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:16` |
-| `pipeline_share` | 1.87 | % | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:30` |
-| `pipeline_share` | 0 | % | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:9` |
-| `prelu_fuse_fp16_ms` | 1.522 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:89` |
-| `prelu_fuse_fp32_ms` | 12.818 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:90` |
-| `prelu_fuse_loss` | 9 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:84` |
-| `prelu_passes_ms` | 3.632 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:85` |
-| `probe_admitted` | 1 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:150` |
-| `probe_bug_c2` | 1 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:293` |
-| `probe_cost_s` | 64.6 | s | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:262` |
-| `probe_independent` | 1 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:227` |
-| `probe_oom` | 1 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:142` |
-| `probe_real_grainy` | 0.116 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:239` |
-| `probe_real_same_cal_grainy` | 0.006 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:244` |
-| `probe_real_same_cal_sample` | 0.05 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:245` |
-| `probe_real_sample` | 0.377 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:241` |
-| `probe_served` | 0 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:151` |
-| `probe_sim_grainy` | 0.01 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:238` |
-| `probe_sim_sample` | 0.084 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:240` |
-| `quant_phase_ms` | 4.01 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:210` |
-| `quant_phase_where_ms` | 9.91 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:211` |
-| `quantise_fused` | 0.49 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:28` |
-| `ratio_4k_idle` | 0.774 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:132` |
-| `ratio_4k_nvenc` | 0.765 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:136` |
-| `ratio_idle` | 1.489 | x | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:10` |
-| `ratio_idle` | 1.322 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:54` |
-| `ratio_idle2` | 1.411 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:93` |
-| `ratio_nvenc` | 1.505 | x | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:14` |
-| `ratio_nvenc` | 1.328 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:58` |
-| `ratio_nvenc2` | 1.428 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:96` |
-| `ratio_rolled` | 0.962 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:160` |
-| `ratio_sample_4k` | 0.552 | x | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:18` |
-| `realesr_feat` | 64 | ch | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:14` |
-| `realesr_ratio` | 1.363 | x | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:16` |
-| `realesr_scale` | 4 | x | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:15` |
-| `realesr_share` | 0.00058 | % | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:18` |
-| `realesr_short` | 1.7 | ms | stage5 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage5.txt:30` |
-| `render_engine_ms` | 46.47 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:187` |
-| `render_frames` | 220 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:139` |
-| `render_inference` | 70.7 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:141` |
-| `render_ms` | 120.18 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:140` |
-| `render_peak_epilogue` | 26 | levels | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:223` |
-| `render_share_epilogue` | 0.07024 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:222` |
-| `render_share_prologue` | 0.07592 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:224` |
-| `reuse_grainy` | 66.4 | % | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:4` |
-| `routing_margin` | 14.13 | pp | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:18` |
-| `sample_comp` | 0.17 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:13` |
-| `sample_engine` | 0.057 | % | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:12` |
-| `save_per_frame_ms` | 8.45 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:266` |
-| `seg_body_ms` | 43.851 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:77` |
-| `seg_dequant_ms` | 2.32 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:78` |
-| `seg_head_ms` | 5.272 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:75` |
-| `seg_quant_ms` | 1.603 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:76` |
-| `seg_residual_ms` | 1.708 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:81` |
-| `seg_sum_ms` | 57.754 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:82` |
-| `seg_tailconv_ms` | 2.258 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:79` |
-| `seg_upsampler_ms` | 0.742 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:80` |
-| `separate_head_ms` | 4.01 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:231` |
-| `shortfall_idle` | -3.45 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:32` |
-| `shortfall_nvenc` | -4.59 | ms | stage2 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage2.txt:34` |
-| `sim_median` | 1.23 | levels | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:14` |
-| `sim_peak` | 8 | levels | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:13` |
-| `sim_sample_4k` | 0.0555 | % | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:17` |
-| `simulation_share` | 0 | % | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:31` |
-| `simulation_share` | 0 | % | stage1 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage1.txt:10` |
-| `superseded_ratio` | 0.631 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:123` |
-| `tail_nhwc_gain` | -0.2 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:83` |
-| `tap_rolled_ms` | 2.198 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:155` |
-| `tap_stages2_ms` | 2.497 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:156` |
-| `tap_static_ms` | 2.919 | ms | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:154` |
-| `tiles_share` | 0.071 | % | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:17` |
-| `tops_bm128_capped` | 67.6 | TOPS | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:11` |
-| `tops_bm256` | 77.6 | TOPS | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:12` |
-| `triangle_bound` | 0.067 | % | example | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/docs/claims-example.txt:56` |
-| `verdict_depth_worst` | 2 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:286` |
-| `verdict_grainy` | 0 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:291` |
-| `verdict_sample` | 0 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:292` |
-| `wrapper_model` | 0 | x | stage4 | `/home/jorj/Загрузки/projects/llm-opt-harness/harness/model/esrgan-compact/docs/claims-int8-stage4.txt:183` |
+| `F_total_s` | 65.4 | s | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:264` |
+| `acceptance_bar` | 0.1 | % | example | `harness/docs/claims-example.txt:32` |
+| `adv_grainy_comp` | 0.022 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:10` |
+| `adv_sample_comp` | 0.165 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:15` |
+| `adv_sample_engine` | 0.058 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:14` |
+| `app_engine_ms` | 46.4 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:47` |
+| `app_engine_ms` | 46.4 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:110` |
+| `app_engine_tiled` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:146` |
+| `app_frame_ms` | 45.36 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:148` |
+| `app_gate_overspend` | 23.42 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:120` |
+| `app_head_fused` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:186` |
+| `app_inference_1080` | 35.85 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:147` |
+| `app_kill_overspend` | 16.2 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:118` |
+| `app_supports` | 0 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:184` |
+| `archivist_convs` | 18 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:22` |
+| `archivist_feat` | 48 | ch | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:21` |
+| `bias_mean_body` | 2.11 | % | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:21` |
+| `body_4k_idle` | 240.51 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:131` |
+| `body_4k_nvenc` | 259.74 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:135` |
+| `body_4k_share` | 0.11579 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:138` |
+| `body_app_share` | 0 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:122` |
+| `body_before` | 2.876 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:27` |
+| `body_before_1080` | 3.53381 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:34` |
+| `body_before_512` | 1.27525 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:35` |
+| `body_built` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:191` |
+| `body_cert_fused` | 0.0082 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:233` |
+| `body_cert_share` | 0.00832 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:212` |
+| `body_idle_ms` | 60.41 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:53` |
+| `body_ms` | 56.56 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:48` |
+| `body_ms_app_base` | 48.55 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:114` |
+| `body_nvenc_ms` | 69.03 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:57` |
+| `body_per_launch` | 2.771 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:26` |
+| `body_rolled_ms` | 48.55 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:159` |
+| `body_share_1080` | 0 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:41` |
+| `body_share_256` | 0 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:39` |
+| `body_share_512` | 0 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:40` |
+| `body_vs_app` | 0.82 | x | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:49` |
+| `body_vs_app` | 0.953 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:115` |
+| `body_vs_app_median_ratio` | 0.962 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:117` |
+| `body_vs_app_unrolled` | 0.82 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:112` |
+| `body_vs_engine_share` | 1e-05 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:42` |
+| `body_vs_image_scale` | 28.3 | x | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:23` |
+| `breakeven_min_ht` | 5.6 | min | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:269` |
+| `breakeven_min_now` | 16.2 | min | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:267` |
+| `breakeven_rendered` | 47.8 | % | example | `harness/docs/claims-example.txt:5` |
+| `build_cost_s` | 0.85 | s | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:263` |
+| `build_error` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:185` |
+| `c10_comp` | 0.011 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:11` |
+| `calib_frames_prod` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:253` |
+| `calibration_gap` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:250` |
+| `ceiling_body_ms` | 30.4 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:164` |
+| `ceiling_cycle_ms` | 43.7 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:166` |
+| `ceiling_ratio` | 1.062 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:168` |
+| `certify_line` | 0.00823 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:192` |
+| `comp_d1_grainy` | 0.002 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:277` |
+| `comp_d1_sample` | 0.104 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:279` |
+| `comp_d2_grainy` | 0.39 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:278` |
+| `comp_d2_sample` | 0.166 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:280` |
+| `comp_single_frame` | 0.116 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:254` |
+| `comp_single_sample` | 0.377 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:256` |
+| `comp_spread_frame` | 0.006 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:255` |
+| `comp_spread_sample` | 0.05 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:257` |
+| `composition_share` | 0.017 | % | example | `harness/docs/claims-example.txt:25` |
+| `contig_head_gain` | -0.3 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:86` |
+| `cross_instrument_vs` | 0.631 | x | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:51` |
+| `custom_convs` | 18 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:9` |
+| `custom_feat` | 64 | ch | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:8` |
+| `custom_ratio` | 1.489 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:11` |
+| `custom_scale` | 2 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:10` |
+| `custom_short` | -3.45 | ms | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:28` |
+| `cycle_idle_ms` | 56.82 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:92` |
+| `cycle_nvenc_ms` | 64.24 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:95` |
+| `delivered_fp16_ms` | 46.92 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:195` |
+| `delivered_frames` | 24 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:193` |
+| `delivered_int8_ms` | 96.88 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:194` |
+| `delivered_median` | 1 | levels | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:200` |
+| `delivered_peak` | 24 | levels | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:199` |
+| `delivered_ratio` | 0.484 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:196` |
+| `delivered_share` | 0.07592 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:198` |
+| `depth_ratio_grainy` | 195 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:281` |
+| `depth_ratio_sample` | 1.6 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:283` |
+| `dequant_block256` | 1.57 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:91` |
+| `dequant_fused` | 4 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:29` |
+| `design_floor_ms` | 29.9 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:174` |
+| `design_ratio` | 1.548 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:176` |
+| `dot_floor_ms` | 1.9 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:157` |
+| `dram_write_bytes` | 184.6 | MB | example | `harness/docs/claims-example.txt:46` |
+| `dram_write_bytes_b` | 184.6 | MB | example | `harness/docs/claims-example.txt:47` |
+| `engine_4k_idle` | 186.14 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:130` |
+| `engine_4k_nvenc` | 198.68 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:134` |
+| `engine_idle_ms` | 80.47 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:8` |
+| `engine_idle_ms` | 79.86 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:52` |
+| `engine_ms_other` | 56.3 | ms | example | `harness/docs/claims-example.txt:52` |
+| `engine_ms_sample` | 51.4 | ms | example | `harness/docs/claims-example.txt:51` |
+| `engine_nvenc_ms` | 91.91 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:12` |
+| `engine_nvenc_ms` | 91.65 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:56` |
+| `engine_share` | 0.006 | % | example | `harness/docs/claims-example.txt:24` |
+| `engine_vs_torch` | 0 | % | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:24` |
+| `fixed_costs_ms` | 16.1 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:66` |
+| `four_x_out_of_scope` | 1 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:41` |
+| `fp16_window_ms` | 51.06 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:208` |
+| `fused_head_ms` | 1.71 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:230` |
+| `gate_excess` | 3.34 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:64` |
+| `gate_margin` | -0.78 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:98` |
+| `gate_margin_nvenc` | -1.28 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:103` |
+| `gate_share` | 0.005 | % | example | `harness/docs/claims-example.txt:23` |
+| `gather_ms` | 1.06 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:158` |
+| `grainy_composition` | 0.01 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:9` |
+| `grainy_engine` | 0.009 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:8` |
+| `head_codes_differ` | 98.34 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:36` |
+| `hop_floor_ms` | 1.037 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:172` |
+| `hop_ms` | 1.753 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:213` |
+| `hop_tops` | 87.2 | TOPS | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:214` |
+| `int8_idle_ms` | 54.03 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:9` |
+| `int8_nvenc_ms` | 61.06 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:13` |
+| `int8_vs_engine` | 4e-05 | % | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:22` |
+| `int8_vs_torch` | 1e-05 | % | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:23` |
+| `int8_window_ms` | 46.52 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:209` |
+| `int8_window_ms2` | 42.75 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:232` |
+| `kernel_regs` | 241 | regs | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:22` |
+| `kernel_vs_sim_grainy` | 1.71 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:246` |
+| `kernel_vs_sim_sample` | 1.69 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:248` |
+| `kill_excess` | -9.13 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:62` |
+| `kill_overspend2` | 8.3 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:162` |
+| `margin_grainy` | 18.6 | pp | example | `harness/docs/claims-example.txt:6` |
+| `modernspan_convs` | 0 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:23` |
+| `net_24min_ht` | 213.7 | s | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:273` |
+| `net_24min_now` | 31.8 | s | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:271` |
+| `nvenc_cost_engine` | 14.22 | % | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:17` |
+| `nvenc_cost_int8` | 13.01 | % | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:19` |
+| `pass_rate` | 0.6 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:16` |
+| `peak_tops` | 147.4 | TOPS | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:171` |
+| `peak_value` | 7 | levels | example | `harness/docs/claims-example.txt:42` |
+| `pipeline_median` | 1.08 | levels | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:12` |
+| `pipeline_peak` | 7 | levels | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:11` |
+| `pipeline_sample_4k` | 0.03065 | % | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:16` |
+| `pipeline_share` | 1.87 | % | example | `harness/docs/claims-example.txt:30` |
+| `pipeline_share` | 0 | % | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:9` |
+| `prelu_fuse_fp16_ms` | 1.522 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:89` |
+| `prelu_fuse_fp32_ms` | 12.818 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:90` |
+| `prelu_fuse_loss` | 9 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:84` |
+| `prelu_passes_ms` | 3.632 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:85` |
+| `probe_admitted` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:150` |
+| `probe_bug_c2` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:293` |
+| `probe_cost_s` | 64.6 | s | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:262` |
+| `probe_independent` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:227` |
+| `probe_oom` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:142` |
+| `probe_real_grainy` | 0.116 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:239` |
+| `probe_real_same_cal_grainy` | 0.006 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:244` |
+| `probe_real_same_cal_sample` | 0.05 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:245` |
+| `probe_real_sample` | 0.377 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:241` |
+| `probe_served` | 0 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:151` |
+| `probe_sim_grainy` | 0.01 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:238` |
+| `probe_sim_sample` | 0.084 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:240` |
+| `quant_phase_ms` | 4.01 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:210` |
+| `quant_phase_where_ms` | 9.91 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:211` |
+| `quantise_fused` | 0.49 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:28` |
+| `ratio_4k_idle` | 0.774 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:132` |
+| `ratio_4k_nvenc` | 0.765 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:136` |
+| `ratio_idle` | 1.489 | x | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:10` |
+| `ratio_idle` | 1.322 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:54` |
+| `ratio_idle2` | 1.411 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:93` |
+| `ratio_nvenc` | 1.505 | x | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:14` |
+| `ratio_nvenc` | 1.328 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:58` |
+| `ratio_nvenc2` | 1.428 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:96` |
+| `ratio_rolled` | 0.962 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:160` |
+| `ratio_sample_4k` | 0.552 | x | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:18` |
+| `realesr_feat` | 64 | ch | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:14` |
+| `realesr_ratio` | 1.363 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:16` |
+| `realesr_scale` | 4 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:15` |
+| `realesr_share` | 0.00058 | % | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:18` |
+| `realesr_short` | 1.7 | ms | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:30` |
+| `render_engine_ms` | 46.47 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:187` |
+| `render_frames` | 220 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:139` |
+| `render_inference` | 70.7 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:141` |
+| `render_ms` | 120.18 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:140` |
+| `render_peak_epilogue` | 26 | levels | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:223` |
+| `render_share_epilogue` | 0.07024 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:222` |
+| `render_share_prologue` | 0.07592 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:224` |
+| `reuse_grainy` | 66.4 | % | example | `harness/docs/claims-example.txt:4` |
+| `routing_margin` | 14.13 | pp | example | `harness/docs/claims-example.txt:18` |
+| `sample_comp` | 0.17 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:13` |
+| `sample_engine` | 0.057 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:12` |
+| `save_per_frame_ms` | 8.45 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:266` |
+| `seg_body_ms` | 43.851 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:77` |
+| `seg_dequant_ms` | 2.32 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:78` |
+| `seg_head_ms` | 5.272 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:75` |
+| `seg_quant_ms` | 1.603 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:76` |
+| `seg_residual_ms` | 1.708 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:81` |
+| `seg_sum_ms` | 57.754 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:82` |
+| `seg_tailconv_ms` | 2.258 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:79` |
+| `seg_upsampler_ms` | 0.742 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:80` |
+| `separate_head_ms` | 4.01 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:231` |
+| `shortfall_idle` | -3.45 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:32` |
+| `shortfall_nvenc` | -4.59 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:34` |
+| `sim_median` | 1.23 | levels | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:14` |
+| `sim_peak` | 8 | levels | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:13` |
+| `sim_sample_4k` | 0.0555 | % | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:17` |
+| `simulation_share` | 0 | % | example | `harness/docs/claims-example.txt:31` |
+| `simulation_share` | 0 | % | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:10` |
+| `superseded_ratio` | 0.631 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:123` |
+| `tail_nhwc_gain` | -0.2 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:83` |
+| `tap_rolled_ms` | 2.198 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:155` |
+| `tap_stages2_ms` | 2.497 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:156` |
+| `tap_static_ms` | 2.919 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:154` |
+| `tiles_share` | 0.071 | % | example | `harness/docs/claims-example.txt:17` |
+| `tops_bm128_capped` | 67.6 | TOPS | example | `harness/docs/claims-example.txt:11` |
+| `tops_bm256` | 77.6 | TOPS | example | `harness/docs/claims-example.txt:12` |
+| `triangle_bound` | 0.067 | % | example | `harness/docs/claims-example.txt:56` |
+| `verdict_depth_worst` | 2 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:286` |
+| `verdict_grainy` | 0 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:291` |
+| `verdict_sample` | 0 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:292` |
+| `wrapper_model` | 0 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:183` |
 
 ## What this document does not tell you
 

@@ -31,8 +31,7 @@ Of **55 distinct model files** in the collection:
 ## Measured, per model
 
 `share` is the int8 body's gross-error gate against its **own** fp16 model: percent of pixels more than
-8 levels off in any channel, worst of three held-out frames. It is the gate the app applies at start-up
-(1%), **not** the acceptance bar (0.1% on a 494-frame pair) - see the caveat below.
+8 levels off in any channel, worst of 3 held-out frames. It is the gate the app applies at start-up (1%), **not** the acceptance bar (0.1% on a 494-frame pair) - see the caveat below.
 
 | verdict | model | arch | scale | share, per-tensor | share, per-channel | body int8, ms |
 |---|---|---|---|---|---|---|
@@ -76,7 +75,7 @@ The worst that still passes is `2x_film clipJr_net_g_51000.pth` at 0.8763% - ins
 9 times the 0.1% bar that actually decides a picture, so it would need a
 render pair before anyone trusted it.
 
-**The cleanest quantisers are not the model in production.** `2xHFA2kAVCCompact(1).pth`, `2xHFA2k_compact_multijpg(1).pth`, `WoEiCS_2x(1).pth`, `2x-AniScale.pth`, `1x-Dotzilla-Compact.pth`, `1x-AnimeUndeint-Compact(1).pth` read at or below 0.0001% on all three frames, against 0.0114% for Custom. That is
+**The cleanest quantisers are not the model in production.** `2xHFA2kAVCCompact(1).pth`, `2xHFA2k_compact_multijpg(1).pth`, `WoEiCS_2x(1).pth`, `2x-AniScale.pth`, `1x-Dotzilla-Compact.pth`, `1x-AnimeUndeint-Compact(1).pth` read at or below 0.0001% on all 3 frames, against 0.0114% for Custom. That is
 a statement about how well each model's activations fit a per-tensor int8 grid, not about which model
 upscales better - the fp16 picture is the model, and int8 only decides how much of it survives.
 
@@ -93,7 +92,7 @@ models, because the tail stays fp16 and produces 16.6 Mpx instead of 4.1.
 ## Two grids, and the predictor that failed
 
 `RVE_INT8_PER_CHANNEL=1` makes the int8 grid per channel instead of per tensor. It is not a small
-setting: on the same 21 models it rescues some and damages others.
+setting: on the same 22 models it rescues some and damages others.
 
 **Rescued** (per-channel at least 3x better): `1x-Epsilon-one-compact(3).pth` 1.5394% -> 0.0979%, `2x_film clipJr_net_g_51000.pth` 0.8763% -> 0.0436%, `2x_Ani4K_Compact_35000.pth` 0.3021% -> 0.0140%, `realesr-animevideov3(1).pth` 0.1410% -> 0.0288%, `2x_AniSD_AC_G6i2a_Compact_72500.pth` 0.0982% -> 0.0021%, `1x-BroadcastToStudio_Compact(1).pth` 0.0966% -> 0.0251%, `2x.StarSample.V1.0(2).pth` 0.0650% -> 0.0031%, `2x-anifilm-compact.pth` 0.0600% -> 0.0171%, `2x-sudo-UltraCompact(1).pth` 0.0284% -> 0.0013%, `2x-LD-Anime-Compact.pth` 0.0110% -> 0.0019%.
 
@@ -108,8 +107,8 @@ the per-channel maxima) predicts which models improve. **It does not.** The two 
 So the rule is not a threshold on the grid. The implementable version is to **measure both grids and
 keep the better one**, choosing on frames disjoint from the ones the start-up gate certifies on -
 otherwise the gate would pass by construction. That is a small change, and its cost is one extra
-build per render; the alternative (a flag nobody sets) leaves six models looking unquantisable when
-the grid was the problem.
+build per render; the alternative (a flag nobody sets) leaves the models that only clear the gate on
+the per-channel grid looking unquantisable when the grid was the problem.
 
 ## Not covered
 

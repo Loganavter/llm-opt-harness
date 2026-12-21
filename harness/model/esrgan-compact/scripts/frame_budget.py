@@ -1,8 +1,10 @@
 """The frame budget, assembled from records instead of typed by hand.
 
-Every number in `harness/model/esrgan-compact/docs/FRAME-BUDGET.md` is either parsed out of a render log (which is named in the table) or
-fetched by id from a record file. Nothing is transcribed: a stale table is the same failure as a stale
-number, and this lane has retracted ten of those.
+Every table number and every derived prose number in `harness/model/esrgan-compact/docs/FRAME-BUDGET.md`
+is parsed out of a render log (named in the table), fetched by id from a record file, or computed from the
+named constants below; each derived value has ONE variable that both the table and the prose read. Static
+hardware/historical context lives in the constants block, never re-typed into a sentence. A stale table is
+the same failure as a stale number, and this lane has retracted ten of those.
 
 Usage: python harness/model/esrgan-compact/scripts/frame_budget.py [--logs DIR] [--arm int8] [--out harness/model/esrgan-compact/docs/FRAME-BUDGET.md]
        python harness/model/esrgan-compact/scripts/frame_budget.py --check [...]      # exit 1 if the page on disk differs
@@ -38,6 +40,38 @@ from harness.paths import record_globs  # noqa: E402
 
 RECORDS = os.path.join(REPO, "harness/model/esrgan-compact/records")
 
+# The card's two roofs and the hop's arithmetic traffic. Everything below derives from these
+# constants: floors, percentages and prose cannot disagree because they share the same calculation.
+CARD_TOPS = 176.0             # dense int8 TOPS
+CARD_BW_GBS = 288.0           # GB/s
+HOP_GFLOP = 152.9             # GFLOP per hop
+HOP_MB = 250.6                # MB per hop, counter-measured
+NCU_COMPUTE_PCT = 74.0        # ncu Compute (SM) pipe saturation, from int8-hop-ncu.txt
+NCU_DRAM_PCT = 56.0           # ncu DRAM pipe saturation
+NCU_LSU_PCT = 73.9            # ncu LSU by instruction count, the busiest pipe
+NCU_L2_DRAM_X = 6.1           # ncu L2 traffic relative to DRAM
+
+# Tail traffic per LR pixel:
+TAIL_CODE_B = 64.0            # one int8 code per channel (64 body channels)
+TAIL_RESIDUAL_B = 6.0         # fp16 RGB residual for 4 output pixels
+TAIL_YUV_B = 6.0              # 4:2:0 payload for 4 output pixels (1 byte Y + 2x0.5 byte chroma)
+TAIL_RGB_FP16_B = 24.0        # fp16 RGB for 4 output pixels
+
+
+def traffic_ms(mb: float, bw_gbs: float) -> float:
+    """Milliseconds to move `mb` megabytes at `bw_gbs` gigabytes/second (decimal MB/GB).
+
+    MB / (GB/s) = (10^6 B) / (10^9 B/s) = 10^-3 s = ms. Multiplying by 1000 again would print
+    microseconds as milliseconds (measured 2026-12-22: 0.677 ms became 676.800 ms).
+    """
+    return mb / bw_gbs
+
+
+def compute_ms(gflop: float, tops: float) -> float:
+    """Milliseconds for `gflop` GFLOP at `tops` TOPS (GFLOP / TOPS = 10^-3 s = ms)."""
+    return gflop / tops
+
+
 # what the frame has gained and lost, each cited by record id (resolved below, never typed)
 ADOPTED = [
     ("head as one fused kernel", "H007", "H006", "int8-head-fusion.jsonl"),
@@ -52,7 +86,7 @@ REJECTED = [
      "hops run", "16 hops chained, 29.3 ms before it", "R002", "int8-epilogue-fold.jsonl"),
     ("6-bit codes between hops", "25% of the hop's 265 MB of traffic", "picture bar 0.1% of pixels",
      "S005", "int8-sub8-codes.jsonl"),
-    ("vectorised loads + weight hoist", "the hop is at 52% of both roofs, so its schedule",
+    ("vectorised loads + weight hoist", "the hop is at {roof_phrase}, so its schedule",
      "shipped hop 1.756 ms", "L002", "int8-hop-loads.jsonl"),
     ("persistent-CTA grid", "the same schedule, one CTA per SM looping over tiles",
      "shipped hop 1.703 ms", "N002", "int8-hop-persistent.jsonl"),
@@ -133,6 +167,12 @@ def main(argv=None) -> int:
         rec = recs.get((stem, rid))
         return f"{rec['value']} {rec['unit']}" if rec else f"*{stem}:{rid} missing*"
 
+    def rval(stem: str, rid: str) -> float:
+        rec = recs.get((stem, rid))
+        if rec is None:
+            raise SystemExit(f"record {stem}:{rid} is missing - the page cannot be rendered from records")
+        return float(rec["value"])
+
     def saved(stem: str, hi: str, lo: str) -> str:
         """How much the loop shrank: value(arm off) - value(arm on)."""
         a, b = recs.get((stem, lo)), recs.get((stem, hi))
@@ -141,6 +181,46 @@ def main(argv=None) -> int:
         d = a["value"] - b["value"]
         pct = 100.0 * d / a["value"] if a["value"] else 0.0
         return f"-{d:.2f} ms ({pct:.1f}%)"
+
+    # Single source for every derived number below. A prose sentence or a table field that
+    # restates one of these MUST read the variable, never a fresh literal.
+    per_hop = hops / 16.0
+    compute_floor_ms = compute_ms(HOP_GFLOP, CARD_TOPS)
+    dram_floor_ms = traffic_ms(HOP_MB, CARD_BW_GBS)
+    compute_share_pct = 100.0 * compute_floor_ms / per_hop
+    dram_share_pct = 100.0 * dram_floor_ms / per_hop
+    ridge_flop_per_byte = CARD_TOPS * 1000.0 / CARD_BW_GBS
+    hop_flop_per_byte = HOP_GFLOP * 1000.0 / HOP_MB
+    body_hop_compute_ms = compute_floor_ms * 16
+    body_hop_dram_ms = dram_floor_ms * 16
+    if f"{compute_share_pct:.0f}" == f"{dram_share_pct:.0f}":
+        roof_phrase = f"{compute_share_pct:.0f}% of both roofs"
+    else:
+        roof_phrase = (f"{compute_share_pct:.0f}% of the compute roof and "
+                       f"{dram_share_pct:.0f}% of the DRAM roof")
+
+    _lr = re.search(r"-s (\d+)x(\d+)", text)
+    lr_px = int(_lr.group(1)) * int(_lr.group(2)) if _lr else 1920 * 1080
+    tail_in_mb = lr_px * (TAIL_CODE_B + TAIL_RESIDUAL_B) / 1e6
+    tail_yuv_mb = lr_px * TAIL_YUV_B / 1e6
+    tail_rgb_mb = lr_px * TAIL_RGB_FP16_B / 1e6
+    tail_floor_rgb_ms = traffic_ms(tail_in_mb + tail_rgb_mb, CARD_BW_GBS)
+    tail_floor_yuv_ms = traffic_ms(tail_in_mb + tail_yuv_mb, CARD_BW_GBS)
+    tail_floor_shift_ms = tail_floor_rgb_ms - tail_floor_yuv_ms
+    tail_phase_before_ms = rval("int8-tail-csc", "JC007")
+    tail_phase_after_ms = rval("int8-tail-csc", "JC009")
+    tail_phase_sentence = (
+        f"read {tail_phase_before_ms:.2f} ms both before and after"
+        if f"{tail_phase_before_ms:.2f}" == f"{tail_phase_after_ms:.2f}"
+        else f"read {tail_phase_before_ms:.2f} ms before and {tail_phase_after_ms:.2f} ms after"
+    )
+    jc = lambda rid: rval("int8-tail-csc", rid)                       # noqa: E731
+    tail_csc_phase_delta = (jc("JC010") + jc("JC009")) - (jc("JC008") + jc("JC007"))
+    tail_csc_loop_delta = jc("JC003") - jc("JC002")
+    tail_csc_gap = abs(tail_csc_phase_delta - tail_csc_loop_delta)
+    input_path_ms = rval("input-path", "I001")
+    input_removable_ms = abs(rval("input-path", "R003"))
+    body_vs_shared_ms = jc("JC001") / (jc("JC001") - jc("JC003"))
 
     commit_provenance = recs.get(("int8-tail-csc", "JC001")) or {}
     lines = []
@@ -161,9 +241,10 @@ def main(argv=None) -> int:
     A("")
     A("| | |")
     A("|---|---|")
-    A("| card | NVIDIA GeForce RTX 4060 Ti, 34 SMs, **176 dense int8 TOPS** and **288 GB/s** (the two roofs "
-      "every number below is measured against) |")
-    A("| ridge | 176 TOPS / 288 GB/s = **611 FLOP/byte** - and the hop sits at 610, i.e. exactly on it |")
+    A(f"| card | NVIDIA GeForce RTX 4060 Ti, 34 SMs, **{CARD_TOPS:.0f} dense int8 TOPS** and "
+      f"**{CARD_BW_GBS:.0f} GB/s** (the two roofs every number below is measured against) |")
+    A(f"| ridge | {CARD_TOPS:.0f} TOPS / {CARD_BW_GBS:.0f} GB/s = **{ridge_flop_per_byte:.0f} FLOP/byte** - "
+      f"and the hop sits at {hop_flop_per_byte:.0f}, i.e. exactly on it |")
     _clip = re.sub(r"_(fp16|int8|[a-z0-9]+)_r\d+_(null|nvenc|ffv1)\.log$", "", os.path.basename(log))
     A(f"| clip | `{_clip}`, {n_frames} frames, 1920x1080 in, 4K out |")
     A("| model | `custom-model.pth`, SRVGGNetCompact 2x, 64 body channels, 18 convolutions |")
@@ -222,60 +303,62 @@ def main(argv=None) -> int:
           f"sum {s:.2f} ms. The zeroes are the second adoption: the dequant pass was folded into the tail's "
           f"weights and the shuffle+residual into its epilogue.")
         A("")
-    # the tail's own floor: the last hop's codes (64 B per LR pixel) + the residual LR frame (6 B) + the
-    # payload (6 B when the tail packs yuv420p, 24 B when it writes fp16 RGB). At 288 GB/s. The LR geometry
-    # is read from the reader's own command line in the log, not typed.
-    _lr = re.search(r"-s (\d+)x(\d+)", text)
-    lr_px = int(_lr.group(1)) * int(_lr.group(2)) if _lr else 1920 * 1080
-    tail_in = lr_px * (64 + 6) / 1e6
+    # The tail's own floor: the last hop's codes + residual LR frame + the payload (the LR geometry
+    # is read from the reader's own command line in the log).
     A("### The tail did not get faster, and its floor says why")
     A("")
-    A(f"Its floor is the traffic it cannot avoid: {tail_in:.2f} MB of codes and residual to read, plus the")
-    A(f"output. Writing yuv420p moved that floor from {(tail_in + 24 * lr_px / 1e6) / 288.0 * 1000:.3f} ms to")
-    A(f"{(tail_in + 6 * lr_px / 1e6) / 288.0 * 1000:.3f} ms - a 0.13 ms shift - and the measured phase read 1.00 ms")
-    A("both before and after. So the tail was never bounded by its write; it is bounded upstream (the code read,")
+    A(f"Its floor is the traffic it cannot avoid: {tail_in_mb:.2f} MB of codes and residual to read, plus the")
+    A(f"output. Writing yuv420p moved that floor from {tail_floor_rgb_ms:.3f} ms to")
+    A(f"{tail_floor_yuv_ms:.3f} ms - a {tail_floor_shift_ms:.2f} ms shift - and the measured phase "
+      f"{tail_phase_sentence}.")
+    A("So the tail was never bounded by its write; it is bounded upstream (the code read,")
     A("the convolution and the epilogue), and the whole saving of the yuv payload appeared in the pack instead.")
     A("A floor is not a promise: a member that is not the binding one can be removed for free in time and only")
     A("for certain on paper.")
     A("")
-    per_hop = hops / 16.0
     A("## The hop against its two roofs - why every single lever came out flat")
     A("")
     A("| quantity | value |")
     A("|---|---|")
     A(f"| one hop, measured | {per_hop:.3f} ms |")
-    A(f"| its compute floor (152.9 GFLOP at 176 TOPS) | 0.869 ms = **{100*0.869/per_hop:.0f}% of the roof** |")
-    A(f"| its DRAM floor (250.6 MB at 288 GB/s, counter-measured) | 0.870 ms = **{100*0.870/per_hop:.0f}% of the roof** |")
-    A("| the two floors agree | that is what 'on the ridge' means: 610 FLOP/byte against a ridge of 611 |")
-    A("| ncu's own reading | Compute (SM) 74%, DRAM 56%, LSU the busiest pipe (73.9% by instruction count), "
-      "L2 6.1x the DRAM traffic |")
+    A(f"| its compute floor ({HOP_GFLOP:.1f} GFLOP at {CARD_TOPS:.0f} TOPS) | {compute_floor_ms:.3f} ms = "
+      f"**{compute_share_pct:.0f}% of the roof** |")
+    A(f"| its DRAM floor ({HOP_MB:.1f} MB at {CARD_BW_GBS:.0f} GB/s, counter-measured) | "
+      f"{dram_floor_ms:.3f} ms = **{dram_share_pct:.0f}% of the roof** |")
+    A(f"| the two floors agree | that is what 'on the ridge' means: {hop_flop_per_byte:.0f} FLOP/byte against a "
+      f"ridge of {ridge_flop_per_byte:.0f} |")
+    A(f"| ncu's own reading | Compute (SM) {NCU_COMPUTE_PCT:.0f}%, DRAM {NCU_DRAM_PCT:.0f}%, LSU the busiest "
+      f"pipe ({NCU_LSU_PCT:.1f}% by instruction count), L2 {NCU_L2_DRAM_X:.1f}x the DRAM traffic |")
     A("")
-    A("The 74% and the 57% are not a contradiction: ncu measures **pipe saturation** (including the load/store "
-      "unit), the 57% measures **arithmetic against the int8 roof**. Both say the same thing - the kernel presses "
-      "on compute and on memory at the same time, in equal measure - and that is why a change that improves only "
-      "one of the two reads as flat noise. Thirty configurations in seven families were tried on this line; every")
+    A(f"The {NCU_COMPUTE_PCT:.0f}% and the {compute_share_pct:.0f}% are not a contradiction: ncu measures "
+      f"**pipe saturation** (including the load/store unit), the {compute_share_pct:.0f}% measures "
+      f"**arithmetic against the int8 roof**. Both say the same thing - the kernel presses on compute and on "
+      f"memory at the same time, in equal measure - and that is why a change that improves only one of the two "
+      f"reads as flat noise. Thirty configurations in seven families were tried on this line; every")
     A("one lost (the table three sections down).")
     A("")
     A("## The frame")
     A("")
     A("| what | ms | floor, and where the floor comes from |")
     A("|---|---|---|")
-    A(f"| body (above) | {body_tot:.2f} | **13.9 ms** for the hops alone at the 176 TOPS roof (152.9 GFLOP per "
-      f"hop x 16); DRAM floor **13.9 ms** (250.6 MB per hop x 16 at 288 GB/s) - the two agree, which is the "
-      f"ridge again |")
-    A(f"| pack + queue | {pack_ms:.2f} | **1.9-2.4 ms**: the 4K yuv payload is 12.44 MB and the link is "
-      f"**PCIe gen 3 x8** - measured under load at 6.55 GB/s round-trip, 25 of 25 samples, against 7.88 GB/s "
+    A(f"| body (above) | {body_tot:.2f} | **{body_hop_compute_ms:.1f} ms** for the hops alone at the "
+      f"{CARD_TOPS:.0f} TOPS roof ({HOP_GFLOP:.1f} GFLOP per hop x 16); DRAM floor "
+      f"**{body_hop_dram_ms:.1f} ms** ({HOP_MB:.1f} MB per hop x 16 at {CARD_BW_GBS:.0f} GB/s) - the two agree, "
+      f"which is the ridge again |")
+    A(f"| pack + queue | {pack_ms:.2f} | **1.9-2.4 ms**: the 4K yuv payload is {tail_yuv_mb:.2f} MB and the link "
+      f"is **PCIe gen 3 x8** - measured under load at 6.55 GB/s round-trip, 25 of 25 samples, against 7.88 GB/s "
       f"theoretical. The card is a PCIe 4.0 part but the slot negotiates gen 3, so this floor is a property of "
       f"the motherboard |")
     A(f"| **render loop** | **{loop_ms:.2f}** | what the user waits for; `null` sink, so no encoder |")
     A(f"| everything else | {loop_ms - body_tot - pack_ms:+.2f} | reader, the wrapper around the model call, "
-      f"and the writer's back-pressure. The input path inside it is measured at 1.38 ms, of which 0.07 was "
-      f"removable |")
+      f"and the writer's back-pressure. The input path inside it is measured at {input_path_ms:.2f} ms, of "
+      f"which {input_removable_ms:.2f} was removable |")
     A("")
-    A("The phase lines account for -2.31 ms of the tail-CSC row and the loop for -2.16, and the 0.15 ms between")
+    A(f"The phase lines account for {tail_csc_phase_delta:.2f} ms of the tail-CSC row and the loop for "
+      f"{tail_csc_loop_delta:.2f}, and the {tail_csc_gap:.2f} ms between")
     A("them lands here, in `everything else`: the payload branch in `Frame`, the Y-plane reads for the preview")
     A("and the gate's luma, and the guard's event. Small, and named rather than absorbed - an unattributed")
-    A("0.15 ms is exactly the size of finding that turns out to be a second copy somewhere.")
+    A(f"{tail_csc_gap:.2f} ms is exactly the size of finding that turns out to be a second copy somewhere.")
     A("")
     A("## What is in this frame because it was measured and adopted")
     A("")
@@ -293,6 +376,7 @@ def main(argv=None) -> int:
     A("|---|---|---|---|---|")
     for what, expected, against, rid, src in REJECTED:
         stem = os.path.splitext(src)[0]
+        expected = expected.replace("{roof_phrase}", roof_phrase)
         A(f"| {what} | {expected} | **{val(stem, rid)}** | {against} | `harness/model/esrgan-compact/pages/{stem}.txt` : "
           f"{rid} |")
     A("")
@@ -325,7 +409,8 @@ def main(argv=None) -> int:
     A(f"| the int8 body only (a kernel) | {_i - 1:.2f} | {_f:.2f} | **{_f / (_i - 1):.3f}** |")
     A(f"| a stage BOTH arms pay (pack, reader, writer) | {_i - 1:.2f} | {_f - 1:.2f} | {(_f - 1) / (_i - 1):.3f} |")
     A("")
-    A("So a body-side millisecond is worth ~2.8x a shared one against this bar, and the largest wall-clock win in")
+    A(f"So a body-side millisecond is worth ~{body_vs_shared_ms:.1f}x a shared one against this bar "
+      f"(`F/(F-I)` from the record pair), and the largest wall-clock win in")
     A("the budget can be the smallest ratio win. That is why `rve-hop-fuse2-cascade` (body) and the pack (shared)")
     A("must not be reported as if their milliseconds were interchangeable.")
     A("")
