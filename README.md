@@ -43,6 +43,16 @@ The central object is `harness.core.Record`:
 fields, reading procedure, gates and what they do **not** check).
 `harness/AGENTS.md` is the operational guide for editing the corpus.
 
+## Worked reference: ESRGAN Compact
+
+The harness has already been exercised end to end on RealESRGAN Compact
+(`harness/model/esrgan-compact/`): its model lane is the largest worked corpus
+here — 123 record files and ~465 pages, records, logs and research notes
+covering the fp16 engine, the int8 body and its kernels, PReLU forms/fusion,
+frame budget, model fit, performance and the hop-level investigations. Use that
+lane as the reference for how probes, records, pages, verdicts and generated
+views fit together; the remaining model lanes follow the same shape.
+
 ## Repository layout
 
 ```
