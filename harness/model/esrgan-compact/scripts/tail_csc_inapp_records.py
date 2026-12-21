@@ -14,7 +14,7 @@ Usage:
   python harness/model/esrgan-compact/scripts/tail_csc_inapp_records.py \
       --logs harness/model/esrgan-compact/logs/tail-csc-ratio \
       --pair harness/model/esrgan-compact/logs/tail-csc-pair/pair.json \
-      --out harness/docs/wsp/verified/records/int8-tail-csc-inapp.jsonl
+      --out harness/model/esrgan-compact/records/int8-tail-csc-inapp.jsonl
 """
 from __future__ import annotations
 

@@ -36,7 +36,7 @@ if REPO not in sys.path:
     sys.path.insert(0, REPO)
 from harness.paths import record_globs  # noqa: E402
 
-RECORDS = os.path.join(REPO, "harness/docs/wsp/verified/records")
+RECORDS = os.path.join(REPO, "harness/model/esrgan-compact/records")
 
 # what the frame has gained and lost, each cited by record id (resolved below, never typed)
 ADOPTED = [

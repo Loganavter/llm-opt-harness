@@ -37,7 +37,7 @@ Evidence: `harness/model/esrgan-compact/pages/prelu-forms.txt`
 
 > A second stream buys 1.001x of throughput on both a 87.9 ms split plan and a 54.0 ms fused one, with SM at 100% and 155-162 W of a 165 W cap: no overlap, so the strips proposal cannot pay its halo tax.
 
-Evidence: `harness/docs/wsp/verified/streams.txt`
+Evidence: `harness/model/esrgan-compact/pages/streams.txt`
 
 **pyramid-budget** (2026-11-17) - *whole 16-boundary body, 1080p and 4K, CPU arithmetic*
 
@@ -302,7 +302,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R016 | 1.41284 | x | single | work_ratio | derived | changed square r=40 (side 81 px), 1920x1080, cone halo 1 px/layer |
 | R017 | 0.265 | ms | single | cone_time_bound | assumed | changed square r=40 (side 81 px), 1920x1080, cone halo 1 px/layer |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/control-ceiling.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/control-ceiling.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -386,7 +386,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | FE016 | 280.72 | s | single |  | measured | the opt-5 build of this engine |
 | FE017 | 132.955 | s | single |  | measured | the default-opt build of this engine |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/frame-pack-queue.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/frame-pack-queue.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -417,7 +417,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PQ021 | 0 | count | single |  | measured | a 4 s 4K fixture (tile): 96 decoded output frames per arm |
 | PQ022 | 0 | count | single |  | measured | a 4 s 4K fixture (hdr): 96 decoded output frames per arm |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/frame-pipeline.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/frame-pipeline.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -438,7 +438,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | -0.01 | ms | median |  | derived | sample20s.mkv, 494 frames, null sink, an event guard before the wri |
 | R004 | 0 | ms | median |  | derived | sample20s.mkv, 494 frames, null sink, an event guard before the wri |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/frame-upload.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/frame-upload.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -613,7 +613,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R007 | 50 | levels | median | levels | measured | frame 432, the worst by peak |
 | R008 | 4 | levels | max | peak | measured | one 1080p frame through the model |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/hook-cost.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/hook-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -644,7 +644,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 37.27 | levels | max | block_mean | measured | all 480 frames of sample 20 s, gated against ungated, same comparator |
 | R003 | 5.32 | levels | max | block_mean | measured | all 480 frames of sample 20 s, gated against ungated, same comparator |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/payload-guard-pair.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/payload-guard-pair.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -712,7 +712,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PM-MIPS-PSNR | 23.55 | dB | single |  | measured | mips arm, fit view |
 | PM-MIPS-SSIM | 92.31 | % | single |  | measured | mips arm, fit view |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/probe-adversarial.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/probe-adversarial.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -721,7 +721,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 0 | % | worst_of | share | measured | the 4 depth-1 pairs of the 16-triple spread sample |
 | R004 | 0.168 | % | worst_of | share | measured | the 13 worst reuse events of sample 20 s, chain 4 |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/probe-cost.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/probe-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -731,7 +731,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 1.93 | s | single | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
 | R005 | 45.14 | s | sum | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/probe-mirror-and-blockmax.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/probe-mirror-and-blockmax.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -741,7 +741,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 17.3 | % | single | reuse | measured | the 481 frames of grainy 20 s with the block-max condition at 8 |
 | R005 | 0 | count | sum | count | measured | the 8 test pairs of sample at 16 triples, mirrored order |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/probe-owner-and-scan-cost.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/probe-owner-and-scan-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -751,7 +751,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 11.46 | s | single | time | measured | the 481 frames of grainy 20 s under int8 and the channel-max gate |
 | R005 | 1.7 | x | single | factor | measured | the product probe's 7 depth-2 pairs on sample |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/probe-owner-split-and-band.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/probe-owner-split-and-band.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -760,7 +760,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 0.08738 | % | worst_of | share | measured | the 480 frames of sample 20 s under int8 and the channel-max gate |
 | R004 | 1 | frames | sum | count | measured | the 481 frames of grainy 20 s under the channel-max gate |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/probe-threshold-invariance.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/probe-threshold-invariance.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -768,7 +768,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 0.217737 | % | worst_of | share | measured | the 1 depth-2 pair left when the gate's threshold is 3.0 |
 | R003 | 0.16745 | % | worst_of | share | measured | the 6 depth-2 pairs the gate would reuse on sample at 16 triples |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/product-probe-engine.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/product-probe-engine.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -790,7 +790,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R007 | 118 | ms | single | dram_time_at_zero_absorption | assumed | 3840x2160, 64 ch fp16, 2-row reuse buffer per layer boundary |
 | R008 | 132.2 | ms | single | compute_floor_fp16 | assumed | 3840x2160, 64 ch fp16, 2-row reuse buffer per layer boundary |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/ratio-floor-payload-and-peak.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/ratio-floor-payload-and-peak.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -906,7 +906,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | E1-002 | 14 | ms | median |  | measured | two warm on-demand seeks of a 720p H.264 clip at 62.831 s |
 | E1-003 | 85 | % | median |  | measured | two warm on-demand seeks of a 720p H.264 clip at 62.831 s |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/shipped-cell-and-coverage.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/shipped-cell-and-coverage.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -953,7 +953,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 |---|---|---|---|---|---|---|
 | SPL-001 | 0.031 | ms | median |  | measured | two warm 60-step splitter drags (round 1 excluded) |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/startup-split.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/startup-split.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -962,7 +962,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | ST003 | 23.89 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
 | ST004 | 6.56 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/streams.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/streams.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -1132,7 +1132,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | TL143 | 56.341 | s | single |  | measured | engine build wall time: rife RIFE/4.6 rife4.6.pkl 854x480 level 5 |
 | TL144 | 1.809 | ms | median |  | measured | runtime per call median: rife RIFE/4.6 rife4.6.pkl 854x480 level 5 |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/wall-fixed-cost.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/wall-fixed-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|

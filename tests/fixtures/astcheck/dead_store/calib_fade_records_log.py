@@ -21,4 +21,4 @@ st.emit(Record(value=float(j["worst_share"]), unit="%", population=pop,
                extra={"artifact_sha256": sha(os.path.join(a.dir, "fade-seq.json")),
                       "frames_above_bar": j["frames_above_bar"], "peak": j["worst_peak"]}))
 n += 1
-log = "harness/docs/wsp/verified/logs/startup-timed-hybrid.log"
+log = "harness/model/esrgan-compact/logs/startup-timed-hybrid.log"

@@ -92,7 +92,7 @@ CLIPS=sample1440.mkv ROUNDS=1 SINK=null LOGDIR=<dir> harness/scripts/wall_ab.sh
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-1440x1080.txt \
-       --records "harness/docs/wsp/verified/records/int8-1440x1080*.jsonl" --bars harness/docs/claims-bars.json
+       --records "harness/model/esrgan-compact/records/int8-1440x1080*.jsonl" --bars harness/docs/claims-bars.json
 
 @claim R001 0.01186 % "clips [642494e6c1438e31] n=1" measured
 @claim R002 5.24 s "clips [642494e6c1438e31] n=1" measured

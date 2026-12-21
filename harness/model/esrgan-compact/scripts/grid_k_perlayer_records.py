@@ -12,7 +12,7 @@ from harness.core import Population, Record, Store  # noqa: E402
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dir", default="harness/docs/wsp/verified/logs")
+    ap.add_argument("--dir", default="harness/model/esrgan-compact/logs")
     ap.add_argument("--out", default="harness/model/esrgan-compact/records/int8-grid-k-perlayer.jsonl")
     a = ap.parse_args(argv)
     def sha(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()

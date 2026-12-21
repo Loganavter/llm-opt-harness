@@ -1,6 +1,6 @@
 """Is int8's accuracy on real material fixable by the activation SCALES? One probe, five policies.
 
-The measured decomposition (harness/docs/wsp/verified/logs/bd/diff-int8-sample-f*.log) says the error sits at the
+The measured decomposition (harness/model/esrgan-compact/logs/bd/diff-int8-sample-f*.log) says the error sits at the
 ends of the range (234-255: 100% of those pixels over the bar; 0-32: 25-89%) and on thin line art (top 1%
 gradient: 21-29%), while flat mid-tones are clean (0.001-0.003%). Only the range-end class is
 scale-shaped; the edge class is 8-bit rounding and no scale policy touches it.

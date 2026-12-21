@@ -14,7 +14,7 @@
 // MEASURED VERDICT 2026-12-07: this stand does NOT discriminate, and it is kept with that label so nobody rebuilds
 // it hoping for a different answer. Two arms, 16-byte loads, no address arithmetic in the loop: ldg reads L1/TEX
 // 25.0-25.2% and lds 28.5-30.5%, with DRAM at 57-62% in BOTH - i.e. neither arm ever made the L1 pipe the limiter,
-// so the difference between them says nothing about whether they share it. Raw: harness/docs/wsp/verified/logs/
+// so the difference between them says nothing about whether they share it. Raw: harness/model/esrgan-compact/logs/
 // mem-pipe/stand-run.log. The evidence for the shared pipe stays where it already is: the mma tile's two arms differ
 // ONLY in the band's shared-memory bank mapping and the L1/TEX metric moves 4.95 points (int8-hop-mma-tile.txt).
 //

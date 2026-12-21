@@ -43,7 +43,7 @@ without a GPU, and `tests/test_int8_probe_modes.py` asserts both clusters (0.000
 0.01917, 0.28825 pass; 3.53, 29.5, 100 fail).
 
 Evidence it runs: BD sample, int8 forced, reuse off, 2026-11-18
-(`harness/docs/wsp/verified/logs/sanity/sample20s_int8_r1_null.log`) -
+(`harness/model/esrgan-compact/logs/sanity/sample20s_int8_r1_null.log`) -
 
 ```
 int8 body first-frame sanity: 0.00007% of pixels >8 levels against the fp16 model

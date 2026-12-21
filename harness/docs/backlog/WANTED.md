@@ -21,7 +21,7 @@ Add an entry only with that shape. An entry that says "investigate X" is not an 
 | fact | number | record |
 |---|---|---|
 | int8 vs fp16 in the product, Ada | **1.4-1.7x faster** | `harness/model/esrgan-compact/pages/int8-wall-defaults.txt` (1.40 / 1.48), ledger `int8-wall-product` (1.55, 1.68) |
-| the frame, int8 | hops **28.00 ms**, tail 2.30, body 31.10, loop **~33.8** (pack+queue ~0.5, ring ON) | `harness/model/esrgan-compact/docs/FRAME-BUDGET.md` + `harness/docs/wsp/verified/frame-pack-queue.txt` |
+| the frame, int8 | hops **28.00 ms**, tail 2.30, body 31.10, loop **~33.8** (pack+queue ~0.5, ring ON) | `harness/model/esrgan-compact/docs/FRAME-BUDGET.md` + `harness/model/esrgan-compact/pages/frame-pack-queue.txt` |
 | universal int8 (TensorRT Q/DQ) vs fp16, Ada | **0.79-0.86x — SLOWER**: 64.3-70.4 against 50-56 ms | `harness/model/esrgan-compact/pages/engine-int8.txt` |
 | why the universal path loses | per-channel PReLU cannot join an int8 epilogue: 19-22 reformat and 19 PointWise passes per frame | same |
 | dp4a (CUDA cores) vs mma, one hop | **1.6x slower**, bit-exact | `harness/model/esrgan-compact/pages/int8-hop-row-reuse.txt` |

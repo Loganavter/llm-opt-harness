@@ -15,8 +15,8 @@ harness/
     astcheck.py   dead stores / use-before-assignment in the instruments
     source.py     the clip manifest check (a `contaminated` clip taints every record that names it)
     verdicts.py   the verdict registry loader
-    scripts/      84 shared instruments: probes, sweeps, benches and the record emitters
-    model/esrgan-compact/  the model lane: 86 pages, 105 record files, 175 instruments, its logs and docs
+    scripts/      78 shared instruments: probes, sweeps, benches and the record emitters
+    model/esrgan-compact/  the model lane: 103 pages, 123 record files, 181 instruments, its logs and docs
     tests/        the suite: 31 files (the harness-owned checks extracted with this package;
                    product-contract tests remain in the RVE checkout)
 ```

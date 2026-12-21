@@ -57,7 +57,7 @@ move a loop time.
 ```bash
 PYTHONPATH=. python3 - <<'PY'
 import json, glob
-for p in sorted(glob.glob('harness/docs/wsp/verified/records/*.jsonl')):
+for p in sorted(glob.glob('harness/model/esrgan-compact/records/*.jsonl')):
     for line in open(p):
         r = json.loads(line)
         if 'ffmpeg decode of both renders' in (r.get('instrument') or '').lower() \

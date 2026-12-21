@@ -1,7 +1,7 @@
 # Upscaling speed — the current measurement set
 
 Written 2026-11-20. This page is a **view over records, not a new measurement**. Every value quotes a
-record id; the files under `harness/docs/wsp/verified/records/` are truth, and where this page and a record
+record id; the files under `harness/model/esrgan-compact/records/` are truth, and where this page and a record
 disagree, the record wins. Numbers computed from records for readability are marked *derived*.
 Prose that predates the harness (§4) is marked *prose, no record*.
 
@@ -149,7 +149,7 @@ ships off by default". The product decision is `reuse-ships-on-with-correction` 
   51.37 ms were the same engine in two sessions. Never divide one session's ms by another's.
 - **n = 1 is a smoke test.** The window pair (§3) is one draw at n=8 with a split instrument.
 - **Artifacts.** RU049/RU050/RU051/RU052 name logs under `~/rve-scratch/` (outside the repo, sha256 in
-  the record); the int8 arm logs named by JC001-JC013 are in `harness/docs/wsp/verified/logs/`.
+  the record); the int8 arm logs named by JC001-JC013 are in `harness/model/esrgan-compact/logs/`.
 
 Refresh / re-check:
 

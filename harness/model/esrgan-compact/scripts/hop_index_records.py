@@ -19,7 +19,7 @@ from harness.core import Population, Record, Store  # noqa: E402
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--probe", default="harness/model/esrgan-compact/logs/hop-index/probe.json")
-    ap.add_argument("--out", default="harness/docs/wsp/verified/records/int8-hop-index.jsonl")
+    ap.add_argument("--out", default="harness/model/esrgan-compact/records/int8-hop-index.jsonl")
     ap.add_argument("--session", required=True)
     ap.add_argument("--clip", default="sample20s")
     a = ap.parse_args(argv)

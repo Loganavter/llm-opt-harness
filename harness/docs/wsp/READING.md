@@ -128,7 +128,7 @@ The item-set hash proves *which* items were used, not that they were the right o
 | `int8-d2-owner-split` | superseded | int8 | The depth-2 refusal has two different owners, and the control that separated them needed no int8: on the same pairs and the same separation, fp16(t) against fp16(t-2) reads 0.191% / 0.139% / 0.158% on grainy against... | `harness/model/esrgan-compact/pages/int8-d2-control.txt` | `int8-fails-on-bd` |
 | `gate-exceeds-acceptance-bar` | superseded | reuse | The gate's reuse moves 18 of 481 frames past the bar the gate family was certified on: the worst frame by share (164) has 0.49372% of its pixels more than 8 levels off the ungated render, and the worst peak on the... | `harness/docs/wsp/verified/gate-default-vs-ungated.txt` | `gate-exceeds-bar-on-bd` |
 | `b3-prelu-forms` | current | engine | At C=32 the PReLU fuses (19 myelin, 23.51 ms); the a*x+(1-a)*relu rewrite fuses too and is 6% slower (25.06 ms); scalar-slope LeakyReLU breaks fusion (26.89 ms). | `harness/model/esrgan-compact/pages/prelu-forms.txt` | — |
-| `streams-no-overlap` | current | engine | A second stream buys 1.001x of throughput on both a 87.9 ms split plan and a 54.0 ms fused one, with SM at 100% and 155-162 W of a 165 W cap: no overlap, so the strips proposal cannot pay its halo tax. | `harness/docs/wsp/verified/streams.txt` | — |
+| `streams-no-overlap` | current | engine | A second stream buys 1.001x of throughput on both a 87.9 ms split plan and a 54.0 ms fused one, with SM at 100% and 155-162 W of a 165 W cap: no overlap, so the strips proposal cannot pay its halo tax. | `harness/model/esrgan-compact/pages/streams.txt` | — |
 | `pyramid-budget` | current | engine | The L2 reuse buffer is 7.5 MB at 1080p and 15.0 MB at 4K, both inside 32 MiB, but the fp16 compute floor (33.1 / 132.2 ms) sits above the unabsorbed DRAM time (29.5 / 118.0 ms), so absorbing the traffic cannot raise... | `harness/model/esrgan-compact/pages/pyramid-budget.txt` | — |
 | `cone-budget` | current | reuse | The cone is 2.54x less work than the cylinder at r=5 and 2.12x at r=10 (1-D control reproduces the ledger's 2.00x), but sixteen launches cost 0.08 ms while the work at r<=20 is below that: the prize is 0.08-0.27 ms... | `harness/docs/wsp/verified/cone-budget.txt` | — |
 | `int8-window-measured` | current | int8 | The window is 36.19 ms = 27.63 fps against a same-process fp16 TensorRT plan at 48.94 ms = 20.43 fps (1.35x this draw, 1.41x on an earlier one - the fp16 plan read 48.94-55.61 ms across today's runs). | `harness/model/esrgan-compact/pages/int8-window.txt` | — |
@@ -171,12 +171,8 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/block-mean-2x2.jsonl` | 3 | `block-mean-2x2.txt` | — |
 | `records/blockmax-and-veto-cost.jsonl` | 3 | `blockmax-and-veto-cost.txt` | — |
 | `records/cone-budget.jsonl` | 17 | `cone-budget.txt` | — |
-| `records/control-ceiling.jsonl` | 1 | `control-ceiling.txt` | — |
 | `records/eight-second-sweep.jsonl` | 6 | `eight-second-sweep.txt` | — |
 | `records/flip-condition.jsonl` | 4 | `flip-condition.txt` | — |
-| `records/frame-pack-queue.jsonl` | 26 | — | — |
-| `records/frame-pipeline.jsonl` | 16 | `frame-pipeline.txt` | — |
-| `records/frame-upload.jsonl` | 12 | — | — |
 | `records/gate-action-scenes.jsonl` | 6 | `gate-action-scenes.txt` | — |
 | `records/gate-bd.jsonl` | 76 | `gate-bd.txt` | — |
 | `records/gate-channel-max-calm.jsonl` | 6 | `gate-channel-max-calm.txt` | — |
@@ -185,39 +181,30 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/gate-decision-vs-acceptance.jsonl` | 2 | `gate-decision-vs-acceptance.txt` | — |
 | `records/gate-default-vs-ungated.jsonl` | 5 | `gate-default-vs-ungated.txt` | — |
 | `records/gate-roc.jsonl` | 8 | `gate-roc.txt` | — |
-| `records/hook-cost.jsonl` | 5 | `hook-cost.txt` | — |
 | `records/input-path.jsonl` | 8 | `input-path.txt` | — |
 | `records/luma-cell-block-mean.jsonl` | 3 | `luma-cell-block-mean.txt` | — |
-| `records/payload-guard-pair.jsonl` | 4 | — | — |
 | `records/pipe-ab.jsonl` | 20 | — | — |
 | `records/preview-cost.jsonl` | 9 | `preview-cost.txt` | — |
 | `records/preview-minify.jsonl` | 6 | — | — |
-| `records/probe-adversarial.jsonl` | 4 | `probe-adversarial.txt` | — |
-| `records/probe-cost.jsonl` | 5 | `int8-probe-cost-2026-11-19.txt`, `probe-cost.txt` | — |
-| `records/probe-mirror-and-blockmax.jsonl` | 5 | `probe-mirror-and-blockmax.txt` | — |
-| `records/probe-owner-and-scan-cost.jsonl` | 5 | `probe-owner-and-scan-cost.txt` | — |
-| `records/probe-owner-split-and-band.jsonl` | 4 | `probe-owner-split-and-band.txt` | — |
-| `records/probe-threshold-invariance.jsonl` | 3 | `probe-threshold-invariance.txt` | — |
-| `records/product-probe-engine.jsonl` | 4 | `product-probe-engine.txt` | — |
-| `records/ratio-floor-payload-and-peak.jsonl` | 4 | `ratio-floor-payload-and-peak.txt` | — |
 | `records/reuse-decision-statistic.jsonl` | 42 | `reuse-decision-statistic.txt` | — |
 | `records/reuse-motion-content.jsonl` | 5 | `reuse-motion-content.txt` | — |
 | `records/reuse-mv-reference.jsonl` | 8 | `reuse-mv-reference.txt` | — |
 | `records/reuse-structural-gate.jsonl` | 2 | `reuse-structural-gate.txt` | — |
 | `records/seek-e1-stage-attribution.jsonl` | 3 | — | — |
-| `records/shipped-cell-and-coverage.jsonl` | 4 | `shipped-cell-and-coverage.txt` | — |
 | `records/shot-cascade.jsonl` | 1 | `shot-cascade.txt` | — |
 | `records/sources-bd.jsonl` | 21 | `sources-bd.txt` | — |
 | `records/splitter-stage-attribution.jsonl` | 1 | — | — |
-| `records/startup-split.jsonl` | 4 | `startup-split.txt` | — |
-| `records/streams.jsonl` | 2 | `streams.txt` | — |
 | `records/tenbit-pipe.jsonl` | 9 | `tenbit-pipe.txt` | — |
 | `records/trt-opt-levels.jsonl` | 144 | `trt-opt-levels.txt` | — |
-| `records/wall-fixed-cost.jsonl` | 6 | `wall-fixed-cost.txt` | — |
+| `records/control-ceiling.jsonl` | 1 | `control-ceiling.txt` | — |
 | `records/engine-fp16.jsonl` | 6 | `engine-fp16.txt` | — |
 | `records/engine-int8.jsonl` | 11 | `engine-int8.txt` | — |
 | `records/fast-preset.jsonl` | 4 | `fast-preset-second-family.txt` | — |
 | `records/fp16-engine.jsonl` | 17 | `fp16-engine-layers.txt` | — |
+| `records/frame-pack-queue.jsonl` | 26 | — | — |
+| `records/frame-pipeline.jsonl` | 16 | `frame-pipeline.txt` | — |
+| `records/frame-upload.jsonl` | 12 | — | — |
+| `records/hook-cost.jsonl` | 5 | `hook-cost.txt` | — |
 | `records/int8-1440x1080-native.jsonl` | 4 | — | — |
 | `records/int8-1440x1080.jsonl` | 14 | — | — |
 | `records/int8-and-sample-sweeps.jsonl` | 10 | `int8-and-sample-sweeps.txt` | — |
@@ -305,20 +292,33 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/int8-window.jsonl` | 5 | `int8-window.txt` | — |
 | `records/model-fit.jsonl` | 110 | — | — |
 | `records/model-prelu.jsonl` | 3 | `model-prelu.txt` | — |
+| `records/payload-guard-pair.jsonl` | 4 | — | — |
 | `records/peak-look.jsonl` | 4 | `peak-look.txt` | — |
 | `records/prelu-form-third-model.jsonl` | 7 | — | — |
 | `records/prelu-form.jsonl` | 15 | `prelu-form-int8.txt` | — |
 | `records/prelu-forms.jsonl` | 4 | `prelu-forms.txt` | — |
+| `records/probe-adversarial.jsonl` | 4 | `probe-adversarial.txt` | — |
+| `records/probe-cost.jsonl` | 5 | `int8-probe-cost-2026-11-19.txt`, `probe-cost.txt` | — |
+| `records/probe-mirror-and-blockmax.jsonl` | 5 | `probe-mirror-and-blockmax.txt` | — |
+| `records/probe-owner-and-scan-cost.jsonl` | 5 | `probe-owner-and-scan-cost.txt` | — |
+| `records/probe-owner-split-and-band.jsonl` | 4 | `probe-owner-split-and-band.txt` | — |
+| `records/probe-threshold-invariance.jsonl` | 3 | `probe-threshold-invariance.txt` | — |
+| `records/product-probe-engine.jsonl` | 4 | `product-probe-engine.txt` | — |
 | `records/pyramid-budget.jsonl` | 8 | `pyramid-budget.txt` | — |
+| `records/ratio-floor-payload-and-peak.jsonl` | 4 | `ratio-floor-payload-and-peak.txt` | — |
 | `records/residual-scale-ve.jsonl` | 6 | `residual-scale-ve.txt` | — |
 | `records/residual-scale.jsonl` | 6 | `residual-scale.txt` | — |
 | `records/rrdb-scope.jsonl` | 5 | `rrdb-scope.txt` | — |
 | `records/sample-calibration-fix.jsonl` | 4 | `sample-calibration-fix.txt` | — |
 | `records/sample-int8-forced.jsonl` | 4 | `sample-int8-forced.txt` | — |
+| `records/shipped-cell-and-coverage.jsonl` | 4 | `shipped-cell-and-coverage.txt` | — |
 | `records/span-app.jsonl` | 1 | `span-int8-scope.txt` | — |
 | `records/startup-split-crops.jsonl` | 4 | `int8-calib-crops-wired.txt` | — |
+| `records/startup-split.jsonl` | 4 | `startup-split.txt` | — |
+| `records/streams.jsonl` | 2 | `streams.txt` | — |
 | `records/trt-int8-calibrated.jsonl` | 44 | `trt-int8-calibrated.txt` | — |
 | `records/trt-reference.jsonl` | 4 | `trt-reference.txt` | — |
+| `records/wall-fixed-cost.jsonl` | 6 | `wall-fixed-cost.txt` | — |
 
 The five technique sets that used to be measured with no conclusion - tail shuffle, head fusion, halo chain, epilogue fold and the g3 three-accumulator variant - were registered as verdicts on 2026-12-07 (`int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`, `int8-epilogue-fold`, `int8-hop-g3`), each with its `scope` and the page as evidence. The channel-split experiment got one too (`int8-hop-csplit`, a negative result), so as of that date no record file is conclusion-less. A new page with records and no verdict shows up here as a `-` in the last column; the gate fails when that changes without this paragraph.
 
@@ -350,7 +350,7 @@ The corpus describes measurements; production is what the program executes. This
 | `gate-exceeds-bar-on-bd` | `gate-exceeds-bar-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/src/render_video.py:752` :: noise_floor_refuse=(None if str(temporal_reuse_statistic) == "coarse" else 1.5), |
 | `noise-floor-rises-on-bd` | `noise-floor-rises-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/src/render_video.py:990` :: gate_max_chain=int(getattr(self, "temporalReuseMaxChain", 4)), |
 | `trt-int8-rate-79` | `trt-int8-rate-79` | `int8-tactics.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/probe_int8_tactics.py:97` :: stream = torch.cuda.Stream() |
-| `streams-no-overlap` | `streams-no-overlap` | `streams.txt` | 2 | lab-only | `harness/scripts/probe_strips.py:185` :: store.emit(Record( |
+| `streams-no-overlap` | `streams-no-overlap` | `streams.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/probe_strips.py:185` :: store.emit(Record( |
 | `pyramid-budget` | `pyramid-budget` | `pyramid-budget.txt` | 8 | lab-only | `harness/model/esrgan-compact/scripts/pyramid_budget.py:168` :: store.emit(Record( |
 | `cone-budget` | `cone-budget` | `cone-budget.txt` | 17 | lab-only | `harness/scripts/cone_budget.py:140` :: rid = store.emit(Record( |
 | `b3-prelu-forms` | `b3-prelu-forms` | `prelu-forms.txt` | 4 | lab-only | `harness/model/esrgan-compact/scripts/probe_prelu_forms.py:289` :: store.emit(Record( |

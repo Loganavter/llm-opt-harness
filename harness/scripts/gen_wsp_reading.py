@@ -396,7 +396,7 @@ ROWS = [
     ("trt-int8-rate-79", "trt-int8-rate-79", "int8-tactics.txt", "int8-tactics.jsonl",
      "lab-only", "harness/model/esrgan-compact/scripts/probe_int8_tactics.py", 97, "stream = torch.cuda.Stream()"),
     ("streams-no-overlap", "streams-no-overlap", "streams.txt", "streams.jsonl",
-     "lab-only", "harness/scripts/probe_strips.py", 185, "store.emit(Record("),
+     "lab-only", "harness/model/esrgan-compact/scripts/probe_strips.py", 185, "store.emit(Record("),
     ("pyramid-budget", "pyramid-budget", "pyramid-budget.txt", "pyramid-budget.jsonl",
      "lab-only", "harness/model/esrgan-compact/scripts/pyramid_budget.py", 168, "store.emit(Record("),
     ("cone-budget", "cone-budget", "cone-budget.txt", "cone-budget.jsonl",

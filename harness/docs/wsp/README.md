@@ -38,7 +38,7 @@ New work touches three files, and the index is built from them:
 
 ### Where an artifact lives (the rule this layer learned the hard way)
 
-A record cites its artifact by a **repo-relative path under `harness/docs/wsp/verified/artifacts/`**, and the digest in
+A record cites its artifact by a **repo-relative path under the lane root** (`harness/docs/wsp/verified/logs/` or `harness/docs/wsp/verified/artifacts/` for the shared lane, `harness/model/esrgan-compact/logs/` for the model lane), and the digest in
 `artifact_sha256` must verify against those bytes. Never an absolute path outside the repository: a record that points at
 `~/some-scratch/` stops being evidence the moment that directory is cleaned, and the user is right that nobody can be
 asked to hand over 20 GB of renders to check a number.

@@ -303,7 +303,7 @@ two calls of `hop_padded_kernel` (must be 0 differing or the arithmetic comparis
 
 ```bash
 flock -n /var/tmp/opencode/gpu.lock <PY> hop_fuse2_probe.py --rounds 3 --iters 20 \
-  --tile 64 --out-file harness/docs/wsp/verified/logs/hop-fuse2/probe.json
+  --tile 64 --out-file harness/model/esrgan-compact/logs/hop-fuse2/probe.json
 ```
 
 Effect: shipped pair 2 x 1.551 = 3.102 ms. Kill at fused ≥3.102 ms or codes differing; adopt only if
@@ -315,7 +315,7 @@ Effect: shipped pair 2 x 1.551 = 3.102 ms. Kill at fused ≥3.102 ms or codes di
 
 ```bash
 <PY> hop_stages_probe.py --emit-ptx --bm 128 --warps 4 \
-  --patch-maxnreg 128 --out harness/docs/wsp/verified/logs/hop-maxnreg/kernel.ptx
+  --patch-maxnreg 128 --out harness/model/esrgan-compact/logs/hop-maxnreg/kernel.ptx
 nvcc -arch=sm_89 -cubin -o /tmp/opencode/sass/hop128.cubin <patched.ptx>
 flock -n /var/tmp/opencode/gpu.lock <PY> harness/model/esrgan-compact/scripts/hop_staging_launch.py --iters 20
 ```
@@ -327,7 +327,7 @@ spills = hypothesis not tested (`RESEARCH-LEDGER.md:2022-2028,2065-2068`).
 
 ```bash
 flock -n /var/tmp/opencode/gpu.lock <PY> harness/model/esrgan-compact/scripts/hop_csplit_probe.py --rounds 3 --iters 20 \
-  --out-file harness/docs/wsp/verified/logs/hop-carveout/probe.json
+  --out-file harness/model/esrgan-compact/logs/hop-carveout/probe.json
 # CUDA variant: cudaFuncSetAttribute(kernel, cudaFuncAttributePreferredSharedMemoryCarveout, 100)
 ```
 
@@ -337,7 +337,7 @@ Effect: <1% expected (L1 is not the binding term; `.cg` was +1% inside spread, `
 
 ```bash
 flock -n /var/tmp/opencode/gpu.lock <PY> harness/model/esrgan-compact/scripts/hop_roof_probe.py --rounds 3 --iters 20 \
-  --splits 2,4 --out-file harness/docs/wsp/verified/logs/hop-splitk/probe.json
+  --splits 2,4 --out-file harness/model/esrgan-compact/logs/hop-splitk/probe.json
 ```
 
 Effect: <5% expected; ≥10% would overturn the "grid already saturated" reading of

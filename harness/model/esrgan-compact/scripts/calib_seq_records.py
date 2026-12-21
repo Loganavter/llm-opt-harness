@@ -38,7 +38,7 @@ def main(argv=None) -> int:
                           "peak": pair["worst_peak"], "frames_above_bar": pair["frames_above_bar"]}))
     # the end-to-end start-up with both changes on (crops + sequential), same instrument as the split page
     import re
-    log = "harness/docs/wsp/verified/logs/startup-timed-seq.log"
+    log = "harness/model/esrgan-compact/logs/startup-timed-seq.log"
     total = None
     for line in open(log):
         m = re.search(r"startup: first frame enqueued ([\d.]+) s", line)
