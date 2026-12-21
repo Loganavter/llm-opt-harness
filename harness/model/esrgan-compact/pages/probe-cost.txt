@@ -4,7 +4,7 @@
 > **Population flagged 2026-11-18.** 5 record(s) in this file (R001, R002, R003, R004, R005) name
 > `sample20s.mkv` - a 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18). Every content number below was measured on that material, so none of them is
 > current. The BD replacement and the check that finds this mechanically are in
-> `harness/docs/wsp/verified/sources-bd.txt`; the verdict that replaces the conclusion is named there.
+> `harness/model/esrgan-compact/pages/sources-bd.txt`; the verdict that replaces the conclusion is named there.
 > Instrument-only rows (cost, timing, counters) are unaffected as measurements but their population
 > label is still the wrong file.
 
@@ -27,7 +27,7 @@ the probe and moves the break-even from 16.2 to about 30 min of video. The place
 calibration, where the hooks cost 722 ms a frame - see `hook-cost.txt` for what that is and is not.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/probe-cost.txt \
-       --records harness/model/esrgan-compact/records/probe-cost.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/probe-cost.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 2.88 s "frames [576171bffa6ddde3] n=16" measured
 @claim R002 21.14 s "frames [576171bffa6ddde3] n=16" measured

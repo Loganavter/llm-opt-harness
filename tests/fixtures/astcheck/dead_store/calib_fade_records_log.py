@@ -9,14 +9,14 @@
 #@check: dead store
 #@findings: 1
 
-log = "harness/docs/wsp/verified/logs/calib-fade/inter25s_seq_r1_ffv1.log"
+log = "harness/model/esrgan-compact/logs/calib-fade/inter25s_seq_r1_ffv1.log"
 pop = Population.of("frames", tuple(f"inter25s#seq#{i}" for i in range(266)), "reference film cut, pure sequential")
 j = json.load(open(os.path.join(a.dir, "fade-seq.json")))["summary"]
 st.emit(Record(value=float(j["worst_share"]), unit="%", population=pop,
                instrument="channel-max |delta| over 64px blocks (gate_sweep --reference-kind config)",
                config="pure sequential first-48-frame calibration against the spread decode, clip opens on black",
                session=st.session, statistic="worst_of", tier="measured", id=f"FD{n:03d}",
-               run="harness/scripts/wall_ab.sh + harness/scripts/gate_sweep.py",
+               run="harness/model/esrgan-compact/scripts/wall_ab.sh + harness/scripts/gate_sweep.py",
                artifact=os.path.join(a.dir, "fade-seq.json"),
                extra={"artifact_sha256": sha(os.path.join(a.dir, "fade-seq.json")),
                       "frames_above_bar": j["frames_above_bar"], "peak": j["worst_peak"]}))

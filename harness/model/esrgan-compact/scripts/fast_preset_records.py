@@ -76,7 +76,7 @@ def main(argv=None) -> int:
         st.emit(Record(value=round(statistics.median(loops[arm]), 2), unit="ms", population=pop,
                        instrument=inst, config=cfg, session=session, statistic="median",
                        tier="measured", id=rid,
-                       run=f"rve-backend.py via harness/scripts/wall_ab.sh MODEL=<second family>, logs {args.logs}",
+                       run=f"rve-backend.py via harness/model/esrgan-compact/scripts/wall_ab.sh MODEL=<second family>, logs {args.logs}",
                        artifact=art,
                        extra={"artifact_sha256": sha256(art), "of": "frame_time",
                               "per_round": loops[arm], "model": model}))
@@ -88,7 +88,7 @@ def main(argv=None) -> int:
                        instrument="the body's own first-frame check: pixels >8 levels against the fp16 "
                                   "MODEL, one frame",
                        config=cfg, session=session, statistic="max", tier="measured", id="F003",
-                       run=f"rve-backend.py via harness/scripts/wall_ab.sh, logs {args.logs}",
+                       run=f"rve-backend.py via harness/model/esrgan-compact/scripts/wall_ab.sh, logs {args.logs}",
                        artifact=f"{args.logs}/sample20s_int8_r1_null.log",
                        extra={"artifact_sha256": sha256(f"{args.logs}/sample20s_int8_r1_null.log"),
                               "of": "share", "note": "a gross-error gate on one frame, NOT an "

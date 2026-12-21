@@ -4,7 +4,7 @@
 > **Population flagged 2026-11-18.** 3 record(s) in this file (R002, R003, R004) name
 > `sample20s.mkv, sample20s.mkv` - a 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18). Every content number below was measured on that material, so none of them is
 > current. The BD replacement and the check that finds this mechanically are in
-> `harness/docs/wsp/verified/sources-bd.txt`; the verdict that replaces the conclusion is named there.
+> `harness/model/esrgan-compact/pages/sources-bd.txt`; the verdict that replaces the conclusion is named there.
 > Instrument-only rows (cost, timing, counters) are unaffected as measurements but their population
 > label is still the wrong file.
 
@@ -40,7 +40,7 @@ stays inside the bar; no rejected frame hides a failure.
 exactly why it never fired at 4 or 8 levels.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/probe-owner-split-and-band.txt \
-       --records harness/model/esrgan-compact/records/probe-owner-split-and-band.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/probe-owner-split-and-band.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 24.0 levels "frames [2c290a810bd19168] n=1" measured
 @claim R002 0.12727 % "frames [3e7bd4c273e44ee9] n=480" measured

@@ -4,7 +4,7 @@
 > **Population flagged 2026-11-18.** 6 record(s) in this file (R001, R002, R003, R004, R005, R006) name
 > `sample20s.mkv, sample20s.mkv` - a 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18). Every content number below was measured on that material, so none of them is
 > current. The BD replacement and the check that finds this mechanically are in
-> `harness/docs/wsp/verified/sources-bd.txt`; the verdict that replaces the conclusion is named there.
+> `harness/model/esrgan-compact/pages/sources-bd.txt`; the verdict that replaces the conclusion is named there.
 > Instrument-only rows (cost, timing, counters) are unaffected as measurements but their population
 > label is still the wrong file.
 
@@ -45,7 +45,7 @@ not the cause of the 4.8% gap between the probe's control and the full sweep. Th
 the probe re-decides the gate on its own frames instead of replaying the render's decisions.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/wall-fixed-cost.txt \
-       --records harness/model/esrgan-compact/records/wall-fixed-cost.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/wall-fixed-cost.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 45.02 ms "frames [718310b673d2e8ba] n=481" measured
 @claim R002 50.33 ms "frames [718310b673d2e8ba] n=481" measured

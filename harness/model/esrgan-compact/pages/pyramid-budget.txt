@@ -13,7 +13,7 @@ The 1/3 absorption is an assumption carried from one kernel's ncu sector-hit rat
 declare it as an assumption instead of folding it into the ceiling.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/pyramid-budget.txt \
-       --records harness/model/esrgan-compact/records/pyramid-budget.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/pyramid-budget.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 7.5 MB "boundaries [6a025f8cf13027c9] n=16" assumed
 @claim R002 29.5 ms "boundaries [6a025f8cf13027c9] n=16" assumed

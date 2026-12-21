@@ -91,15 +91,15 @@ same family as the tail work already done.
 
 ```bash
 ARMS="pipe0 pipe1" ARM_ENV_PIPE0="RVE_PIPE=0" ARM_ENV_PIPE1="RVE_PIPE=1" \
-  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/model/esrgan-compact/scripts/wall_ab.sh
 ARMS="guard0 guard1" ARM_ENV_GUARD0="RVE_PAYLOAD_GUARD=0" ARM_ENV_GUARD1="RVE_PAYLOAD_GUARD=1" \
-  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/scripts/wall_ab.sh
-ARMS="guard0 guard1" ... ROUNDS=1 SINK=ffv1 RENDERS=/workspace/2Tb/payload-guard harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/model/esrgan-compact/scripts/wall_ab.sh
+ARMS="guard0 guard1" ... ROUNDS=1 SINK=ffv1 RENDERS=/workspace/2Tb/payload-guard harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/frame_pipeline_records.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/frame-pipeline.txt \
-       --records harness/model/esrgan-compact/records/frame-pipeline.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/frame-pipeline.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim F001 33.52 ms "frames [c171112dd7b0ab2c] n=1" measured
 @claim F002 4.36 ms "frames [c171112dd7b0ab2c] n=1" measured

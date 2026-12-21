@@ -1,7 +1,7 @@
 """Regenerate `harness/docs/wsp/READING.md` from the corpus.
 
 The guide`s tables are derived (verdicts.yaml + the records/pages tree), the prose is a template in this
-file. Run it after any verdict, record file or page lands; `tests/test_wsp_reading.py` then
+file. Run it after any verdict, record file or page lands; `tests/harness/test_wsp_reading.py` then
 verifies the result against the files, so a stale guide fails the suite instead of rotting quietly.
 
     python3 harness/scripts/gen_wsp_reading.py            # from the repository root
@@ -35,7 +35,6 @@ BY_ID = {v["id"]: v for v in VERDICTS}
 recs = sorted(f for root in ROOTS for f in glob.glob(os.path.join(root["records"], "*.jsonl")))
 pages = {os.path.basename(p)[:-4]: open(p, errors="replace").read()
          for root in ROOTS for p in sorted(glob.glob(os.path.join(root["pages"], "*.txt")))}
-BASE = "harness/docs/wsp/verified"
 REC_DIR = os.path.join(ROOTS[0]["records"])
 
 
@@ -156,7 +155,7 @@ CITE_HOP_KERNEL_CALL = code_cite(
 CITE_G3_KERNEL = code_cite(
     "harness/model/esrgan-compact/scripts/int8_pipeline.py", "def body_kernel_g3(")
 
-LEDGER_LINES = len(open("harness/docs/RESEARCH-LEDGER.md", errors="replace").read().splitlines())
+LEDGER_LINES = len(open("harness/model/esrgan-compact/docs/RESEARCH-LEDGER.md", errors="replace").read().splitlines())
 NO_VERDICT_STEMS = [os.path.basename(f)[:-6] for f in recs
                     if not verdicts_for(os.path.basename(f)[:-6])]
 DB_ORPHANS, RECORD_FILES_TOTAL = corpus_counts()
@@ -219,7 +218,7 @@ A = L.append
 # wrote the file.
 A("<!-- GENERATED FILE - do not edit by hand.")
 A("     What: the guide to the evidence corpus. Its tables are derived from")
-A("           harness/docs/wsp/verdicts.yaml and harness/docs/wsp/verified/ (records + pages);")
+A("           harness/docs/wsp/verdicts.yaml and the corpus roots in harness/corpus.yaml (pages + records);")
 A("           the prose is a template in harness/scripts/gen_wsp_reading.py.")
 A("     Regenerate, from the repository root: python3 harness/scripts/gen_wsp_reading.py")
 A("     Verify:                              python3 harness/scripts/gen_wsp_reading.py --check")
@@ -232,7 +231,7 @@ A("")
 A("This guide is an entry point, not a conclusion. It tells you where a number lives, how to tell whether it is "
   "still current, and how to answer \"did we measure or build X\" without reasoning from commit dates. "
   "Every count and id in the tables below is generated from the files and pinned by "
-  "`tests/test_wsp_reading.py`; re-run that test after editing this page.")
+  "`tests/harness/test_wsp_reading.py`; re-run that test after editing this page.")
 A("")
 A("## 1. The four layers, and who owns truth")
 A("")
@@ -242,7 +241,7 @@ A("| 1 — the numbers | `records/<lane>.jsonl` under a corpus root declared in 
   "`Record` per line | value, unit, population item-set, "
   "instrument, config, session, statistic, tier, provenance | `core.Record.validate()` on emit and on use; "
   "`Store.load()` refuses a duplicate id or a forged `items_sha` |")
-A("| 2 — the page | `<pages-root>/<lane>.txt` (e.g. `verified/<lane>.txt` or `pages/<lane>.txt`) | what was asked, "
+A("| 2 — the page | `<pages-root>/<lane>.txt` (e.g. `harness/model/esrgan-compact/pages/<lane>.txt`) | what was asked, "
   "the arms, the run command, the `@claim`/`@below` "
   "directives that cite record ids | `harness.cli check <page> --records <records> --bars ...` compares every "
   "directive field for field |")
@@ -351,7 +350,7 @@ A("## 5. The check commands: what each proves")
 A("")
 A("| command | proves | does not prove |")
 A("|---|---|---|")
-A("| `PYTHONPATH=. python3 -m harness.cli check <page> --records <jsonl> --bars harness/docs/claims-bars.json` | "
+A("| `PYTHONPATH=. python3 -m harness.cli check <page> --records <jsonl> --bars harness/docs/wsp/claims-bars.json` | "
   "each `@claim`/`@below`/`@ratio`/`@bar` matches a record field for field; derived records recompute; a green "
   "that leaves an expected claim kind uncovered is refused | the five things in the quoted `NOT checked` list |")
 A("| `PYTHONPATH=. python3 -m harness.cli verdicts` | the registry is readable: no duplicates, every scope/date/"
@@ -369,12 +368,12 @@ A("| `PYTHONPATH=. python3 -m harness.cli db orphans` | which *record files* no 
   "`paths.resolve` resolves the page, and the page names the file) | **nothing about ownership**: see below |")
 A("| `PYTHONPATH=. python3 -m harness.cli db stale` | verdicts whose `evidence` path no longer exists | that the "
   "verdict is wrong; it only finds missing files |")
-A("| `PYTHONPATH=. python3 -m harness.cli source-check harness/docs/wsp/sources.yaml --records \"harness/docs/wsp/verified/records/*.jsonl\"` | "
+A("| `PYTHONPATH=. python3 -m harness.cli source-check harness/model/esrgan-compact/docs/sources.yaml --records \"harness/model/esrgan-compact/records/*.jsonl\"` | "
   "bit rate, packet count, colour tags and `-c copy` proof for named clips; lists records whose population names a "
   "`contaminated` input | whether the item set is the decision's population; short cuts need the packet proof |")
 A("| `PYTHONPATH=. python3 -m harness.astcheck harness/*.py` | dead stores and use-before-assignment in the "
   "instruments | that an instrument measures the intended quantity |")
-A("| `PYTHONPATH=. python3 -m harness.migrate \"harness/docs/claims-*.txt\"` | refuses a decision-bearing "
+A("| `PYTHONPATH=. python3 -m harness.migrate \"harness/model/esrgan-compact/docs/claims-*.txt\"` | refuses a decision-bearing "
   "legacy finding that still lacks the tuple | that a record-backed finding is correct |")
 A("| `PYTHONPATH=. python3 -m harness.cli scope` | prints the eight gate classes and the `NOT checked` list | "
   "any measurement; it is a declaration, not a run |")
@@ -504,7 +503,7 @@ ROWS = [
     ("pyramid-budget", "pyramid-budget", "pyramid-budget.txt", "pyramid-budget.jsonl",
      "lab-only", "harness/model/esrgan-compact/scripts/pyramid_budget.py", 168, "store.emit(Record("),
     ("cone-budget", "cone-budget", "cone-budget.txt", "cone-budget.jsonl",
-     "lab-only", "harness/scripts/cone_budget.py", 140, "rid = store.emit(Record("),
+     "lab-only", "harness/model/esrgan-compact/scripts/cone_budget.py", 140, "rid = store.emit(Record("),
     ("b3-prelu-forms", "b3-prelu-forms", "prelu-forms.txt", "prelu-forms.jsonl",
      "lab-only", "harness/model/esrgan-compact/scripts/probe_prelu_forms.py", 289, "store.emit(Record("),
 ]
@@ -632,12 +631,12 @@ A("1. A record file under a declared corpus root (`harness/corpus.yaml`) with th
   "it was not retained).")
 A("2. A page under a declared pages root stating the question, the arms and the exact run command, with "
   "`@claim`/`@below` directives that cite record ids and named bars; `harness.cli check <page> --records <file> "
-  "--bars harness/docs/claims-bars.json` stays green.")
+  "--bars harness/docs/wsp/claims-bars.json` stays green.")
 A("3. A verdict in `verdicts.yaml` with `status`, `scope`, `date`, `statement`, `evidence` pointing at that page; "
   "a superseding verdict also needs `superseded_by` resolving to a current one.")
 A("4. If the finding is about production, an executable `path:line` in the §7 table and a status from the fixed "
   "vocabulary — never a comment, page or verdict as the code evidence.")
-A("5. `PYTHONPATH=. python3 -m harness.cli verdicts` green, `python3 -m pytest tests/test_wsp_reading.py -q "
+A("5. `PYTHONPATH=. python3 -m harness.cli verdicts` green, `python3 -m pytest tests/harness/test_wsp_reading.py -q "
   "-o addopts=\"\"` green after updating the generated tables, and every page citation by id, never by a ledger "
   "line number.")
 A("")

@@ -1,7 +1,7 @@
 # Plan: the int8 body path on long digital titles
 
 Proposed 2026-11-17. **The thresholds below are proposals until the user confirms them**; the bars are
-already records (`harness/docs/claims-bars.json`), so a confirmation is a one-line change there rather than an
+already records (`harness/docs/wsp/claims-bars.json`), so a confirmation is a one-line change there rather than an
 edit to a document.
 
 Why this plan exists: every lever measured so far tops out at 1.23x (channel width) and the

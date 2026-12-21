@@ -125,16 +125,16 @@ one-line instrumented warning names the pool when it is live.
 
 ```bash
 ARMS="ring0 ring1" ARM_ENV_RING0="RVE_PACK_RING=0" ARM_ENV_RING1="RVE_PACK_RING=1" \
-  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/model/esrgan-compact/scripts/wall_ab.sh
 ARMS="ring0 ring1" ARM_ENV_RING0="RVE_PACK_RING=0" ARM_ENV_RING1="RVE_PACK_RING=1" \
-  CLIPS="sample20s.mkv" ROUNDS=1 SINK=ffv1 RENDERS=/workspace/2Tb/pack-ring harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=1 SINK=ffv1 RENDERS=/workspace/2Tb/pack-ring harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/scripts/gate_sweep.py <ring0.mkv> <ring1.mkv> --out pair.json \
   --emit pair-records.jsonl --reference-kind config --clip-name sample20s.mkv ... --id-prefix PK
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/pack_ring_records.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-pack-ring.txt \
-       --records harness/model/esrgan-compact/records/int8-pack-ring.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-pack-ring.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim K001 34.42 ms "rounds [95af4551238ca2b0] n=2" measured
 @claim K002 34.36 ms "rounds [95af4551238ca2b0] n=2" measured

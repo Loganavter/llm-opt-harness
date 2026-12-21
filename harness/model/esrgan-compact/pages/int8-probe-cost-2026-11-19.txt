@@ -70,7 +70,7 @@ PYTHONPATH=. <install-python> harness/model/esrgan-compact/scripts/probe_cost.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-probe-cost-2026-11-19.txt \
-       --records harness/model/esrgan-compact/records/int8-probe-cost.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-probe-cost.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 29.301 s "rounds [faac3b9d4314494a] n=2" measured
 @claim R002 62.669 s "rounds [faac3b9d4314494a] n=2" measured

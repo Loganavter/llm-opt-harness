@@ -86,7 +86,7 @@ PYTHONPATH=. python3 harness/scripts/gate_sweep.py a.mkv b.mkv --out s.json --re
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-calibration-ordering.txt \
-       --records harness/model/esrgan-compact/records/int8-calibration-ordering.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-calibration-ordering.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim A001 0.45049672067901236 % "frames [13137e4e7dd10e98] n=494" measured
 @claim A002 356.0 count "frames [13137e4e7dd10e98] n=494" measured

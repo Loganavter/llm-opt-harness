@@ -76,7 +76,7 @@ PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/peak_look_records.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/peak-look.txt \
-       --records harness/model/esrgan-compact/records/peak-look.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/peak-look.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim P001 16.9 levels "frames [43a8b61206e43ed6] n=7" measured
 @claim P002 0.01461 % "frames [43a8b61206e43ed6] n=7" measured

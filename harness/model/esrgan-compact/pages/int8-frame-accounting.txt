@@ -1,7 +1,7 @@
 # The int8 frame is accounted for - and the profile line cannot be summed
 
 Measured 2026-11-18 18:00-18:15 on BD sample and the grainy same-shot cut, reuse off, one run per arm
-(`harness/scripts/wall_ab.sh`, null sink). The question came from `int8-wall-ab.txt`: the app's profile printed
+(`harness/model/esrgan-compact/scripts/wall_ab.sh`, null sink). The question came from `int8-wall-ab.txt`: the app's profile printed
 "frame total 50.40 ms" against named parts summing to 44.17, and the 6.23 ms left over was 88% of what
 int8 bought - so "where the frame goes" was unsafe to quote.
 
@@ -87,12 +87,12 @@ arm; the gate is off, so the gate's own `get_frame_tensor` cost (2.80 ms in the 
 ## Reproduce
 
 ```bash
-CLIPS="sample20s.mkv sample_same.mkv" ROUNDS=1 SINK=null harness/scripts/wall_ab.sh
+CLIPS="sample20s.mkv sample_same.mkv" ROUNDS=1 SINK=null harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/frame_accounting.py --logs harness/model/esrgan-compact/logs/frame-accounting
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-frame-accounting.txt \
-       --records harness/model/esrgan-compact/records/int8-frame-accounting.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-frame-accounting.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim A001 58.81 ms "clips [f7652c55c84085cc] n=1" measured
 @claim A002 59.03 ms "clips [f7652c55c84085cc] n=1" measured

@@ -54,7 +54,7 @@ python3 /tmp/opencode/timed_run.py                                  # fixed K=2
 RVE_INT8_GRID_K=auto python3 /tmp/opencode/timed_run.py             # the pick
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/grid_pick_records.py
 PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-grid-pick-cost.txt \
-    --records harness/model/esrgan-compact/records/int8-grid-pick-cost.jsonl --bars harness/docs/claims-bars.json
+    --records harness/model/esrgan-compact/records/int8-grid-pick-cost.jsonl --bars harness/docs/wsp/claims-bars.json
 ```
 
 @claim KP001 6.05 s "process starts [4172bcbdc6e619b2] n=2" measured

@@ -54,7 +54,7 @@ flock -n /var/tmp/opencode/gpu.lock env PYTHONPATH=. <install-python> \
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-calibration-crops.txt \
-       --records harness/model/esrgan-compact/records/int8-calibration-crops.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-calibration-crops.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 0.02256 % "clips [3a0964f03208b6f8] n=1" measured
 @claim R002 7.09 s "clips [3a0964f03208b6f8] n=1" measured

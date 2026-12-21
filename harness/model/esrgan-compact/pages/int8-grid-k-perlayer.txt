@@ -51,7 +51,7 @@ RVE_TAIL_YUV=0 RVE_INT8_NO_EVENTS=1 python3 harness/model/esrgan-compact/scripts
     --model "<model>.pth" --out-file /tmp/opencode/grid-perlayer.json
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/grid_k_perlayer_records.py
 PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-grid-k-perlayer.txt \
-    --records harness/model/esrgan-compact/records/int8-grid-k-perlayer.jsonl --bars harness/docs/claims-bars.json
+    --records harness/model/esrgan-compact/records/int8-grid-k-perlayer.jsonl --bars harness/docs/wsp/claims-bars.json
 ```
 
 @claim PK001 0.000106 % "pixels of one frame [ac6a00cfa99772f7] n=1" measured

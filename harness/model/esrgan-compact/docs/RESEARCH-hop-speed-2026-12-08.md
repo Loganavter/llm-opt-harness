@@ -1,7 +1,7 @@
 # The hop lane: every lever measured, four new ones closed, and what is actually left
 
 Report 2026-12-08 (supersedes the open items of `RESEARCH-hop-speed-2026-12-07.md`). For review: this page carries the
-verdicts and cites records; the measurements themselves live in `verified/*.txt` and their `.jsonl` records, and
+verdicts and cites records; the measurements themselves live in `harness/model/esrgan-compact/pages/*.txt` and their `.jsonl` records, and
 `READING.md` is the generated index over both.
 
 ## 0. The question, and the criterion

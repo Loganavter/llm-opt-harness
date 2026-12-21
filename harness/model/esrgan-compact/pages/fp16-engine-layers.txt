@@ -67,7 +67,7 @@ python3 -c "import sys,torch; sys.path.insert(0,'<app>/backend/src/pytorch'); fr
     --iterations=20 --avgRuns=20 --warmUp=500
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/fp16_engine_records.py
 PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/fp16-engine-layers.txt \
-    --records harness/model/esrgan-compact/records/fp16-engine.jsonl --bars harness/docs/claims-bars.json
+    --records harness/model/esrgan-compact/records/fp16-engine.jsonl --bars harness/docs/wsp/claims-bars.json
 ```
 
 ## What the same tool makes available, and what is still unmeasured

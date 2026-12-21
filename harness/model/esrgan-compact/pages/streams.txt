@@ -18,7 +18,7 @@ the stream context timed the host. The current instrument is wall clock around o
 reads ~6% above `bench_plan.py`'s events on the same plan, which is enqueue overhead.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/streams.txt \
-       --records harness/model/esrgan-compact/records/streams.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/streams.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 1.001 x "rounds [a4c54229b5a868cd] n=3" measured
 @claim R002 1.001 x "rounds [a4c54229b5a868cd] n=3" measured

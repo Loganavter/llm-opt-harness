@@ -46,7 +46,7 @@ move a loop time.
 - **Numbers quoted only in prose.** A figure that never became a record cannot be classified mechanically.
   The corpus has 213 `@claim` lines for 479 records, so a number can live in a sentence and be inherited by
   nothing; if one of those was taken in the buggy configuration, this audit cannot see it. Re-tell such a
-  number only from `harness/docs/wsp/verified/`.
+  number only from `harness/model/esrgan-compact/pages/`.
 - **The fix itself is verified only at one clip and one model** (494 frames, BD sample, `2x-Custom-Anime`).
   That is enough to say the ordering hazard existed and is closed in code; it is not a survey.
 - **`auto` mode** still certifies, so it exercises the same early-upcaller path. The invariant makes it

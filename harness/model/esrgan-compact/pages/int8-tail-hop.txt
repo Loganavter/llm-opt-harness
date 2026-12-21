@@ -101,16 +101,16 @@ flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compac
 flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/tail_hop_probe.py --rounds 3 --iters 20 \
     --out-file harness/model/esrgan-compact/logs/tail-hop/kernel.json
 ARMS="tailf16 tailint8" ARM_ENV_TAILF16="RVE_TAIL_INT8=0" ARM_ENV_TAILINT8="RVE_TAIL_INT8=1" \
-  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/model/esrgan-compact/scripts/wall_ab.sh
 ARMS="tailf16 tailint8" ARM_ENV_TAILF16="RVE_TAIL_INT8=0" ARM_ENV_TAILINT8="RVE_TAIL_INT8=1" \
-  CLIPS="sample20s.mkv" ROUNDS=1 SINK=ffv1 RENDERS=/workspace/2Tb/tail-hop harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=1 SINK=ffv1 RENDERS=/workspace/2Tb/tail-hop harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/scripts/gate_sweep.py <f16.mkv> <int8.mkv> --out pair.json \
   --emit pair-records.jsonl --reference-kind config --clip-name sample20s.mkv ... --id-prefix TF
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/tail_hop_records.py --pair <pair-records.jsonl>
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-tail-hop.txt \
-       --records harness/model/esrgan-compact/records/int8-tail-hop.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-tail-hop.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim A001 0.00113 % "frames [d607a3811478aeb4] n=4" measured
 @claim A002 0.00113 % "frames [d607a3811478aeb4] n=4" measured

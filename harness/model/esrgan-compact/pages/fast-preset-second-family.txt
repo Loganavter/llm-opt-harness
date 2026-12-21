@@ -63,12 +63,12 @@ comparison (model vs int8 body vs fp16 engine) plus an interleaved wall A/B, and
 ```bash
 MODEL="/opt/rve-runtime/custom_models/realesr-animevideov3(1).pth" \
   ARMS="fp16 int8" CLIPS="sample20s.mkv" ROUNDS=2 SINK=null \
-  LOGDIR=harness/model/esrgan-compact/logs/fast-preset/animevideov3 harness/scripts/wall_ab.sh
+  LOGDIR=harness/model/esrgan-compact/logs/fast-preset/animevideov3 harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/fast_preset_records.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/fast-preset-second-family.txt \
-       --records harness/model/esrgan-compact/records/fast-preset.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/fast-preset.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim F001 78.22 ms "frames [0e007aba31cbd97f] n=1" measured
 @claim F002 63.66 ms "frames [0e007aba31cbd97f] n=1" measured

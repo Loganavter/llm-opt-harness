@@ -40,7 +40,7 @@ the engine the app actually builds (tiled, head-fused, opt-5) the int8 body runs
 1920x1080 frame - **0.962x**, and 0.774x at 3840x2160. The kernel lever was taken (+15%: rolled loop, not
 unrolled), and with the measured dot floor of 1.900 ms per launch the best this design can reach is **1.062x** -
 below the 1.15 kill line arithmetic, not tuning. Stages 2, 4 and 6 are closed as measured-does-not-pay and stage 5 is scoped
-out; `harness/docs/claims-int8-stage{1,2,4,5}.txt` all pass with those verdicts asserted. No int8 frame was ever rendered,
+out; `harness/model/esrgan-compact/docs/claims-int8-stage{1,2,4,5}.txt` all pass with those verdicts asserted. No int8 frame was ever rendered,
 for two measured reasons recorded in Stage 6. The one lever left is a body kernel rewrite, sized in Stage 6.
 
 ## Facts the plan rests on
@@ -1690,7 +1690,7 @@ is neither operand's, and a value that sits above its own bar. Exit code 1, so i
 Its first run on real claims from this session caught seven issues, including the published grainy margin
 (an 18.6 pp claim that is 0.280 of the reuse percentage it was derived from, in a different unit family) and
 the cross-frame TOPS comparison (67.6 at 1080x1080 against 77.6 at 1920x1080). The fixture is
-`harness/docs/claims-example.txt`; it fails on purpose and is the self-test.
+`harness/docs/wsp/claims-example.txt`; it fails on purpose and is the self-test.
 
 Rule: a measurement is not a result until its claims file passes.
 

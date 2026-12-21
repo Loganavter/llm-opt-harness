@@ -94,7 +94,7 @@ fixes — is 1.63-1.85x and applies to every frame of every clip. On film the ho
 ## 5. The reuse gate — on by default since 2026-11-20, with the correction
 
 960 s cut, 201 frames, product encoder (`hevc_nvenc -cq 18`), fp16 engine, three interleaved rounds in
-one session `s-2026-11-20T11:10+03`, records `harness/docs/wsp/verified/records/reuse-decision-statistic.jsonl`:
+one session `s-2026-11-20T11:10+03`, records `harness/model/esrgan-compact/records/reuse-decision-statistic.jsonl`:
 
 | configuration | ms/frame | fps | record |
 |---|---|---|---|

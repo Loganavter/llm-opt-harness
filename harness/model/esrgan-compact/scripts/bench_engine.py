@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reproducible benchmark harness for the TensorRT engines this repo builds.
 
-Every number in ``harness/model/esrgan-compact/docs/MODEL.md`` and ``harness/docs/RESEARCH-LEDGER.md`` was taken with a
+Every number in ``harness/model/esrgan-compact/docs/MODEL.md`` and ``harness/model/esrgan-compact/docs/RESEARCH-LEDGER.md`` was taken with a
 throwaway script in /tmp. This file is the same measurement, kept in the repository, so a
 number can be re-taken instead of re-derived from prose::
 
@@ -255,7 +255,7 @@ def format_summary(rows: Sequence[Measurement]) -> str:
             out.append(f"      note     {row.note}")
     out.append(
         "  ratios compare measurements taken in one process only; one GPU job at a time "
-        "(harness/docs/RESEARCH-LEDGER.md)"
+        "(harness/model/esrgan-compact/docs/RESEARCH-LEDGER.md)"
     )
     return "\n".join(out)
 

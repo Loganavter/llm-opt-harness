@@ -25,7 +25,7 @@ fused layers (ledger B3 section; reproducible with `harness/model/esrgan-compact
 `..._tilesize256x32x32_stage1_...`.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/prelu-forms.txt \
-       --records harness/model/esrgan-compact/records/prelu-forms.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/prelu-forms.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 23.51 ms "bench rounds [ccf46a14a09fc984] n=3" measured
 @claim R002 25.06 ms "bench rounds [ccf46a14a09fc984] n=3" measured

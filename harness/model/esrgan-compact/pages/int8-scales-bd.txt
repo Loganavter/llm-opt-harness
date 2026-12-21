@@ -320,7 +320,7 @@ does, and every scale lever is measurably worthless. What is withdrawn: that int
 ## Records
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-scales-bd.txt
-     --records harness/model/esrgan-compact/records/int8-scales-bd.jsonl --bars harness/docs/claims-bars.json
+     --records harness/model/esrgan-compact/records/int8-scales-bd.jsonl --bars harness/docs/wsp/claims-bars.json
 @claim I01 0.06510416860692203 % "frames [91a382dda00d38be] n=1" measured
 @claim I02 0.0016155478078871965 % "frames [91a382dda00d38be] n=1" measured
 @claim I03 0.3746021306142211 % "frames [91a382dda00d38be] n=1" measured

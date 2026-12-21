@@ -10,7 +10,7 @@
 # shows between sessions; the shape of the claim survives.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-block.txt \
-       --records harness/model/esrgan-compact/records/int8-block.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-block.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 1.84 ms "int8 block launch [ea432364037f4b16] n=3" measured
 @claim R002 83.1 TOPS "int8 block launch [ea432364037f4b16] n=3" measured

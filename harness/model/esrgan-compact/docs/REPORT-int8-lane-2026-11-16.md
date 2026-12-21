@@ -680,7 +680,7 @@ out dtype=float16 contiguous=True
 | `backend/src/render_video.py` | проба один раз в `setupUpscale`, вердикт пробрасывается в апскейлер |
 | `backend/src/pytorch/upscale_torch.py` | `_int8_body()`: строит, калибрует, сертифицирует, обслуживает или отказывает |
 | `scripts/int8_{pipeline,timing,app_gate,graph}.py` | офлайн-конвейер, сегменты, ворота, CUDA-граф |
-| `harness/docs/claims-int8-stage{1,2,4,5}.txt` | утверждения, все проходят `claim_check.py` |
+| `harness/model/esrgan-compact/docs/claims-int8-stage{1,2,4,5}.txt` | утверждения, все проходят `claim_check.py` |
 
 Покрытие: 2x-Custom (64 кан., 2x) — работает; realesr-animevideov3 (64, 4x) — работает, но медленнее;
 Archivist_AntiLines (48 кан.) и 2x_ModernSpanimationV1 (не Compact) — **не покрыты структурно**.

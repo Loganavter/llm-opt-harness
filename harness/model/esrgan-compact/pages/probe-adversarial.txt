@@ -4,7 +4,7 @@
 > **Population flagged 2026-11-18.** 4 record(s) in this file (R001, R002, R003, R004) name
 > `sample20s.mkv, sample20s.mkv` - a 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18). Every content number below was measured on that material, so none of them is
 > current. The BD replacement and the check that finds this mechanically are in
-> `harness/docs/wsp/verified/sources-bd.txt`; the verdict that replaces the conclusion is named there.
+> `harness/model/esrgan-compact/pages/sources-bd.txt`; the verdict that replaces the conclusion is named there.
 > Instrument-only rows (cost, timing, counters) are unaffected as measurements but their population
 > label is still the wrong file.
 
@@ -39,7 +39,7 @@ the adversarial scan confirms 0.168%.
   and dropped if its share exceeds the gate's threshold.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/probe-adversarial.txt \
-       --records harness/model/esrgan-compact/records/probe-adversarial.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/probe-adversarial.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 0.11 % "pairs [14d7fad13e263e2d] n=13" measured
 @claim R002 0.083 % "pairs [14d7fad13e263e2d] n=13" measured

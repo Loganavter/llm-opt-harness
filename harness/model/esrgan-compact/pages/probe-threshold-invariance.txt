@@ -4,7 +4,7 @@
 > **Population flagged 2026-11-18.** 3 record(s) in this file (R001, R002, R003) name
 > `sample20s.mkv, sample20s.mkv` - a 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18). Every content number below was measured on that material, so none of them is
 > current. The BD replacement and the check that finds this mechanically are in
-> `harness/docs/wsp/verified/sources-bd.txt`; the verdict that replaces the conclusion is named there.
+> `harness/model/esrgan-compact/pages/sources-bd.txt`; the verdict that replaces the conclusion is named there.
 > Instrument-only rows (cost, timing, counters) are unaffected as measurements but their population
 > label is still the wrong file.
 
@@ -31,7 +31,7 @@ gate's own variable can remove them. The lever is the statistic (the difference 
 whose error lives in one saturated channel) or a certificate taken on the rendered output.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/probe-threshold-invariance.txt \
-       --records harness/model/esrgan-compact/records/probe-threshold-invariance.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/probe-threshold-invariance.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 0.21773725748062134 % "pairs [de83663eda830288] n=2" measured
 @claim R002 0.21773725748062134 % "pairs [260529ca474bec38] n=1" measured

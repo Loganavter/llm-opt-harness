@@ -23,7 +23,7 @@ from harness import paths
 ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "harness/docs/wsp/READING.md"
 VERDICTS_YAML = ROOT / "harness/docs/wsp/verdicts.yaml"
-VERIFY = ROOT / "harness/docs/wsp/verified"
+VERIFY = ROOT / "harness/model/esrgan-compact"
 RECORDS = VERIFY / "records"
 PAGE_DIRS = [Path(p) for p in paths.page_dirs()]
 RECORD_DIRS = [Path(p) for p in paths.record_dirs()]
@@ -287,9 +287,19 @@ def _corpus_names() -> set[str]:
     return names
 
 
+_FROZEN_EVIDENCE = (ROOT / "harness/model/esrgan-compact/logs",
+                    ROOT / "harness/model/esrgan-compact/artifacts")
+
+
 def _scan_files() -> list[Path]:
-    return [p for p in ROOT.joinpath("harness").rglob("*")
-            if p.is_file() and p.suffix in _SCAN_SUFFIXES]
+    out = []
+    for path in ROOT.joinpath("harness").rglob("*"):
+        if not path.is_file() or path.suffix not in _SCAN_SUFFIXES:
+            continue
+        if any(path == base or base in path.parents for base in _FROZEN_EVIDENCE):
+            continue          # recorded logs/artifacts are frozen measurements, not editable prose
+        out.append(path)
+    return out
 
 
 def _resolve_citation(token: str) -> Path | None:
@@ -465,7 +475,7 @@ def test_ledger_export_and_current_state_are_current(tmp_path):
     assert _text(ROOT / "harness/docs/wsp/ledger-export.md") == expected_export
     assert "/home/" not in expected_export, "generated export leaked an absolute home path"
     expected_block = db.render_current_state(con).strip()
-    ledger = _text(ROOT / "harness/docs/RESEARCH-LEDGER.md")
+    ledger = _text(ROOT / "harness/model/esrgan-compact/docs/RESEARCH-LEDGER.md")
     begin = ledger.index(db.BEGIN) + len(db.BEGIN)
     end = ledger.index(db.END, begin)
     assert ledger[begin:end].strip() == expected_block

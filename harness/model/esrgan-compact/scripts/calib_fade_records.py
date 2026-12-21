@@ -25,7 +25,7 @@ def main(argv=None) -> int:
         st.emit(Record(value=float(j["worst_share"]), unit="%", population=pop,
                        instrument="channel-max |delta| over 64px blocks (gate_sweep --reference-kind config)",
                        config=label, session=st.session, statistic="worst_of", tier="measured",
-                       id=f"FD{n:03d}", run="harness/scripts/wall_ab.sh + harness/scripts/gate_sweep.py",
+                       id=f"FD{n:03d}", run="harness/model/esrgan-compact/scripts/wall_ab.sh + harness/scripts/gate_sweep.py",
                        artifact=os.path.join(a.dir, fname),
                        extra={"artifact_sha256": sha(os.path.join(a.dir, fname)),
                               "frames_above_bar": j["frames_above_bar"], "peak": j["worst_peak"]}))
@@ -38,7 +38,7 @@ def main(argv=None) -> int:
                    instrument="channel-max |delta| over 64px blocks (gate_sweep --reference-kind config)",
                    config="pure sequential first-48-frame calibration against the spread decode, clip opens on black",
                    session=st.session, statistic="worst_of", tier="measured", id=f"FD{n:03d}",
-                   run="harness/scripts/wall_ab.sh + harness/scripts/gate_sweep.py",
+                   run="harness/model/esrgan-compact/scripts/wall_ab.sh + harness/scripts/gate_sweep.py",
                    artifact=os.path.join(a.dir, "fade-seq.json"),
                    extra={"artifact_sha256": sha(os.path.join(a.dir, "fade-seq.json")),
                           "frames_above_bar": j["frames_above_bar"], "peak": j["worst_peak"]}))
