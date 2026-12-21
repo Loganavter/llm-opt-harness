@@ -15,17 +15,16 @@ harness/
     astcheck.py   dead stores / use-before-assignment in the instruments
     source.py     the clip manifest check (a `contaminated` clip taints every record that names it)
     verdicts.py   the verdict registry loader
-    scripts/      78 shared instruments: probes, sweeps, benches and the record emitters
+    scripts/      47 shared instruments: probes, sweeps, benches and the record emitters
     model/esrgan-compact/  the model lane: 103 pages, 123 record files, 181 instruments, its logs and docs
-    tests/        the suite: 31 files (the harness-owned checks extracted with this package;
-                   product-contract tests remain in the RVE checkout)
+    tests/        the suite: 18 files (the harness-owned checks extracted with this package)
 ```
 
 ## The tests are ours too
 
-The 30 files that exist today are the harness-owned checks extracted from RVE (records, corpus gates,
-gate self-tests, seek/splitter tools). Product-contract tests stay in RVE. `tests/conftest.py` puts this
-repository root and the explicit `RVE_ROOT` checkout on `sys.path`; missing RVE roots fail closed.
+The 17 files that exist today are the harness-owned checks extracted from RVE (records, corpus gates,
+gate self-tests). `tests/conftest.py` puts this repository root and the explicit `RVE_ROOT` checkout on
+`sys.path`; missing RVE roots fail closed.
 
 Two interpreters, because the environment splits the dependencies: the app's python has torch and no PyYAML, the
 system one has PyYAML and no torch. Both runs are green on what they can collect:
@@ -45,7 +44,7 @@ harness/scripts/run_suite_shards.sh 4         # one verdict and a failure list (
 
 Four shards, balanced by file size (the host has 6 cores; each extra process is another QApplication over the same
 offscreen platform). For a change that touches one area, the targeted files are still the fastest loop (~25 s for the
-plan/ribbon/transport set); the sharded run is for "is the whole tree green before a push".
+touched files); the sharded run is for "is the whole tree green before a push".
 
 ## Why `scripts/` is nearly empty
 

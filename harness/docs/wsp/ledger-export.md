@@ -11,7 +11,7 @@
 
 # RVE evidence index - export
 
-Generated from `harness/docs/wsp/ledger.db` (1872 records, 213 claims, 50 verdicts: 34 current, 15 superseded, 1 refuted).
+Generated from `harness/docs/wsp/ledger.db` (1853 records, 213 claims, 50 verdicts: 34 current, 15 superseded, 1 refuted).
 
 This is a snapshot. The source of truth is the files - `harness/docs/wsp/verdicts.yaml`, `harness/docs/wsp/verified/records/*.jsonl`, `harness/docs/claims-*.txt` - and the index is rebuilt from them with `python -m harness.cli db build`. A verdict marked *superseded* is kept only so that the replacement can be followed; do not cite one.
 
@@ -687,31 +687,6 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 26.89 | ms | median | frame_time | measured | C=32 leaky: whole 16-block body, 1920x1080, synthesized random weights |
 | R004 | 46.8 | ms | median | frame_time | measured | C=64 prelu: whole 16-block body, 1920x1080, synthesized random weights |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/preview-cost.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| PV001 | 0.18 | ms | mean |  | measured | the 118 frames of the run; a frame with no thumbnail reads 0 |
-| PV002 | 0.41 | ms | median |  | measured | the 41 thumbnails the fast arm published in that run |
-| PV003 | 2.83 | ms | max |  | measured | the 41 thumbnails the fast arm published in that run |
-| PV004 | 0.28 | ms | mean |  | measured | the 118 frames of the run; a frame with no thumbnail reads 0 |
-| PV005 | 0.49 | ms | median |  | measured | the 65 thumbnails the best arm published in that run |
-| PV006 | 1.84 | ms | max |  | measured | the 65 thumbnails the best arm published in that run |
-| PV007 | 16.46 | ms | median |  | measured | 8 timed calls of each implementation on one 4K frame |
-| PV008 | 0.2 | ms | median |  | measured | 8 timed calls of each implementation on one 4K frame |
-| PV009 | 24 | ms | max |  | measured | 60 timed rgb_planes calls on one 4K fp16 frame |
-
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/preview-minify.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| PM-BILINEAR-PHASE | 132 | levels | max |  | measured | bilinear arm, fit vs fit*1.0005 |
-| PM-BILINEAR-PSNR | 12.73 | dB | single |  | measured | bilinear arm, fit view |
-| PM-BILINEAR-SSIM | 45.11 | % | single |  | measured | bilinear arm, fit view |
-| PM-MIPS-PHASE | 31 | levels | max |  | measured | mips arm, fit vs fit*1.0005 |
-| PM-MIPS-PSNR | 23.55 | dB | single |  | measured | mips arm, fit view |
-| PM-MIPS-SSIM | 92.31 | % | single |  | measured | mips arm, fit view |
-
 ### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/probe-adversarial.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
@@ -898,14 +873,6 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | RV001 | 2.23 | levels | single |  | measured | the first 16 rendered frames (the tuner's window) |
 | RV002 | 63.8 | % | single |  | measured | reuse structural gate |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/seek-e1-stage-attribution.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| E1-001 | 81.1 | ms | median |  | measured | two warm on-demand seeks of a 720p H.264 clip at 62.831 s |
-| E1-002 | 14 | ms | median |  | measured | two warm on-demand seeks of a 720p H.264 clip at 62.831 s |
-| E1-003 | 85 | % | median |  | measured | two warm on-demand seeks of a 720p H.264 clip at 62.831 s |
-
 ### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/shipped-cell-and-coverage.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
@@ -946,12 +913,6 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | S019 | 39.5525 | Mbps | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
 | S020 | 503 | count | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
 | S021 | 502 | count | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
-
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/splitter-stage-attribution.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| SPL-001 | 0.031 | ms | median |  | measured | two warm 60-step splitter drags (round 1 excluded) |
 
 ### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/startup-split.jsonl`
 

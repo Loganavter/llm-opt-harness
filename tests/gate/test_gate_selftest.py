@@ -1,21 +1,20 @@
 """Every gate proves it can be red: one fixture per rule, cut from the history that carried the violation.
 
-`test_ui_gates.py` and `test_ui_diff.py` prove the *checks* on synthetic modules and captures. This file proves the
-*gates*: each rule is run through its own entry point over a fixture it MUST fail on, and then the same gate is run
-over the current tree and must exit zero. A rule with no fixture, a fixture that stopped being red, and a gate that
-cannot be green are three different failures, and each has its own test here.
+This file proves the gate: each rule is run through its own entry point over a fixture it MUST fail on, and
+then the same gate is run over the current tree and must exit zero. A rule with no fixture, a fixture that
+stopped being red, and a gate that cannot be green are three different failures, and each has its own test
+here.
 
 The fixtures live under `tests/fixtures/` and carry a header: `provenance:` names the commit and the lines the
-body was cut from, or says `NONE`; `@findings` is how many findings the check must report. A history claim is verified
-against `git show`, so an authored body that cites a commit is refused - see `fixtures/README.md` for the contract.
+body was cut from, or says `NONE`; `@findings` is how many findings the check must report. A history claim is
+verified against `git show`, so an authored body that cites a commit is refused - see `fixtures/README.md`
+for the contract.
 
-Nothing here needs Qt, a display, cv2 or torch: the gates are AST walks and a page-delta table. The ui_diff CLI case
-reads two small PNGs (Pillow/numpy) because that is how the page metric gets its rows.
+Nothing here needs Qt, a display, cv2 or torch: the gates are AST walks.
 """
 
 from __future__ import annotations
 
-import json
 import re
 import subprocess
 from pathlib import Path
@@ -23,22 +22,17 @@ from pathlib import Path
 import pytest
 
 from harness import astcheck
-from harness.scripts import ui_gates
-from sli_ui_toolkit.devtools import ui_diff
-
 from harness.rve_bridge import rve_root
 
 HARNESS_ROOT = Path(__file__).resolve().parents[2]
 ROOT = HARNESS_ROOT
 RVE_ROOT = rve_root()
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
-#: The page tolerances are this application's data; the comparison model lives in the toolkit.
-BASELINE_JSON = HARNESS_ROOT / "harness" / "ui-diff-baseline.json"
 
-#: `#@rule: qss-on-adapter` and `#@findings: 1` - the machine-readable half of the header.
+#: `#@check: dead store` and `#@findings: 1` - the machine-readable half of the header.
 _DIRECTIVE_RE = re.compile(r"^#\s*@(?P<key>[a-z]+):\s*(?P<value>.+)$")
 
-#: `# provenance: path/to/file.py:12-34 @ 0123abcd` - the toolkit's fixture-header shape, one commit and one range.
+#: `# provenance: path/to/file.py:12-34 @ 0123abcd` - one commit and one range.
 _PROVENANCE_RE = re.compile(r"^(?P<path>.+):(?P<start>\d+)-(?P<end>\d+) @ (?P<sha>[0-9a-f]{7,40})$")
 
 _FREE_TEXT_RE = re.compile(r"^#\s*(?P<key>provenance|provenance-note):\s*(?P<value>.+)$")
@@ -51,8 +45,8 @@ PY_FIXTURES = sorted(p for p in FIXTURES.rglob("*.py") if p.is_file())
 def split_fixture(path: Path) -> tuple[dict[str, str], str]:
     """`(header, body)` for one fixture: the leading comment block, a blank line, then the code.
 
-    The header carries free prose lines and the directives; the body is everything after the separator, which is what
-    a provenance claim is checked against.
+    The header carries free prose lines and the directives; the body is everything after the separator, which
+    is what a provenance claim is checked against.
     """
     lines = path.read_text(encoding="utf-8").splitlines()
     header: dict[str, str] = {}
@@ -72,11 +66,7 @@ def split_fixture(path: Path) -> tuple[dict[str, str], str]:
 
 
 def _undent(chunk: str) -> str:
-    """Remove the slice's own indentation, taken from its first non-blank line.
-
-    `textwrap.dedent` cannot do this for a cut: a Designer-style `setStyleSheet(u"..." \\n "color: red;\\n")` continues
-    its string at column 0, so the common prefix would be empty. The first line's indent is the block's indent.
-    """
+    """Remove the slice's own indentation, taken from its first non-blank line."""
     first = next((line for line in chunk.splitlines() if line.strip()), "")
     prefix = first[:len(first) - len(first.lstrip())]
     return "\n".join(line[len(prefix):] if prefix and line.startswith(prefix) else line
@@ -115,10 +105,6 @@ def verify_fixture(path: Path) -> dict[str, str]:
     return header
 
 
-def _ui_gate_fixtures() -> list[Path]:
-    return [p for p in PY_FIXTURES if p.parent.parent.name == "ui_gates"]
-
-
 def _astcheck_fixtures() -> list[Path]:
     return [p for p in PY_FIXTURES if p.parent.parent.name == "astcheck"]
 
@@ -129,37 +115,9 @@ def _id(path: Path) -> str:
 
 # --- completeness: every rule has a fixture, in the directory its header names ---------------------------------
 
-def test_every_ui_gate_rule_has_a_fixture() -> None:
-    """A rule with no fixture is a gate whose red state nobody has seen; it fails here by name."""
-    covered = {verify_fixture(path)["rule"] for path in _ui_gate_fixtures()}
-    assert covered == set(ui_gates.CHECKS), f"rules without a fixture: {sorted(set(ui_gates.CHECKS) - covered)}"
-
-
 def test_every_astcheck_rule_has_a_fixture() -> None:
     covered = {verify_fixture(path)["check"] for path in _astcheck_fixtures()}
     assert covered == {"dead store", "used before assignment", "unreachable code"}
-
-
-def test_the_ui_diff_ratchet_has_a_fixture() -> None:
-    data = json.loads((FIXTURES / "ui_diff" / "page_budget_growth_2026_11_21.json").read_text(encoding="utf-8"))
-    assert data["provenance"].startswith("harness/docs/wsp/verified/logs/ui-page-diff-2026-11-21.json")
-    assert data["provenance_note"], "a data fixture states where it came from too"
-    assert data["rows"] and data["refused"] > 0
-
-
-def test_the_src_tree_has_no_unreachable_code() -> None:
-    """The gate over the real tree: `1f3878c3` put a whole opening body behind `return True` and 1538 tests stayed green.
-
-    Deliberately disabled bodies are marked `# noqa: unreachable code` with the reason next to them, so the exception is
-    visible at the line instead of hidden in a baseline file.
-    """
-    from harness import astcheck
-
-    findings = []
-    for path in sorted(RVE_ROOT.glob("src/ui/**/*.py")):
-        findings += astcheck.unreachable_code(path.read_text(encoding="utf-8"), str(path))
-
-    assert not findings, "\n".join(str(finding) for finding in findings)
 
 
 @pytest.mark.parametrize("fixture", PY_FIXTURES, ids=_id)
@@ -167,13 +125,6 @@ def test_every_fixture_is_parsable_and_carries_its_header(fixture: Path) -> None
     header = verify_fixture(fixture)
     assert "findings" in header and int(header["findings"]) >= 1
     compile(fixture.read_text(encoding="utf-8"), str(fixture), "exec")
-
-
-@pytest.mark.parametrize("fixture", _ui_gate_fixtures(), ids=_id)
-def test_a_ui_gate_fixture_sits_in_its_rules_directory(fixture: Path) -> None:
-    rule = verify_fixture(fixture)["rule"]
-    assert rule in ui_gates.CHECKS
-    assert fixture.parent.name == rule.replace("-", "_"), f"{fixture}: directory and @rule disagree"
 
 
 @pytest.mark.parametrize("fixture", _astcheck_fixtures(), ids=_id)
@@ -186,12 +137,11 @@ def test_an_authored_fixture_claiming_history_is_refused(tmp_path: Path) -> None
     """The other direction of the provenance contract: citing a commit is not a way to look historical."""
     fake = tmp_path / "authored.py"
     fake.write_text(
-        "# provenance: src/ui/pages/download_page.py:157-165 @ 542b55379cc3\n"
-        "#@rule: qss-on-adapter\n"
+        "# provenance: harness/astcheck.py:1-2 @ 542b55379cc3\n"
+        "#@check: dead store\n"
         "#@findings: 1\n"
         "\n"
-        "self.label = QtLabel(self.parent)\n"
-        "self.label.setStyleSheet(u'QLabel{color:red;}')\n",
+        "x = 1\n",
         encoding="utf-8")
     with pytest.raises(AssertionError, match="not a commit|not the lines"):
         verify_fixture(fake)
@@ -200,10 +150,11 @@ def test_an_authored_fixture_claiming_history_is_refused(tmp_path: Path) -> None
 def test_a_missing_sha_is_refused(tmp_path: Path) -> None:
     fake = tmp_path / "stale.py"
     fake.write_text(
-        "# provenance: src/ui/pages/download_page.py:157-165 @ deadbeefdead\n"
-        "#@rule: qss-on-adapter\n"
+        "# provenance: harness/astcheck.py:1-2 @ deadbeefdead\n"
+        "#@check: dead store\n"
         "#@findings: 1\n"
-        "\nx = 1\n",
+        "\n"
+        "x = 1\n",
         encoding="utf-8")
     with pytest.raises(AssertionError, match="not a commit"):
         verify_fixture(fake)
@@ -217,28 +168,7 @@ def test_a_none_fixture_must_say_why() -> None:
     assert all(header["provenance-note"] for header in none_headers)
 
 
-@pytest.mark.parametrize("fixture", PY_FIXTURES, ids=_id)
-def test_a_fixture_cannot_enter_a_gate_scope(fixture: Path) -> None:
-    """Fixtures are evidence, not debt: if one sat under `src/ui/pages`, the ratchet would count it as code."""
-    relative = fixture.resolve().relative_to(ROOT).as_posix()
-    for rule, roots in ui_gates.SCOPES.items():
-        assert not any(relative == root or relative.startswith(f"{root}/") for root in roots), (rule, relative)
-
-
 # --- red: the gate's own exit code over its fixture --------------------------------------------------------
-
-@pytest.mark.parametrize("fixture", _ui_gate_fixtures(), ids=_id)
-def test_a_ui_gate_exits_non_zero_on_its_fixture(fixture: Path, monkeypatch: pytest.MonkeyPatch,
-                                                 capsys: pytest.CaptureFixture[str]) -> None:
-    """Run the real CLI over the fixture: a new finding, a non-zero exit, and the rule by name in the table."""
-    header = verify_fixture(fixture)
-    monkeypatch.setitem(ui_gates.SCOPES, header["rule"], (str(fixture),))
-    assert ui_gates.main() == 1
-    out = capsys.readouterr().out
-    assert "NEW" in out and header["rule"] in out
-    findings = ui_gates.CHECKS[header["rule"]]([fixture])
-    assert len(findings) == int(header["findings"]), [str(finding) for finding in findings]
-
 
 @pytest.mark.parametrize("fixture", _astcheck_fixtures(), ids=_id)
 def test_astcheck_exits_non_zero_on_its_fixture(fixture: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -249,81 +179,11 @@ def test_astcheck_exits_non_zero_on_its_fixture(fixture: Path, capsys: pytest.Ca
     assert len(astcheck.check_paths([str(fixture)])) == int(header["findings"])
 
 
-def test_ui_diff_refuses_the_recorded_page_growth() -> None:
-    """The 2026-11-21 numbers through today's per-page table: four pages still over, the Process rows inside 6.0."""
-    data = json.loads((FIXTURES / "ui_diff" / "page_budget_growth_2026_11_21.json").read_text(encoding="utf-8"))
-    baseline = ui_diff.load_baseline(BASELINE_JSON)
-    grown = ui_diff.over_budget(data["rows"], baseline, 0.05)
-    # The fixture records four rows over the table of 2026-11-21. One of them is the Home page at 0.168 %, and its
-    # entry was raised to 0.5 % on 2026-11-24 for a DELIBERATE look change (the bundled Fira Mono heading; the bound is
-    # measured, see `PAGE_BASELINE`). So that row is inside its budget now and the refusals drop to three - the other
-    # pages are untouched, which is the point of a per-page table.
-    assert len(grown) == data["refused"] - 1
-    assert ("nav3-tab0.png", 3.137, 0.05) in grown
-    assert not [row for row in grown if row[0] == "nav0.png"], (
-        "the Home page's 0.168 % sits inside its recorded 0.5 % - the raised entry must be the only reason")
-    assert not [row for row in grown if row[0] in ("nav2-tab0.png", "nav2.png")], \
-        "the Process page measured 0.393 and its entry is 6.0 - the per-page number is the whole point"
-    table, refused = ui_diff.record_baseline(data["rows"], baseline, 0.05)
-    assert table == dict(baseline), "a refused recording must not rewrite the table"
-    assert refused == grown, "--record-baseline names the same growth compare refuses"
-
-
-def test_ui_diff_exits_non_zero_on_a_grown_page_and_zero_on_an_unchanged_tree(tmp_path: Path,
-                                                                            capsys: pytest.CaptureFixture[str]) -> None:
-    """The CLI: the page the history measured at 3.137 % is red with one painted block, and green unchanged."""
-    pytest.importorskip("numpy")
-    Image = pytest.importorskip("PIL.Image")
-    page = json.loads((FIXTURES / "ui_diff" / "page_budget_growth_2026_11_21.json").read_text())["page"]
-
-    def captures(root: Path, painted: bool) -> Path:
-        root.mkdir(parents=True, exist_ok=True)
-        dump = {"geometry_space": "parent-local",
-                "root": {"class": "QMainWindow", "name": "MainWindow", "geometry": [0, 0, 64, 64],
-                         "visible": True, "enabled": True,
-                         "children": [{"class": "QWidget", "name": "body", "geometry": [4, 4, 20, 20],
-                                       "visible": True, "enabled": True}]}}
-        (root / page.replace(".png", ".json")).write_text(json.dumps(dump), encoding="utf-8")
-        image = Image.new("RGB", (64, 64), (30, 30, 30))
-        if painted:
-            for x in range(44, 64):
-                for y in range(44, 64):
-                    image.putpixel((x, y), (220, 220, 220))
-        image.save(root / page)
-        return root
-
-    stock = captures(tmp_path / "stock", painted=False)
-    grown = captures(tmp_path / "grown", painted=True)
-    assert ui_diff.main(["compare", "--stock-dumps", str(stock), "--new-dumps", str(grown),
-                         "--views", "pages"]) == 1
-    assert f"over: {page}" in capsys.readouterr().out
-    assert ui_diff.main(["compare", "--stock-dumps", str(stock), "--new-dumps", str(stock),
-                         "--views", "pages"]) == 0
-    assert "inside" in capsys.readouterr().out
-
-
-# --- green: the same gates over the current tree ------------------------------------------------------------
-
-def test_ui_gates_exit_zero_on_the_current_tree(capsys: pytest.CaptureFixture[str]) -> None:
-    assert ui_gates.main() == 0
-    out = capsys.readouterr().out
-    assert "no new violations" in out
-    assert "NEW" not in out
-
+# --- green: the same gate over the current tree ------------------------------------------------------------
 
 def test_astcheck_is_clean_on_the_harness_core(capsys: pytest.CaptureFixture[str]) -> None:
-    """The documented invocation (`harness/README.md`): the harness's own modules, dead stores and use-before-assign."""
+    """The documented invocation: the harness's own modules, dead stores and use-before-assign."""
     files = sorted(str(path) for path in (ROOT / "harness").glob("*.py"))
     assert files
     assert astcheck.main(files) == 0
     assert "no dead stores, no use-before-assignment" in capsys.readouterr().out
-
-
-def test_the_committed_evidence_run_is_inside_the_committed_table() -> None:
-    """`ui_diff` is green on the run its table was recorded from: the 2026-11-21 shell capture measured 0.00 on all
-    thirteen pages, and every one of them is inside the entry the table now records."""
-    log = json.loads((ROOT / "harness/docs/wsp/verified/logs/ui-shell-pixels-2026-11-21.json").read_text())
-    rows = [{"page": page, "over8_pct": body["over8_pct"]} for page, body in log["pages"].items()]
-    baseline = ui_diff.load_baseline(BASELINE_JSON)
-    assert ui_diff.over_budget(rows, baseline, 0.05) == []
-    assert {row["page"] for row in rows} == set(baseline)

@@ -4,7 +4,7 @@
            the prose is a template in harness/scripts/gen_wsp_reading.py.
      Regenerate, from the repository root: python3 harness/scripts/gen_wsp_reading.py
      Verify:                              python3 harness/scripts/gen_wsp_reading.py --check
-     Data at generation: 50 verdicts, 151 record files, newest verdict date 2026-12-07.
+     Data at generation: 50 verdicts, 147 record files, newest verdict date 2026-12-07.
 -->
 
 # Reading the evidence corpus (`harness/docs/wsp/`)
@@ -184,16 +184,12 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/input-path.jsonl` | 8 | `input-path.txt` | — |
 | `records/luma-cell-block-mean.jsonl` | 3 | `luma-cell-block-mean.txt` | — |
 | `records/pipe-ab.jsonl` | 20 | — | — |
-| `records/preview-cost.jsonl` | 9 | `preview-cost.txt` | — |
-| `records/preview-minify.jsonl` | 6 | — | — |
 | `records/reuse-decision-statistic.jsonl` | 42 | `reuse-decision-statistic.txt` | — |
 | `records/reuse-motion-content.jsonl` | 5 | `reuse-motion-content.txt` | — |
 | `records/reuse-mv-reference.jsonl` | 8 | `reuse-mv-reference.txt` | — |
 | `records/reuse-structural-gate.jsonl` | 2 | `reuse-structural-gate.txt` | — |
-| `records/seek-e1-stage-attribution.jsonl` | 3 | — | — |
 | `records/shot-cascade.jsonl` | 1 | `shot-cascade.txt` | — |
 | `records/sources-bd.jsonl` | 21 | `sources-bd.txt` | — |
-| `records/splitter-stage-attribution.jsonl` | 1 | — | — |
 | `records/tenbit-pipe.jsonl` | 9 | `tenbit-pipe.txt` | — |
 | `records/trt-opt-levels.jsonl` | 144 | `trt-opt-levels.txt` | — |
 | `records/control-ceiling.jsonl` | 1 | `control-ceiling.txt` | — |
