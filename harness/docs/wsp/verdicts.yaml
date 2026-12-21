@@ -1095,8 +1095,9 @@
     This is the minimal-micrograph finding, not a full-model benchmark: no local RVE checkpoint
     uses scalar PReLU (it appears in other spandrel families); RVE's prelu_rewrite.py already
     rewrites every nn.PReLU scalar or per-channel for RTX builds (PR #19, 2026-12-21).
-    The scalar-PReLU finding is not filed with NVIDIA; issue #52 covers per-channel PReLU+
-    upstream replied that fusion is planned for TensorRT-RTX 1.9.
+    Posted 2026-12-22 as a follow-up comment on NVIDIA/TensorRT-RTX#52
+    (issuecomment-7926885734), which covers per-channel PReLU; upstream replied that fusion is
+    planned for TensorRT-RTX 1.9 and the comment asks for scalar and per-channel slopes.
 
 - id: trt-rtx-selu-softplus-fusion-gap
   lane: engine
@@ -1118,4 +1119,4 @@
   evidence: harness/docs/wsp/verified/trt-rtx-activation-fusion.txt
   note: >-
     Library-level fusion finding only: none of the local RVE/spandrel checkpoints uses SELU or
-    Softplus; no NVIDIA report has been filed for these two ops (owner approval required).
+    Softplus. Filed upstream 2026-12-22 as NVIDIA/TensorRT-RTX#53.
