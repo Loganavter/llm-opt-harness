@@ -4,7 +4,7 @@
            the prose is a template in harness/scripts/gen_wsp_reading.py.
      Regenerate, from the repository root: python3 harness/scripts/gen_wsp_reading.py
      Verify:                              python3 harness/scripts/gen_wsp_reading.py --check
-     Data at generation: 50 verdicts, 151 record files, newest verdict date 2026-12-07.
+     Data at generation: 52 verdicts, 152 record files, newest verdict date 2026-12-21.
 -->
 
 # Reading the evidence corpus (`harness/docs/wsp/`)
@@ -161,6 +161,8 @@ The item-set hash proves *which* items were used, not that they were the right o
 | `int8-smoothing` | current | int8 | SmoothQuant-style activation smoothing HURTS this body: worst-frame share 1.424154% and peak 29.07 at alpha 0.5, 0.129762% and 19.3 at alpha 0.3, against 0.000229% and peak 9.87 with the knob off (bars 0.1% and 20). | `harness/model/esrgan-compact/pages/int8-smoothing.txt` | — |
 | `int8-hop-l1-bound` | current | int8 | The hop is L1/TEX-throughput bound: L1/TEX 77.06% is the busiest pipe against DRAM 59.15% and L2 46.81%, with an L1 hit rate of 22.07% and an L2 hit rate of 91.41%; 57.47% of cycles have no eligible warp and 0.75 of... | `harness/model/esrgan-compact/pages/int8-hop-ncu.txt` | — |
 | `int8-hop-row-reuse-dp4a` | current | int8 | Row reuse is bit-exact and 1.6x SLOWER in dp4a: 13.840 / 14.231 / 13.959 ms for F=2/4/8 against 8.785 ms for the 9-gather reference, with 0 of 2.07 M codes differing from a same-epilogue reference. | `harness/model/esrgan-compact/pages/int8-hop-row-reuse.txt` | — |
+| `trt-rtx-prelu-fusion-gap` | current | engine | Conv2d followed by scalar or per-channel PReLU is not fused into the convolution by TensorRT-RTX 1.7.1.116 or 1.8.2.18: the plan has 5 layers with a separate myelin MulLtSele pointwise layer, while standard TensorRT... | `harness/docs/wsp/verified/trt-rtx-activation-fusion.txt` | — |
+| `trt-rtx-selu-softplus-fusion-gap` | current | engine | SELU and Softplus are likewise unfused by TensorRT-RTX 1.7.1.116 and 1.8.2.18: 5 engine layers with separate ExpMulAddGtrSeleMul / ExpLog1IsinSele pointwise passes against 4 fused layers on standard TensorRT 11.4.0.106. | `harness/docs/wsp/verified/trt-rtx-activation-fusion.txt` | — |
 
 ### Table B — every record file
 
@@ -221,6 +223,7 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/streams.jsonl` | 2 | `streams.txt` | — |
 | `records/tenbit-pipe.jsonl` | 9 | `tenbit-pipe.txt` | — |
 | `records/trt-opt-levels.jsonl` | 144 | `trt-opt-levels.txt` | — |
+| `records/trt-rtx-activation-fusion.jsonl` | 88 | `trt-rtx-activation-fusion.txt` | — |
 | `records/wall-fixed-cost.jsonl` | 6 | `wall-fixed-cost.txt` | — |
 | `records/int8-1440x1080-native.jsonl` | 4 | — | — |
 | `records/int8-1440x1080.jsonl` | 14 | — | — |
@@ -328,27 +331,27 @@ The corpus describes measurements; production is what the program executes. This
 
 | technique / claim | verdict | page | records n | production status | code evidence |
 |---|---|---|---|---|---|
-| `int8-window` | `int8-window-measured` | `int8-window.txt` | 5 | shipped-opt-in-default-off | `backend/rve-backend.py:719` :: default="best", |
-| `int8-triton-block` | `int8-triton-block` | `int8-block.txt` | 2 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:890` :: hop_padded_kernel[grid](src_h, |
-| `int8-tail-shuffle` | `int8-tail-epilogue` | `int8-tail-epilogue.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:967` :: tail_int8_shuffle_kernel[grid]( |
-| `int8-head-fusion` | `int8-head-fusion` | `int8-head-fusion.txt` | 16 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:188` :: self.head_fused = ( |
-| `int8-hop-halo` | `int8-hop-halo-chain` | `int8-hop-halo-chain.txt` | 11 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:170` :: self.hop_halo = str(os.environ.get("RVE_HOP_HALO", "1")) |
-| `int8-epilogue-fold` | `int8-epilogue-fold` | `int8-epilogue-fold.txt` | 20 | lab-only | `backend/src/pytorch/compact/int8_body.py:162` :: self.fold = int(os.environ.get("RVE_INT8_EPILOGUE_FOLD", "0")) |
-| `int8-hop-csplit` | `int8-hop-csplit` | `int8-hop-csplit.txt` | 4 | not-in-code | `backend/src/pytorch/compact/int8_body.py:892` :: BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp, |
+| `int8-window` | `int8-window-measured` | `int8-window.txt` | 5 | shipped-opt-in-default-off | `backend/rve-backend.py:732` :: default="best", |
+| `int8-triton-block` | `int8-triton-block` | `int8-block.txt` | 2 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:905` :: hop_padded_kernel[grid](src_h, |
+| `int8-tail-shuffle` | `int8-tail-epilogue` | `int8-tail-epilogue.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:1000` :: tail_int8_shuffle_kernel[grid]( |
+| `int8-head-fusion` | `int8-head-fusion` | `int8-head-fusion.txt` | 16 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:195` :: self.head_fused = ( |
+| `int8-hop-halo` | `int8-hop-halo-chain` | `int8-hop-halo-chain.txt` | 11 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:177` :: self.hop_halo = str(os.environ.get("RVE_HOP_HALO", "1")) |
+| `int8-epilogue-fold` | `int8-epilogue-fold` | `int8-epilogue-fold.txt` | 20 | lab-only | `backend/src/pytorch/compact/int8_body.py:169` :: self.fold = int(os.environ.get("RVE_INT8_EPILOGUE_FOLD", "0")) |
+| `int8-hop-csplit` | `int8-hop-csplit` | `int8-hop-csplit.txt` | 4 | not-in-code | `backend/src/pytorch/compact/int8_body.py:907` :: BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp, |
 | `body_kernel_g3` | `int8-hop-g3` | `int8-window.txt` | 5 | lab-only | `harness/model/esrgan-compact/scripts/int8_pipeline.py:86` :: def body_kernel_g3( |
 | `int8-graph-launcher` | `int8-graph-launcher` | `int8-block.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/int8_graph.py:139` :: g = torch.cuda.CUDAGraph() |
-| `int8-certification-withdrawn` | `int8-certification-withdrawn` | `int8-probe-cost-2026-11-19.txt` | 3 | withdrawn | `backend/src/render_video.py:2372` :: _certify = _forced not in |
-| `int8-body-built-before-calibration` | `int8-body-built-before-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/upscale_torch.py:929` :: if getattr(self, "int8Frames", None) is None: |
-| `int8-split-calibration` | `int8-split-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/upscale_torch.py:951` :: body.calibrate(_frames) |
+| `int8-certification-withdrawn` | `int8-certification-withdrawn` | `int8-probe-cost-2026-11-19.txt` | 3 | withdrawn | `backend/src/render_video.py:2409` :: _certify = _forced not in |
+| `int8-body-built-before-calibration` | `int8-body-built-before-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/upscale_torch.py:965` :: if getattr(self, "int8Frames", None) is None: |
+| `int8-split-calibration` | `int8-split-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/upscale_torch.py:987` :: body.calibrate(_frames) |
 | `int8-asymmetric` | `int8-asymmetric` | `int8-block.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/int8_accuracy_sim.py:143` :: # 256 codes over the observed span |
-| `int8-tail-csc` | — | `int8-tail-csc.txt` | 20 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:219` :: self.tail_yuv = bool(str(os.environ.get("RVE_TAIL_YUV", "1")) |
-| `int8-grid-k-predict` | — | `int8-grid-k-predict.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:146` :: self.grid_auto = str(_k_env or "").lower() in ("auto", "pick") |
+| `int8-tail-csc` | — | `int8-tail-csc.txt` | 20 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:226` :: self.tail_yuv = bool(str(os.environ.get("RVE_TAIL_YUV", "1")) |
+| `int8-grid-k-predict` | — | `int8-grid-k-predict.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:153` :: self.grid_auto = str(_k_env or "").lower() in ("auto", "pick") |
 | `int8-body-vs-model` | `int8-body-vs-model` | `int8-scales-bd.txt` | 9 | lab-only | `harness/scripts/gate_sweep.py:190` :: ap.add_argument("--reference-kind", default="undeclared", |
-| `reuse-ships-on-with-correction` | `reuse-ships-on-with-correction` | `reuse-decision-statistic.txt` | 42 | shipped-on | `backend/rve-backend.py:674` :: default=True, |
-| `reuse-correction-limit` | `reuse-correction-limit` | `reuse-mv-reference.txt` | 8 | shipped-on | `backend/src/render_video.py:701` :: self.temporalCorrection = ReferenceFrameCorrector() |
-| `reuse-residual-imperceptible` | `reuse-residual-imperceptible` | `reuse-motion-content.txt` | 5 | shipped-on | `backend/src/render_video.py:680` :: self.temporalReuseCorrection = bool(temporal_reuse_correction) |
-| `gate-exceeds-bar-on-bd` | `gate-exceeds-bar-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/src/render_video.py:752` :: noise_floor_refuse=(None if str(temporal_reuse_statistic) == "coarse" else 1.5), |
-| `noise-floor-rises-on-bd` | `noise-floor-rises-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/src/render_video.py:990` :: gate_max_chain=int(getattr(self, "temporalReuseMaxChain", 4)), |
+| `reuse-ships-on-with-correction` | `reuse-ships-on-with-correction` | `reuse-decision-statistic.txt` | 42 | shipped-on | `backend/rve-backend.py:687` :: default=True, |
+| `reuse-correction-limit` | `reuse-correction-limit` | `reuse-mv-reference.txt` | 8 | shipped-on | `backend/src/render_video.py:705` :: self.temporalCorrection = ReferenceFrameCorrector() |
+| `reuse-residual-imperceptible` | `reuse-residual-imperceptible` | `reuse-motion-content.txt` | 5 | shipped-on | `backend/src/render_video.py:684` :: self.temporalReuseCorrection = bool(temporal_reuse_correction) |
+| `gate-exceeds-bar-on-bd` | `gate-exceeds-bar-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/src/render_video.py:756` :: noise_floor_refuse=(None if str(temporal_reuse_statistic) == "coarse" else 1.5), |
+| `noise-floor-rises-on-bd` | `noise-floor-rises-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/src/render_video.py:994` :: gate_max_chain=int(getattr(self, "temporalReuseMaxChain", 4)), |
 | `trt-int8-rate-79` | `trt-int8-rate-79` | `int8-tactics.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/probe_int8_tactics.py:97` :: stream = torch.cuda.Stream() |
 | `streams-no-overlap` | `streams-no-overlap` | `streams.txt` | 2 | lab-only | `harness/scripts/probe_strips.py:185` :: store.emit(Record( |
 | `pyramid-budget` | `pyramid-budget` | `pyramid-budget.txt` | 8 | lab-only | `harness/scripts/pyramid_budget.py:168` :: store.emit(Record( |
