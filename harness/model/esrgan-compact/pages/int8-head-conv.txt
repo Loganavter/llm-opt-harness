@@ -60,7 +60,7 @@ flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compac
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-head-conv.txt \
-       --records harness/model/esrgan-compact/records/int8-head-conv.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-head-conv.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim H001 3.788 ms "clips [9a9523005b3baba1] n=1" measured
 @claim H002 3.411 ms "clips [9a9523005b3baba1] n=1" measured

@@ -1,7 +1,7 @@
 # Plan: the int8 body path on long digital titles
 
 Proposed 2026-11-17. **The thresholds below are proposals until the user confirms them**; the bars are
-already records (`harness/docs/claims-bars.json`), so a confirmation is a one-line change there rather than an
+already records (`harness/docs/wsp/claims-bars.json`), so a confirmation is a one-line change there rather than an
 edit to a document.
 
 Why this plan exists: every lever measured so far tops out at 1.23x (channel width) and the
@@ -156,7 +156,7 @@ the shipped defect area and is rejected as a default for that reason (ledger:113
 as the int8 bar would raise the release bar to the level of an artifact the project has already
 declined. The E9' int8 build's own peak was 4; a lane that cannot reach 20 needs its own measurement to
 say so, and the requant-form accuracy is exactly the unmeasured number today
-(`harness/docs/wsp/verified/engine-int8.txt`).
+(`harness/model/esrgan-compact/pages/engine-int8.txt`).
 
 ### 2. Below which length does int8 refuse itself
 

@@ -4,7 +4,7 @@
 > **Population flagged 2026-11-18.** 4 record(s) in this file (R001, R002, R003, R004) name
 > `sample20s.mkv, sample20s.mkv` - a 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18). Every content number below was measured on that material, so none of them is
 > current. The BD replacement and the check that finds this mechanically are in
-> `harness/docs/wsp/verified/sources-bd.txt`; the verdict that replaces the conclusion is named there.
+> `harness/model/esrgan-compact/pages/sources-bd.txt`; the verdict that replaces the conclusion is named there.
 > Instrument-only rows (cost, timing, counters) are unaffected as measurements but their population
 > label is still the wrong file.
 
@@ -26,10 +26,10 @@ engine is reachable and exact; the earlier "plumbing" note was wrong.
 On grainy the reference barely matters; on sample it moves the composition by 29% and the own defect
 by 84%. The full fp16 sweeps are 0.07546% and 0.07345%, so the control is still ~6% above them on both
 clips - the residual gap is the pair set (the probe re-decides which frames the gate reuses), not the
-reference, and `harness/scripts/check_control_ceiling.py` still reports the violation.
+reference, and `harness/model/esrgan-compact/scripts/check_control_ceiling.py` still reports the violation.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/trt-reference.txt \
-       --records harness/model/esrgan-compact/records/trt-reference.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/trt-reference.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 0.109 % "pairs [14d7fad13e263e2d] n=13" measured
 @claim R002 0.08 % "pairs [14d7fad13e263e2d] n=13" measured

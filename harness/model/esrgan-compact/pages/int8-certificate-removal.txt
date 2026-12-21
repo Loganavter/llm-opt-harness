@@ -50,7 +50,7 @@ the certificate present; the configuration that ships now does not have it.
 
 ```bash
 # baseline (today, certificate off - the shipped path)
-CLIPS=sample20s.mkv ROUNDS=2 SINK=ffv1 RENDERS=<dir> harness/scripts/wall_ab.sh
+CLIPS=sample20s.mkv ROUNDS=2 SINK=ffv1 RENDERS=<dir> harness/model/esrgan-compact/scripts/wall_ab.sh
 # the diagnostic override
 RVE_INT8_CERTIFY=1 <the same rve-backend.py invocation>
 # and the pre-change tree
@@ -60,7 +60,7 @@ PYTHONPATH=. python3 harness/scripts/gate_sweep.py NEW OLD --out stats.json \
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-certificate-removal.txt \
-       --records harness/model/esrgan-compact/records/int8-certificate-removal.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-certificate-removal.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim A001 0.0 % "frames [13137e4e7dd10e98] n=494" measured
 @claim A002 0.0 count "frames [13137e4e7dd10e98] n=494" measured

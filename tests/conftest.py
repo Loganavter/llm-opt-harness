@@ -211,18 +211,10 @@ TYPE_MARKERS = {
     "test_ingest.py": "harness",
     "test_wsp_reading.py": "harness",
     "test_check_report_locators.py": "gate",
-    "test_check_translations.py": "gate",
     "test_evidence_artifacts.py": "gate",
     "test_ffmpeg_call_sites.py": "gate",
     "test_gate_selftest.py": "gate",
-    "test_nav_suppressions.py": "gate",
-    "test_navigation_audit.py": "gate",
     "test_reference_declarations.py": "gate",
-    "test_ui_gates.py": "gate",
-    "test_seek_e1_report.py": "seek",
-    "test_seek_profile.py": "seek",
-    "test_splitter_profile.py": "splitter",
-    "test_ui_layout_diff.py": "tools",
     "test_wait_for.py": "tools",
 }
 SLOW_FILES = frozenset({"test_check_report_locators.py", "test_gate_selftest.py"})

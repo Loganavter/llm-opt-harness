@@ -3,7 +3,7 @@
 Measured 2026-11-20 (local), BD sample, seven spread frames held out of the eight calibration frames, the
 SHIPPED int8 default (fused head kernel + 16 int8 hops + int8 tail kernel) against the model's own fp16 output,
 on the pre-encode 4K tensor.
-Records: `peak-look.jsonl`; raw: `logs/peak-look/frames.json`; crops: `logs/peak-look/*.png`.
+Records: `peak-look.jsonl`; raw: `logs/peak-look/frames.json`; the crop PNGs are generated locally by `peak_look.py` and are not committed.
 
 Why this exists: `bar_int8_peak` = 20 levels carries a PENDING USER DECISION note, and the number that note
 argues about (a 29-55 range) is from the int8 kernel FAMILY as measured on 2026-11-17, not from what ships
@@ -30,8 +30,8 @@ DELTAS between int8 configurations (6 and 13 levels), which is a different quant
 
 Two crops were rendered as four panels each (`peak_look.py`: reference | shipped default | difference x8 |
 the >8 mask): `peak_frame0169_crop_y2134_x2929_peak17_blob12.png` and
-`peak_frame0274_crop_y38_x468_peak15_blob19.png`. Read them in that order - the first pair look identical, and
-the mask panel is where the story is.
+`peak_frame0274_crop_y38_x468_peak15_blob19.png` (generated locally, not committed). Read them in that order -
+the first pair look identical, and the mask panel is where the story is.
 
 - **The errors are on ink lines, not in flat areas.** The mask panel of frame 274 shows a thin red sliver
   tracking a single vertical contour, exactly the place the int8 rounding has something to lose: a
@@ -76,7 +76,7 @@ PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/peak_look_records.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/peak-look.txt \
-       --records harness/model/esrgan-compact/records/peak-look.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/peak-look.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim P001 16.9 levels "frames [43a8b61206e43ed6] n=7" measured
 @claim P002 0.01461 % "frames [43a8b61206e43ed6] n=7" measured

@@ -55,11 +55,10 @@ if str(HARNESS_ROOT) not in sys.path:
 
 DEFAULT_DOC = "REPORT.md"
 DEFAULT_README = "harness/README.md"
-DEFAULT_LEDGER = "harness/docs/RESEARCH-LEDGER.md"
+DEFAULT_LEDGER = "harness/model/esrgan-compact/docs/RESEARCH-LEDGER.md"
 TEST_DIR = "tests"
-RECORDS_GLOBS = ("harness/docs/wsp/verified/records/*.jsonl",
-                 "harness/model/esrgan-compact/records/*.jsonl")
-CLAIMS_GLOBS = ("harness/docs/claims-*.txt",
+RECORDS_GLOBS = ("harness/model/esrgan-compact/records/*.jsonl",)
+CLAIMS_GLOBS = ("harness/docs/wsp/claims-*.txt",
                 "harness/model/esrgan-compact/docs/claims-*.txt")
 VERDICTS = "harness/docs/wsp/verdicts.yaml"
 

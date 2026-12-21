@@ -99,7 +99,7 @@ and 55. A full release-grade sample is also larger than four frames - the bar's 
 is four, but the 13-19 frame spread sample the protocol describes is not measured here.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-window.txt \
-       --records harness/model/esrgan-compact/records/int8-window.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-window.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 47.81 ms "frames [72217853e9867e3f] n=8" measured
 @claim R002 36.19 ms "frames [72217853e9867e3f] n=8" measured

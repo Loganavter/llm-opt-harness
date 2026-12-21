@@ -1,7 +1,7 @@
 # Can the hop's L1 bytes be cut by staging one input band and computing it with `mma.sync`? (design note, 2026-12-07)
 
 **Status.** A design note under this cell's one-file grant. It is **not** a verified page: it lives outside
-`verified/`, emits no `@claim`, and this cell ran **no GPU job, no nvcc and no torch** (no driver in a clone).
+`harness/model/esrgan-compact/pages/`, emits no `@claim`, and this cell ran **no GPU job, no nvcc and no torch** (no driver in a clone).
 Every PTX index below is read from the cited table of the PTX ISA; every corpus number cites a `file:line`;
 every derived number shows its arithmetic. The launcher (`harness/model/esrgan-compact/scripts/hop_mma_launch.py`) is the authority
 for code identity: it compares one 16x64 tile element-wise against the shipped kernel and refuses to time a
@@ -120,7 +120,7 @@ The `.cu` therefore stages padded rows directly (`x[(row0+br)*(W+2) + (col0+cc)]
 ## 3. Loads per output, computed
 
 The frame has `H*W = 1920*1080 = 2,073,600` output pixels; `C = 64` codes/pixel (`int8-hop-roof.txt`,
-`verified/int8-hop-ncu.txt:80-83`).
+`harness/model/esrgan-compact/pages/int8-hop-ncu.txt:80-83`).
 
 **Shipped** (`hop_padded_kernel`, `READ_PADDED=1`, `int8_kernels.py:52-65`): nine vector loads of 64 B per
 output pixel (3 input rows x 3 input columns), each assembled from four `ld.global.v4.b32` (16 B/lane):
@@ -152,7 +152,7 @@ the L1/TEX pipe's byte throughput.
 
 ## 4. Expected ceiling, with the part of the 1.07 ms that is attackable
 
-Decomposition (all from `verified/int8-hop-roof.txt:18-23` and `int8-hop-occupancy.txt`, recomputed in
+Decomposition (all from `harness/model/esrgan-compact/pages/int8-hop-roof.txt:18-23` and `int8-hop-occupancy.txt`, recomputed in
 `RESEARCH-hop-speed-2026-12-07.md:184-225` and `RESEARCH-int8-winograd-2026-12-07.md:180-258`):
 
 ```
@@ -221,7 +221,7 @@ showed changes 0.029% of codes after sixteen hops.
 flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/hop_mma_launch.py \
     --rounds 3 --iters 10 --row0 100 --col0 100
 
-# one ncu pass, one launch, against the shipped kernel's counters in verified/int8-hop-ncu.txt
+# one ncu pass, one launch, against the shipped kernel's counters in harness/model/esrgan-compact/pages/int8-hop-ncu.txt
 flock -n /var/tmp/opencode/gpu.lock <ncu> --target-processes all \
     -k regex:hop_mma_tile --launch-skip 0 --launch-count 1 \
     --metrics smsp__inst_executed_op_ldg.sum \
@@ -229,7 +229,7 @@ flock -n /var/tmp/opencode/gpu.lock <ncu> --target-processes all \
     <install-python> harness/model/esrgan-compact/scripts/hop_mma_launch.py --rounds 1 --iters 1
 ```
 
-Read together with `verified/int8-hop-ncu.txt:68-83` (L1/TEX 77.06%, DRAM 59.15%, eligible 42.53%).
+Read together with `harness/model/esrgan-compact/pages/int8-hop-ncu.txt:68-83` (L1/TEX 77.06%, DRAM 59.15%, eligible 42.53%).
 `smsp__inst_executed_op_ldg.sum` must be present under that exact name on Ada; if ncu reports `n/a`, use
 `--query-metrics | grep -i ldg` and name the metric that actually exists — an `n/a` is a missing counter,
 not a zero. `samples` from the launcher are **tile-only** (`16*64*1024` codes, 1/2025 of a frame) and are not
@@ -239,9 +239,9 @@ a hop or frame timing.
 
 ## Sources
 
-**Corpus (relative to `harness/docs/wsp/`):** `verified/int8-hop-ncu.txt:56-95`,
-`verified/int8-hop-roof.txt:18-23`, `verified/int8-hop-occupancy.txt`, `verified/int8-hop-row-reuse.txt`,
-`verified/int8-hop-tapreuse.txt:20-31`, `verified/int8-epilogue-fold.txt:43,65,73`,
+**Corpus (repo paths):** `harness/model/esrgan-compact/pages/int8-hop-ncu.txt:56-95`,
+`harness/model/esrgan-compact/pages/int8-hop-roof.txt:18-23`, `harness/model/esrgan-compact/pages/int8-hop-occupancy.txt`, `harness/model/esrgan-compact/pages/int8-hop-row-reuse.txt`,
+`harness/model/esrgan-compact/pages/int8-hop-tapreuse.txt:20-31`, `harness/model/esrgan-compact/pages/int8-epilogue-fold.txt:43,65,73`,
 `RESEARCH-hop-speed-2026-12-07.md:180-225`, `RESEARCH-int8-winograd-2026-12-07.md:180-258`;
 kernels `backend/src/pytorch/compact/int8_kernels.py:34-92`, `int8_body.py:502-525`; probes
 `harness/model/esrgan-compact/scripts/hop_rowreuse_sass.cu`, `hop_rowreuse_launch.py`.

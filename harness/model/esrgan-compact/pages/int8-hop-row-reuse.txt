@@ -40,7 +40,7 @@ trade with dp4a throughput.
 ```bash
 flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/hop_rowreuse_launch.py --rounds 3 --iters 20
 PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-hop-row-reuse.txt \
-       --records harness/model/esrgan-compact/records/int8-hop-row-reuse.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-hop-row-reuse.jsonl --bars harness/docs/wsp/claims-bars.json
 ```
 
 @claim RR01 8.785 ms "frames [6a6cc57e5ce2cf78] n=1" measured

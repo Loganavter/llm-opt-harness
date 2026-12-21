@@ -1,7 +1,7 @@
 # The int8 envelope: what must be true, what is already measured, what is only a hypothesis
 
 Written 2026-11-19. **This is a plan, not evidence.** It carries no `@claim` and lives outside
-`harness/docs/wsp/verified/` on purpose: the numbers it quotes are records, and the record is authoritative - the
+`harness/model/esrgan-compact/pages/` on purpose: the numbers it quotes are records, and the record is authoritative - the
 ids are given so a reader can check, not so this page can be cited as if it measured anything.
 
 Why it exists: two forecasts in this lane were published and both were wrong - 1.55x (retracted: ffv1
@@ -14,7 +14,7 @@ already inside it**, and a **portfolio of probes** with what would falsify each 
 
 | what | value | source |
 |---|---|---|
-| wall speed-up over the fp16 engine | **>= 1.2x**, median of rounds 2+, direction "above" | `bar_int8_wall` in `harness/docs/claims-bars.json` |
+| wall speed-up over the fp16 engine | **>= 1.2x**, median of rounds 2+, direction "above" | `bar_int8_wall` in `harness/docs/wsp/claims-bars.json` |
 | picture | **<= 0.1%** of pixels >8 levels off, **worst frame** of a spread sample, n>=2 | `bar_share` |
 | peak | 20 levels | `bar_int8_peak`, marked PENDING USER DECISION |
 | what the body may serve | LR <= 2.5 Mpx, exactly 64 body channels, whole-frame path only (a created gate means tiled and the body is not wired in) | `Int8Body`, `UpscaleTorch` |
@@ -42,7 +42,7 @@ bar's own statistic (median) and not "every round".
 
 That changes the shape of the search: with the constraint met, further speed work is justified only by what
 it buys the product (see the reserve and `rve-fast-preset-per-hardware-2026-11-18`), and the next portfolio
-revision starts from `harness/docs/wsp/RESEARCH-candidates-2026-11-19.md`.
+revision starts from `harness/model/esrgan-compact/docs/RESEARCH-candidates-2026-11-19.md`.
 
 Where the frame goes (sample, same session; `int8-tail-split.txt`, `int8-frame-accounting.txt`):
 
@@ -129,7 +129,7 @@ the model for a smaller one (user decision - the model menu is the product); fra
 
 ## 7. How this file stays true
 
-- Numbers live in `harness/docs/wsp/verified/` with records; this page cites ids and dates, and a value that moves is
+- Numbers live in `harness/model/esrgan-compact/pages/` with records; this page cites ids and dates, and a value that moves is
   changed here only after its record moves.
 - Work items live in `projects/rve/docs/backlog/queue.yaml` with `gpu:`, `refutes:` and `acceptance:`; a probe that this
   page lists as worth its cost must exist there before it is run.

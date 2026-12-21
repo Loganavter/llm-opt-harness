@@ -88,11 +88,11 @@ mistaken for a population.
 flock -n /var/tmp/opencode/gpu.lock env PYTHONPATH=. <install-python> harness/model/esrgan-compact/scripts/calibration_coverage.py \
     --clip /tmp/opencode/sample1440.mkv --width 1440 --height 1080 --calib 24 \
     --model "<install>/custom_models/2x-Custom-Anime(1).pth"
-CLIPS=sample1440.mkv ROUNDS=1 SINK=null LOGDIR=<dir> harness/scripts/wall_ab.sh
+CLIPS=sample1440.mkv ROUNDS=1 SINK=null LOGDIR=<dir> harness/model/esrgan-compact/scripts/wall_ab.sh
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-1440x1080.txt \
-       --records "harness/docs/wsp/verified/records/int8-1440x1080*.jsonl" --bars harness/docs/claims-bars.json
+       --records "harness/model/esrgan-compact/records/int8-1440x1080*.jsonl" --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 0.01186 % "clips [642494e6c1438e31] n=1" measured
 @claim R002 5.24 s "clips [642494e6c1438e31] n=1" measured

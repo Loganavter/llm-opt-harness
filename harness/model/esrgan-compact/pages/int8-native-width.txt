@@ -74,7 +74,7 @@ PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/int8_width_records.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-native-width.txt \
-       --records harness/model/esrgan-compact/records/int8-width.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-width.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim WX001 0.0001 % "frames [7eb8308abf7110ab] n=3" measured
 @claim WX002 27.14 ms "rounds [2d517e9b92fb16ca] n=3" measured

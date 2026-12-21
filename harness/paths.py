@@ -22,6 +22,7 @@ from pathlib import Path
 
 HARNESS = Path(__file__).resolve().parent
 DOCS = HARNESS / "docs"
+WSP = DOCS / "wsp"
 ROOT = HARNESS.parent
 CORPUS = HARNESS / "corpus.yaml"
 
@@ -29,14 +30,14 @@ CORPUS = HARNESS / "corpus.yaml"
 #: sibling layout this machine uses (``~/projects/SLI-framework``).
 FRAMEWORK = Path(os.environ.get("RVE_FRAMEWORK_ROOT") or ROOT.parent / "SLI-framework")
 
-ROOT_KEYS = ("docs", "pages", "records", "logs")
+ROOT_KEYS = ("docs", "pages", "records", "logs", "artifacts")
 
 
 def corpus_roots() -> list[dict]:
     """The corpus roots declared in ``harness/corpus.yaml``, absolute, in file order.
 
     Parsed by hand on purpose: this module is imported by the app interpreter too, which carries
-    PyYAML for none of its runs. The file is a flat list of `- name:` blocks with four path keys,
+    PyYAML for none of its runs. The file is a flat list of `- name:` blocks with five path keys,
     so a tiny reader is enough and it cannot silently reformat the page.
     """
     roots: list[dict] = []
@@ -50,7 +51,7 @@ def corpus_roots() -> list[dict]:
             current = {"name": m.group(1)}
             roots.append(current)
             continue
-        m = re.match(r"(docs|pages|records|logs):\s*(\S+)\s*$", line)
+        m = re.match(r"(docs|pages|records|logs|artifacts):\s*(\S+)\s*$", line)
         if m and current is not None:
             current[m.group(1)] = str(ROOT / m.group(2))
     return roots
@@ -62,8 +63,10 @@ def record_globs() -> tuple[str, ...]:
 
 
 def claim_globs() -> tuple[str, ...]:
-    """One ``claims-*.txt`` glob per root's docs directory."""
-    return tuple(str(Path(root["docs"]) / "claims-*.txt") for root in corpus_roots())
+    """One ``claims-*.txt`` glob per root's docs directory, plus the shared example claims."""
+    return tuple(str(Path(root["docs"]) / "claims-*.txt") for root in corpus_roots()) + (
+        str(WSP / "claims-*.txt"),
+    )
 
 
 def page_dirs() -> tuple[str, ...]:

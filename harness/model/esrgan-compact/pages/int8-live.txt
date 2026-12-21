@@ -61,7 +61,7 @@ Not measured: the wall with int8 under the gate on a real title (both titles dec
 frame accuracy sample.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-live.txt \
-       --records harness/model/esrgan-compact/records/int8-live.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-live.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 0.003 % "frames [d85c9dd235341520] n=24" measured
 @claim R002 13.0 levels "frames [d85c9dd235341520] n=24" measured

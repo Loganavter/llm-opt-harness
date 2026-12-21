@@ -9,7 +9,7 @@
 # For scale: the ledger's TRT explicit-Q/DQ build claimed 0.000% / peak 4 / 54.1 dB on an unnamed
 # population; this Triton chain reads 0.006% / peak 12 / 53.15 dB on a named one. The plugin route's
 # picture is within a level of the TRT claim, and 6-10 dB better than this session's TRT Q/DQ rebuilds
-# (harness/docs/wsp/verified/engine-int8.txt: 44.4 / 47.7 / 38.0 dB for three configurations).
+# (harness/model/esrgan-compact/pages/engine-int8.txt: 44.4 / 47.7 / 38.0 dB for three configurations).
 #
 # Body chain time on this run: 54.75 ms for 16 launches = 3.42 ms/hop. NOTE: the report records the
 # requant-in-epilogue variant at 1.753 ms/hop = 28.0 ms, and that variant is NOT in this branch's

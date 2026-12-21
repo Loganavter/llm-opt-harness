@@ -34,10 +34,10 @@ The central object is `harness.core.Record`:
 
 | Layer | Where | Checked by |
 |---|---|---|
-| Records | `harness/docs/wsp/verified/records/<lane>.jsonl` and `harness/model/esrgan-compact/records/*.jsonl` | `Record.validate()` on load/use; duplicate ids and forged `items_sha` refused |
-| Pages | `harness/docs/wsp/verified/<lane>.txt` (and model-lane pages) | `@claim`, `@below`, `@ratio`, `@cause`, `@verdict` directives checked field-for-field by `python3 -m harness.cli check` |
+| Records | `harness/model/esrgan-compact/records/<lane>.jsonl` (and the other `*.jsonl` record files in that root) | `Record.validate()` on load/use; duplicate ids and forged `items_sha` refused |
+| Pages | `harness/model/esrgan-compact/pages/<lane>.txt` | `@claim`, `@below`, `@ratio`, `@cause`, `@verdict` directives checked field-for-field by `python3 -m harness.cli check` |
 | Verdicts | `harness/docs/wsp/verdicts.yaml` | `harness.cli verdicts`: mandatory scope/date/statement/evidence; `superseded`/`refuted` must point to a current verdict; loops refused |
-| Views | `harness/docs/wsp/ledger.db`, `READING.md`, `ledger-export.md` | generated from the files; the DB is a disposable cache, `db build` rebuilds it offline |
+| Views | `harness/docs/wsp/ledger.db`, `READING.md`, `ledger-export.md`, `JOURNAL.md` | generated from the files; the DB is a disposable cache, `db build` rebuilds it offline |
 
 `harness/docs/wsp/READING.md` is the guide to the corpus (four layers, record
 fields, reading procedure, gates and what they do **not** check).
@@ -47,11 +47,12 @@ fields, reading procedure, gates and what they do **not** check).
 
 The harness has already been exercised end to end on RealESRGAN Compact
 (`harness/model/esrgan-compact/`): its model lane is the largest worked corpus
-here — 123 record files and ~465 pages, records, logs and research notes
-covering the fp16 engine, the int8 body and its kernels, PReLU forms/fusion,
-frame budget, model fit, performance and the hop-level investigations. Use that
-lane as the reference for how probes, records, pages, verdicts and generated
-views fit together; the remaining model lanes follow the same shape.
+here — 128 pages, 148 record files, 216 scripts, 728 logs, 51 artifacts and 28
+docs covering the fp16 engine, the int8 body and its kernels, PReLU
+forms/fusion, frame budget, model fit, performance and the hop-level
+investigations. Use that lane as the reference for how probes, records, pages,
+verdicts and generated views fit together; the remaining model lanes follow the
+same shape.
 
 ## Repository layout
 
@@ -68,12 +69,16 @@ harness/
   provenance.py    commit/worktree provenance for records
   migrate.py       legacy claims migration and debt report
   astcheck.py      static checks for probe scripts
-  docs/wsp/        canonical corpus: records, pages, verdicts, history, views
-  docs/claims-bars.json  shared bars
-  docs/claims-*.txt      legacy prose claims (history only; not numbers to quote)
-  model/           model-lane corpus and page/record roots
-  scripts/         probe, gate, index and report scripts (each script's docstring is its manual)
-tests/harness/     CPU-only evidence, gate, redteam and view tests
+  docs/wsp/        shared registry and views: verdicts.yaml, journal, READING.md,
+                   ledger-export.md, claims-bars.json, claims-example.txt, artifacts-baseline.json
+  model/esrgan-compact/
+                   the model lane: pages/, records/, logs/, artifacts/, docs/ and scripts/
+                   (legacy claim files live in docs/claims-*.txt)
+  scripts/         12 shared gates, generated-view helpers and the suite shard runner
+tests/harness/     CPU-only evidence, redteam and view tests
+tests/gate/        artifact/ffmpeg/reference gates that may resolve a sibling RVE checkout
+tests/product/     product-contract checks
+tests/tools/       helper-tool checks
 ```
 
 ## Quick start
@@ -90,14 +95,16 @@ python3 -m harness.cli db lane trt-rtx
 
 # Check one page against its records and the shared bars
 python3 -m harness.cli check \
-  harness/docs/wsp/verified/trt-rtx-activation-fusion.txt \
-  --records harness/docs/wsp/verified/records/trt-rtx-activation-fusion.jsonl \
-  --bars harness/docs/claims-bars.json
+  harness/model/esrgan-compact/pages/trt-rtx-activation-fusion.txt \
+  --records harness/model/esrgan-compact/records/trt-rtx-activation-fusion.jsonl \
+  --bars harness/docs/wsp/claims-bars.json
 
 # Gate artifacts, generated reading pages and the CPU test suite
 python3 harness/scripts/check_artifacts.py
 python3 harness/scripts/gen_wsp_reading.py --check
-python3 -m pytest tests/harness -q -o addopts="" -p no:cacheprovider
+python3 harness/model/esrgan-compact/scripts/frame_budget.py --check
+python3 harness/model/esrgan-compact/scripts/model_fit_report.py --check
+python3 -m pytest tests/harness tests/product tests/tools -q -o addopts="" -p no:cacheprovider
 ```
 
 A few report-locator tests resolve a sibling product checkout to verify
@@ -109,7 +116,7 @@ production-source citations; the evidence/gate suite itself is standalone.
    population, config, session, statistic and run/artifact.
 2. Put the records in a lane `.jsonl` and add a page with a `Records:` line
    plus `@claim`/`@below`/`@ratio` directives pointing at record ids.
-3. Run `python3 -m harness.cli check ... --bars harness/docs/claims-bars.json`
+3. Run `python3 -m harness.cli check ... --bars harness/docs/wsp/claims-bars.json`
    (must print `PASS`); run `check_artifacts.py` when artifacts are cited.
 4. Add or update a `current` verdict in `verdicts.yaml`; supersede an older
    verdict with `superseded_by` instead of rewriting history.

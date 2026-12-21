@@ -4,7 +4,7 @@
 Why a gate (2026-11-24): the records used to cite `~/rve-scratch/...` - a 21 GB directory on one machine. The user
 rejected that arrangement, and he was right: a record that points outside the repository stops being evidence the
 moment the directory is cleaned, and nobody can be asked to hand over the renders to check a number. The records now
-carry repo-relative paths under `harness/docs/wsp/verified/artifacts/`, and this checker makes the next outside path, the
+carry repo-relative paths under `harness/model/esrgan-compact/artifacts/`, and this checker makes the next outside path, the
 next missing file and the next changed-file-since-the-record loud instead of silent.
 
 A digest that no longer matches is NOT repaired by recomputing it: the digest is what was read, and a file that changed
@@ -26,9 +26,8 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-VERIFIED = ROOT / "harness" / "docs" / "wsp" / "verified"
-RECORDS = VERIFIED / "records"
-BASELINE = VERIFIED / "artifacts-baseline.json"
+RECORDS = ROOT / "harness" / "model" / "esrgan-compact" / "records"
+BASELINE = ROOT / "harness" / "docs" / "wsp" / "artifacts-baseline.json"
 
 RULES = ("artifact-not-a-path", "artifact-outside-repo", "artifact-missing",
          "artifact-no-digest", "artifact-stale")

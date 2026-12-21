@@ -1,11 +1,11 @@
 # Is a custom int8 Winograd worth building for the 64-channel hop? (research note, 2026-12-07)
 
 **Status.** This is a scoping note written under the supervisor's explicit grant for this one file. It is
-**not** a verified page: it lives outside `verified/`, carries no `@claim` line, emits no record, and no GPU
+**not** a verified page: it lives outside `harness/model/esrgan-compact/pages/`, carries no `@claim` line, emits no record, and no GPU
 job was run for it. Every number below is either computed in this note with the arithmetic shown, or cited
 to a named corpus file (with line where useful) or to a paper by arXiv id. Literature results are those
 papers' results in **their** settings; none is restated as our measurement. The one raw measurement quoted
-here is the already-recorded `verified/logs/hop-index/probe.json` at HEAD `2210b8fc`, recomputed in §3.
+here is the already-recorded `harness/model/esrgan-compact/logs/hop-index/probe.json` at HEAD `2210b8fc`, recomputed in §3.
 
 **Bottom line.** Do not build now. The arithmetic case is real — F(2,3) cuts the hop's operations by
 **2.19x** and F(4,3) by **3.79x** at this exact shape — but the hop's measured limiter is the exposed first
@@ -21,7 +21,7 @@ measured in this corpus loses more than that. See §5 for the kill criterion.
 ### 1.1 The shape and the direct baseline
 
 One frame is 1920x1080 = **2.0736e6** output pixels; the body hop is 3x3, 64 input channels, 64 output
-channels (`verified/int8-hop-roof.txt`, `verified/int8-hop-winograd.txt` Reproduce block). The shipped hop
+channels (`harness/model/esrgan-compact/pages/int8-hop-roof.txt`, `harness/model/esrgan-compact/pages/int8-hop-winograd.txt` Reproduce block). The shipped hop
 does, per output pixel and channel pair, nine multiply-accumulates:
 
 ```
@@ -34,7 +34,7 @@ direct MACs = 2.0736e6 px x 9 taps x 64 in x 64 out
 Lavin & Gray prove that a 1-D minimal filter algorithm F(m,r) needs `mu = m + r - 1` multiplications and
 that nesting two of them gives `mu(F(m x n, r x s)) = (m+r-1)(n+s-1)` (arXiv:1509.09308, eqs. 3-4).
 They also give the explicit transform matrices and instruction counts (eq. 7 and §4.1); our own
-`verified/int8-hop-winograd.txt` independently computed the same counts for this shape.
+`harness/model/esrgan-compact/pages/int8-hop-winograd.txt` independently computed the same counts for this shape.
 
 For F(2x2, 3x3): `alpha = 2+3-1 = 4`, so **16 MACs compute a 2x2 output tile against the direct 36** —
 **2.25x** fewer (arXiv:1509.09308 §4.1; arXiv:2209.12982 abstract states the same 2.25x for F2).
@@ -49,7 +49,7 @@ total_F2   = 67.948 + 1.858           = 69.806 GFLOP
 ratio      = 152.882 / 69.806         = 2.19x fewer operations
 ```
 
-The 32 and 24 are per tile per channel from `verified/int8-hop-winograd.txt` ("32 adds per tile per input
+The 32 and 24 are per tile per channel from `harness/model/esrgan-compact/pages/int8-hop-winograd.txt` ("32 adds per tile per input
 channel (B^T) and 24 per tile per output channel (A^T)"); the paper gives the same figures as "data
 transform uses 32 additions ... inverse transform uses 24 additions" and 28 floating-point instructions
 for the filter transform (arXiv:1509.09308 §4.1). The filter transform is paid **once per layer**, not per
@@ -85,10 +85,10 @@ Gop of F2 inverse adds is **1.2%** of its 67.9 GFLOP of multiplies. The filter t
 **Hurts.** The 16 (F2) or 36 (F4) transform positions are separate accumulators that must be live until
 the inverse transform. With T output tiles per CTA the transform-domain state is
 `16 x T x 64 x 2 B = 32 KB` at T=16 for F2, and `36 x 16 x 64 x 2 B = 72 KB` for F4 (T=16; same
-counting as `verified/int8-hop-winograd.txt`, which reports 32 KB for F2). In int32 accumulators F2 is
+counting as `harness/model/esrgan-compact/pages/int8-hop-winograd.txt`, which reports 32 KB for F2). In int32 accumulators F2 is
 64 KB and F4 144 KB. Compare the shipped hop's **32 KB** accumulator (`BLOCK_M 128 x 64 x 4 B`;
-`verified/int8-hop-csplit.txt`), which is already the occupancy ceiling: 3.96 of 12 active warps per
-scheduler and 56.21% no-eligible cycles (`verified/int8-hop-occupancy.txt`). F2 doubles that live state,
+`harness/model/esrgan-compact/pages/int8-hop-csplit.txt`), which is already the occupancy ceiling: 3.96 of 12 active warps per
+scheduler and 56.21% no-eligible cycles (`harness/model/esrgan-compact/pages/int8-hop-occupancy.txt`). F2 doubles that live state,
 F4 quadruples it. Splitting it across CTAs is not an escape: the 2x32 and 4x16 channel splits lost
 **29-176%** on identical codes (`int8-hop-csplit.txt`).
 
@@ -103,7 +103,7 @@ F4: 36 positions x 129,600 tiles x 64 ch = 298.60 MB
 
 At the measured **274 GB/s** store rate (132.7 MB in 0.485 ms; `int8-hop-roof.txt`), that is
 **+1.94 ms** (F2) or **+1.09 ms** (F4) per hop — F2 alone exceeds the whole 1.551 ms shipped hop. This
-agrees with `verified/int8-hop-winograd.txt`, which reports 531 MB of intermediate and 1327 MB total
+agrees with `harness/model/esrgan-compact/pages/int8-hop-winograd.txt`, which reports 531 MB of intermediate and 1327 MB total
 unfused traffic, and calls the unfused form strictly worse. F4's intermediate is smaller only because
 its tiles are four times fewer. **Only a fused transform -> GEMM -> inverse-transform CTA is viable**, and
 that is precisely the form whose per-CTA staging cost is unmeasured here.
@@ -140,7 +140,7 @@ records activation range 1.0..55.2, B^T row L1-norm 2, 2-D gain at most 4, worst
 
 The consequence for **int8 codes** — which that fp16 analysis does not address — is direct: an int8 code
 can reach 127 in magnitude; a 4x gain can reach 508, and a 100x gain 12,700. The transform domain
-cannot stay in int8. Our own `verified/int8-hop-winograd.txt` says the same: B^T with {1,0,-1} keeps
+cannot stay in int8. Our own `harness/model/esrgan-compact/pages/int8-hop-winograd.txt` says the same: B^T with {1,0,-1} keeps
 int8 exact **into int16**, but the weight transform G uses halves, so a production Winograd would be
 int16 or fp16 in the transform stage. Lavin & Gray warn that transform-matrix magnitude grows with tile
 size, reducing numeric accuracy until "for large tiles, the transforms cannot be computed accurately"
@@ -167,7 +167,7 @@ position its own scale, so each position keeps a step matched to its own gain:
   work via a residue number system and integer filter scaling respectively. Both confirm integer
   Winograd is possible, but neither is a drop-in for an int8 tensor-core MMA kernel.
 
-**Our body already pays this cost once, in the direct domain.** `verified/int8-window.txt` describes
+**Our body already pays this cost once, in the direct domain.** `harness/model/esrgan-compact/pages/int8-window.txt` describes
 `body_kernel_g3`: three int32 accumulators, one per kernel row, with **three weight scales per output
 channel applied after the loop**. It improved the worst share from 0.114% to 0.0917% with six of sixteen
 hops on that kernel, but cost **1.82 -> 2.63 ms/hop** (+0.81 ms, +45%) at BLOCK_M 128 and spilled to
@@ -183,9 +183,9 @@ its measured price on this kernel is already high.
 
 | part | ms | source |
 |---|---|---|
-| whole shipped hop | **1.551** | `verified/int8-hop-roof.txt` |
+| whole shipped hop | **1.551** | `harness/model/esrgan-compact/pages/int8-hop-roof.txt` |
 | store-only arm (epilogue + 132.7 MB write) | **0.485** | same, 274 GB/s = 95% of the 288 GB/s roof |
-| of which the int8 write alone | 0.365 | `verified/int8-hop-occupancy.txt` (0.485 - 0.120) |
+| of which the int8 write alone | 0.365 | `harness/model/esrgan-compact/pages/int8-hop-occupancy.txt` (0.485 - 0.120) |
 | of which the epilogue | **0.112-0.120 (7%)** | `int8-hop-occupancy.txt` |
 | nine gathers + dots | **1.066** = 1.551 - 0.485 | `int8-hop-roof.txt` |
 | first gather, exposed latency (1 tap = 1.073) | **0.590** | `int8-hop-occupancy.txt` |
@@ -196,7 +196,7 @@ the measured decomposition puts the point estimate at 1.066 ms. The transform I/
 fused form needs 32 KB (F2) / 72 KB (F4) of per-CTA transform state on top of the existing accumulator
 (§1.4), and the unfused form adds 531 MB / 299 MB (§1.5).
 
-The named addressing lever is closed: `verified/logs/hop-index/probe.json` gives shipped/const-W/tile-2d
+The named addressing lever is closed: `harness/model/esrgan-compact/logs/hop-index/probe.json` gives shipped/const-W/tile-2d
 medians of 1.686474 / 1.659061 / 1.668102 ms, so the speedups are **1.01652x (1.7%)** and **1.01101x
 (1.1%)** — inside the round spread. Recomputed here:
 
@@ -273,13 +273,13 @@ form's 32 KB at T=16 is "the wall `int8-hop-prefetch.txt` hit twice in one after
 hand-written-kernel cost class, not a Triton tune.
 
 **Head and tail stay unchanged; their byte identity does not.** The head conv/quantise and the fused
-tail conv+shuffle+residual are separate kernels (`verified/int8-window.txt`,
-`verified/int8-tail-epilogue.txt`). A Winograd hop would not touch them, but it would change every hop's
+tail conv+shuffle+residual are separate kernels (`harness/model/esrgan-compact/pages/int8-window.txt`,
+`harness/model/esrgan-compact/pages/int8-tail-epilogue.txt`). A Winograd hop would not touch them, but it would change every hop's
 output codes, which feed the next hop and the tail. The tail fold was adopted precisely because it is
 **byte-identical on 494 frames** (`int8-tail-epilogue.txt`); a different-arithmetic hop would invalidate
 that re-baseline. For scale, a pure fp32 reassociation — the epilogue fold — already changed **0.029% of
 codes after sixteen hops** (peak 6) and was left off by default for that reason
-(`verified/int8-epilogue-fold.txt`). A transform-domain path would differ far more.
+(`harness/model/esrgan-compact/pages/int8-epilogue-fold.txt`). A transform-domain path would differ far more.
 
 **Calibration is new work.** The repo's calibration paths build spatial-domain grids only (per-tensor or
 per-channel; `Int8Body._build` in `backend/src/pytorch/compact/int8_body.py`, and the calibration scripts
@@ -341,10 +341,10 @@ on it; (b) an int8 Winograd whose transform does not expand the intermediate, so
 
 ## Sources
 
-Corpus (all paths relative to `harness/docs/wsp/`): `verified/int8-hop-roof.txt`,
-`verified/int8-hop-occupancy.txt`, `verified/int8-hop-csplit.txt`, `verified/int8-hop-tapreuse.txt`,
-`verified/int8-hop-winograd.txt`, `verified/int8-window.txt`, `verified/int8-epilogue-fold.txt`,
-`verified/int8-tail-epilogue.txt`, `verified/logs/hop-index/probe.json`, `ledger-export.md`
+Corpus (repo paths): `harness/model/esrgan-compact/pages/int8-hop-roof.txt`,
+`harness/model/esrgan-compact/pages/int8-hop-occupancy.txt`, `harness/model/esrgan-compact/pages/int8-hop-csplit.txt`, `harness/model/esrgan-compact/pages/int8-hop-tapreuse.txt`,
+`harness/model/esrgan-compact/pages/int8-hop-winograd.txt`, `harness/model/esrgan-compact/pages/int8-window.txt`, `harness/model/esrgan-compact/pages/int8-epilogue-fold.txt`,
+`harness/model/esrgan-compact/pages/int8-tail-epilogue.txt`, `harness/model/esrgan-compact/logs/hop-index/probe.json`, `harness/docs/wsp/ledger-export.md`
 (lines 1388-1434, 2448-2462, 2949-2961), and `backend/src/pytorch/compact/int8_body.py`.
 
 Papers: Lavin & Gray, *Fast Algorithms for Convolutional Neural Networks*, **arXiv:1509.09308**;
