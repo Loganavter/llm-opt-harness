@@ -32,12 +32,20 @@ import glob
 import re
 import json
 import os
-import re
 import sqlite3
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 from . import paths
+
+
+def _source_locator(path: str) -> str:
+    """A repo-relative source path when the file is inside the checkout (never an absolute home path)."""
+    try:
+        return str(Path(path).resolve().relative_to(Path(paths.ROOT).resolve()))
+    except (ValueError, OSError):
+        return path
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS record (
@@ -108,6 +116,7 @@ def build(db_path: str = paths.doc("wsp/ledger.db"), records: str = DEFAULT_RECO
     counts = {"records": 0, "claims": 0, "verdicts": 0}
     files = _expand(records or DEFAULT_RECORDS) + list(extra_records)
     for path in files:
+        source = _source_locator(path)
         for line in open(path):
             line = line.strip()
             if not line:
@@ -116,7 +125,7 @@ def build(db_path: str = paths.doc("wsp/ledger.db"), records: str = DEFAULT_RECO
             pop = r.get("population", {})
             con.execute("INSERT OR REPLACE INTO record VALUES ("
                         + ",".join("?" * 30) + ")", (
-                r.get("id", ""), path, r.get("value"), r.get("unit"), r.get("statistic"),
+                r.get("id", ""), source, r.get("value"), r.get("unit"), r.get("statistic"),
                 r.get("tier"), pop.get("kind"), pop.get("items_sha"), pop.get("n"),
                 pop.get("label", ""), r.get("instrument"), r.get("config"), r.get("session"),
                 r.get("run"), r.get("artifact"), r.get("formula"),
@@ -129,13 +138,14 @@ def build(db_path: str = paths.doc("wsp/ledger.db"), records: str = DEFAULT_RECO
             counts["records"] += 1
 
     for path in _expand(claims or DEFAULT_CLAIMS):
+        source = _source_locator(path)
         for lineno, line in enumerate(open(path), 1):
             for m in CLAIM.finditer(line):
                 name, value, unit, pop, tier = m.groups()
                 sm = SESSION.search(line)
                 con.execute("INSERT INTO claim VALUES (?,?,?,?,?,?,?,?)",
                             (name, float(value), unit, pop, tier or "measured",
-                             sm.group(1) if sm else "", path, lineno))
+                             sm.group(1) if sm else "", source, lineno))
                 counts["claims"] += 1
 
     for v in load_verdicts(verdicts):
@@ -254,9 +264,9 @@ def render_current_state(con) -> str:
         "",
         f"Index: {s['records']} records, {s['claims']} claims, {s['verdicts']} verdicts "
         f"({s['current']} current, {s['superseded']} superseded, {s['refuted']} refuted). "
-        f"The files are truth (`harness/docs/wsp/verdicts.yaml`, `harness/docs/wsp/verified/records/*.jsonl`); this "
-        f"section is a view. Everything below it is history and may be superseded - follow "
-        f"`superseded_by` in the verdict registry, never the position in this file.",
+        "The files are truth (`harness/docs/wsp/verdicts.yaml` plus the corpus roots declared in "
+        "`harness/corpus.yaml`); this section is a view. Everything below it is history and may be superseded - "
+        "follow `superseded_by` in the verdict registry, never the position in this file.",
         "",
     ]
     for lane, rows in sorted(lanes(con).items()):
@@ -336,7 +346,7 @@ def export_annotation(embed_evidence: bool = True) -> str:
         "       python3 -m harness.cli db build && python3 -m harness.cli db export-md",
         "       (the default target is harness/docs/wsp/ledger-export.md; --no-evidence keeps paths only)",
         "     This is a SNAPSHOT, not a gate: its counts describe the corpus at the last rebuild, and the",
-        "     files under harness/docs/wsp/ are truth if they disagree with it.",
+        "     files under the corpus roots (harness/corpus.yaml) are truth if they disagree with it.",
         "     Cite it by section heading or record id, never by line: a rebuild moves the lines.",
         "-->",
     ])
@@ -356,9 +366,9 @@ def export_markdown(con, embed_evidence: bool = True, embed_logs: bool = False) 
            f"{s['verdicts']} verdicts: {s['current']} current, {s['superseded']} superseded, "
            f"{s['refuted']} refuted).",
            "",
-           "This is a snapshot. The source of truth is the files - `harness/docs/wsp/verdicts.yaml`, "
-           "`harness/docs/wsp/verified/records/*.jsonl`, `harness/docs/claims-*.txt` - and the index is rebuilt from "
-           "them with `python -m harness.cli db build`. A verdict marked *superseded* is kept only so "
+           "This is a snapshot. The source of truth is the files - `harness/docs/wsp/verdicts.yaml` and the "
+           "records/claims/pages roots declared in `harness/corpus.yaml` - and the index is rebuilt from them with "
+           "`python -m harness.cli db build`. A verdict marked *superseded* is kept only so "
            "that the replacement can be followed; do not cite one.", ""]
     out += ["## Current state, by lane", ""]
     for lane, rows in sorted(lanes(con).items()):

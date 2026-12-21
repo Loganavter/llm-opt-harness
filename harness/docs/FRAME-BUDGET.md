@@ -15,7 +15,7 @@
 | card | NVIDIA GeForce RTX 4060 Ti, 34 SMs, **176 dense int8 TOPS** and **288 GB/s** (the two roofs every number below is measured against) |
 | ridge | 176 TOPS / 288 GB/s = **611 FLOP/byte** - and the hop sits at 610, i.e. exactly on it |
 | clip | `sample_same`, 539 frames, 1920x1080 in, 4K out |
-| model | `2x-Custom-Anime(1).pth`, SRVGGNetCompact 2x, 64 body channels, 18 convolutions |
+| model | `custom-model.pth`, SRVGGNetCompact 2x, 64 body channels, 18 convolutions |
 | precision | fp16 engine vs the int8 body: 8-bit codes between the 16 body hops, fp16 head and tail weights where noted |
 | build | fused head kernel, int8 tail kernel, tail shuffle+residual inside that tail kernel, zero-halo hop buffers, and the tail writing the yuv420p payload itself |
 | tail output, as the run resolved it | *not resolved: no `int8 tail output` and no payload line in this log, so the flag is not evidence of the path* |
@@ -40,9 +40,9 @@ Tail split on the same run: dequant 0.00, conv 0.90, shuffle 0.75, residual 0.90
 ### The tail did not get faster, and its floor says why
 
 Its floor is the traffic it cannot avoid: 145.15 MB of codes and residual to read, plus the
-output. Writing yuv420p moved that floor from 676.800 ms to
-547.200 ms - a 0.13 ms shift - and the measured phase read 1.00 ms
-both before and after. So the tail was never bounded by its write; it is bounded upstream (the code read,
+output. Writing yuv420p moved that floor from 0.677 ms to
+0.547 ms - a 0.13 ms shift - and the measured phase read 1.00 ms both before and after.
+So the tail was never bounded by its write; it is bounded upstream (the code read,
 the convolution and the epilogue), and the whole saving of the yuv payload appeared in the pack instead.
 A floor is not a promise: a member that is not the binding one can be removed for free in time and only
 for certain on paper.
@@ -57,7 +57,7 @@ for certain on paper.
 | the two floors agree | that is what 'on the ridge' means: 610 FLOP/byte against a ridge of 611 |
 | ncu's own reading | Compute (SM) 74%, DRAM 56%, LSU the busiest pipe (73.9% by instruction count), L2 6.1x the DRAM traffic |
 
-The 74% and the 57% are not a contradiction: ncu measures **pipe saturation** (including the load/store unit), the 57% measures **arithmetic against the int8 roof**. Both say the same thing - the kernel presses on compute and on memory at the same time, in equal measure - and that is why a change that improves only one of the two reads as flat noise. Thirty configurations in seven families were tried on this line; every
+The 74% and the 55% are not a contradiction: ncu measures **pipe saturation** (including the load/store unit), the 55% measures **arithmetic against the int8 roof**. Both say the same thing - the kernel presses on compute and on memory at the same time, in equal measure - and that is why a change that improves only one of the two reads as flat noise. Thirty configurations in seven families were tried on this line; every
 one lost (the table three sections down).
 
 ## The frame
@@ -92,7 +92,7 @@ An outsider reading this list is the intended use: every entry is a lever someon
 |---|---|---|---|---|
 | epilogue divide folded into a and b | 1.3-2.7 ms: one fp32 divide per element, in the kernel all 16 hops run | **-0.655 ms** | 16 hops chained, 29.3 ms before it | `harness/docs/wsp/verified/int8-epilogue-fold.txt` : R002 |
 | 6-bit codes between hops | 25% of the hop's 265 MB of traffic | **2.71431 %** | picture bar 0.1% of pixels | `harness/docs/wsp/verified/int8-sub8-codes.txt` : S005 |
-| vectorised loads + weight hoist | the hop is at 52% of both roofs, so its schedule | **1.772 ms** | shipped hop 1.756 ms | `harness/docs/wsp/verified/int8-hop-loads.txt` : L002 |
+| vectorised loads + weight hoist | the hop is at 55% of both roofs, so its schedule | **1.772 ms** | shipped hop 1.756 ms | `harness/docs/wsp/verified/int8-hop-loads.txt` : L002 |
 | persistent-CTA grid | the same schedule, one CTA per SM looping over tiles | **3.709 ms** | shipped hop 1.703 ms | `harness/docs/wsp/verified/int8-hop-persistent.txt` : N002 |
 | cache eviction / modifier policy | L1 hit rate is only 22%, L2 traffic 6.1x DRAM | **1.594 ms** | shipped hop 1.580 ms | `harness/docs/wsp/verified/int8-hop-cache.txt` : C002 |
 | 2-D CTA tiles | halve the window amplification (3.05x -> 1.59x) | **1.55 ms** | shipped tile 1.504 ms | `harness/docs/wsp/verified/int8-hop-tiles.txt` : T004 |
@@ -120,7 +120,7 @@ The bar is a RATIO, `fp16 / int8`, so a millisecond saved is not worth the same 
 | the int8 body only (a kernel) | 30.47 | 52.39 | **1.719** |
 | a stage BOTH arms pay (pack, reader, writer) | 30.47 | 51.39 | 1.687 |
 
-So a body-side millisecond is worth ~2.8x a shared one against this bar, and the largest wall-clock win in
+So a body-side millisecond is worth ~2.5x a shared one against this bar (`F/(F-I)` from the record pair), and the largest wall-clock win in
 the budget can be the smallest ratio win. That is why `rve-hop-fuse2-cascade` (body) and the pack (shared)
 must not be reported as if their milliseconds were interchangeable.
 

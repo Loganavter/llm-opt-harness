@@ -7,8 +7,13 @@ Every table is generated from those files, so a stale row fails here instead of 
 from __future__ import annotations
 
 import ast
+import importlib.util
 import json
+import os
 import re
+import statistics
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -113,9 +118,12 @@ def _readers(pages: dict[str, str], stem: str) -> set[str]:
 
 def _expected_verdicts(verdicts: dict[str, dict], pages: dict[str, str], stem: str) -> set[str]:
     rd = _readers(pages, stem)
-    return {vid for vid, v in verdicts.items()
-            if Path(v.get("evidence", "")).name in rd
-            or Path(v.get("evidence", "")).name == f"{stem}.jsonl"}
+    out = set()
+    for vid, v in verdicts.items():
+        name = Path(v.get("evidence", "")).name
+        if (name.endswith(".txt") and Path(name).stem in rd) or name == f"{stem}.jsonl":
+            out.add(vid)
+    return out
 
 
 def _table_a(guide: str) -> dict[str, list[str]]:
@@ -174,11 +182,26 @@ def test_verdict_less_files_are_marked(guide, verdicts):
     files = [p.stem for p in _all_records()]
     marked = {stem for stem, row in _table_b(guide).items() if row[3] == "—"}
     assert marked == {stem for stem in files if not _expected_verdicts(verdicts, pages, stem)}
-    # the five technique sets the guide calls out must stay visible as unowned-by-verdict
-    for stem in ("int8-tail-shuffle", "int8-head-fusion", "int8-hop-halo",
-                 "int8-epilogue-fold", "int8-hop-csplit"):
-        assert stem in marked, stem
-        assert not _expected_verdicts(verdicts, pages, stem), stem
+    # the five registered technique sets must now show their verdicts, not linger as unowned
+    registered = {
+        "int8-tail-shuffle": "int8-tail-epilogue",
+        "int8-head-fusion": "int8-head-fusion",
+        "int8-hop-halo": "int8-hop-halo-chain",
+        "int8-epilogue-fold": "int8-epilogue-fold",
+        "int8-hop-csplit": "int8-hop-csplit",
+    }
+    for stem, vid in registered.items():
+        assert stem not in marked, stem
+        assert vid in _expected_verdicts(verdicts, pages, stem), (stem, vid)
+
+
+def test_table_b_keeps_real_verdict_links_for_known_lanes(guide):
+    """Guard the table against the extension mismatch that once blanked every last cell."""
+    rows = _table_b(guide)
+    assert set(_codes(rows["int8-tail-shuffle"][3])) == {"int8-tail-epilogue"}
+    assert set(_codes(rows["int8-window"][3])) == {
+        "int8-body-hop", "int8-hop-g3", "int8-peak-unmet", "int8-window-measured"}
+    assert set(_codes(rows["gate-bd"][3])) >= {"gate-exceeds-bar-on-bd", "noise-floor-rises-on-bd"}
 
 
 def test_worked_example_claims_match_the_registry(guide, verdicts):
@@ -202,7 +225,7 @@ def test_worked_example_claims_match_the_registry(guide, verdicts):
         if none_case:
             assert not _expected_verdicts(verdicts, pages, Path(rec).stem), line
         elif no_own:
-            assert not any("g3" in vid for vid in verdicts), line
+            pytest.fail(f"worked example uses the retired no-own form: {line}")
         elif vid in verdicts:
             assert Path(verdicts[vid].get("evidence", "")).name == page, line
         else:
@@ -414,6 +437,78 @@ def test_frame_budget_names_its_input_not_a_commit():
     assert re.search(r"`[^`]+_int8_r\d+_null\.log`", head), head
     assert "no commit is named" in text
     assert not re.search(r"\|\s*commit\s*\|", text)
+
+
+def test_generated_pages_match_their_generators():
+    """A committed generated page must be byte-identical to what its generator emits now."""
+    commands = [
+        ["harness/scripts/gen_wsp_reading.py", "--check"],
+        ["harness/scripts/frame_budget.py", "--check"],
+        ["harness/scripts/model_fit_report.py", "--check"],
+        ["-m", "harness.journal", "render", "--check"],
+    ]
+    env = dict(os.environ)
+    for args in commands:
+        result = subprocess.run([sys.executable, *args], cwd=ROOT, env=env,
+                                capture_output=True, text=True)
+        assert result.returncode == 0, (
+            f"{' '.join(args)} failed\n{result.stdout}\n{result.stderr}")
+
+
+def test_ledger_export_and_current_state_are_current(tmp_path):
+    """Both DB-rendered pages are checked against a fresh index built from the files."""
+    from harness import db
+    db_path = str(tmp_path / "ledger.db")
+    db.build(db_path)
+    con = db.connect(db_path)
+    expected_export = db.export_markdown(con, embed_evidence=False, embed_logs=False)
+    assert _text(ROOT / "harness/docs/wsp/ledger-export.md") == expected_export
+    assert "/home/" not in expected_export, "generated export leaked an absolute home path"
+    expected_block = db.render_current_state(con).strip()
+    ledger = _text(ROOT / "harness/docs/RESEARCH-LEDGER.md")
+    begin = ledger.index(db.BEGIN) + len(db.BEGIN)
+    end = ledger.index(db.END, begin)
+    assert ledger[begin:end].strip() == expected_block
+
+
+def test_frame_budget_unit_conversion_is_ms_not_us():
+    """MB / (GB/s) and GFLOP / TOPS are both already milliseconds; the old *1000 printed microseconds."""
+    spec = importlib.util.spec_from_file_location(
+        "frame_budget_under_test",
+        ROOT / "harness/scripts/frame_budget.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.traffic_ms(145.15 + 49.77, 288.0) == pytest.approx(0.6768, abs=1e-4)
+    assert module.traffic_ms(145.15 + 12.44, 288.0) == pytest.approx(0.5472, abs=1e-4)
+    assert module.compute_ms(152.9, 176.0) == pytest.approx(0.86875, abs=1e-5)
+
+
+def test_frame_budget_prose_reads_the_same_numbers_as_its_tables():
+    text = _text(ROOT / "harness/docs/FRAME-BUDGET.md")
+    assert "676.800 ms" not in text and "547.200 ms" not in text
+    m = re.search(r"from ([0-9.]+) ms to\s+([0-9.]+) ms - a ([0-9.]+) ms shift", text)
+    assert m, "tail floor sentence must carry both floors and their delta"
+    before, after, shift = (float(x) for x in m.groups())
+    assert before < 1.0 and after < 1.0, (before, after)
+    assert abs((before - after) - shift) < 0.01
+    m = re.search(r"its compute floor .*?\| ([0-9.]+) ms = \*\*([0-9]+)% of the roof\*\*", text)
+    assert m, "hop compute-floor row missing"
+    pct = m.group(2)
+    assert f"The 74% and the {pct}%" in text
+    assert f"the hop is at {pct}% of both roofs" in text
+    assert "57%" not in text and "~2.8x" not in text
+
+
+def test_model_fit_prose_counts_come_from_the_sweep():
+    fit = json.loads(_text(ROOT / "harness/model/esrgan-compact/logs/model-fit/all.json"))
+    pc = json.loads(_text(ROOT / "harness/model/esrgan-compact/logs/model-fit/all-perchannel.json"))
+    fit_rows = [r for r in fit["rows"] if "share" in r and "error" not in r]
+    pc_rows = [r for r in pc["rows"] if "share" in r]
+    text = _text(ROOT / "harness/model/esrgan-compact/docs/MODEL-FIT.md")
+    assert f"on the same {len(pc_rows)} models" in text
+    fp16_med = statistics.median(r["fp16_ms"] for r in fit_rows)
+    assert f"~{fp16_med:.0f} ms" in text
+    assert "six models looking unquantisable" not in text
 
 
 
