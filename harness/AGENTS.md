@@ -17,7 +17,7 @@ regenerates what.
    history.
 4. **`harness/docs/wsp/verified/<lane>.txt`** — the page for one question: what was asked, the arms, the run command and
    the `@claim` lines that cite record ids. Read the page when you need the *mechanism* behind a verdict.
-5. **`harness/docs/FRAME-BUDGET.md`, `MODEL.md`, `MODEL-FIT.md`, `CODE_PATTERNS.md`, `LIVE-TESTING.md`** — reference pages
+5. **`harness/model/esrgan-compact/docs/FRAME-BUDGET.md`, `MODEL.md`, `MODEL-FIT.md`, `CODE_PATTERNS.md`, `LIVE-TESTING.md`** — reference pages
    by subject, not by date. **Every one of them is a snapshot**: FRAME-BUDGET carries a 2026-12-07 decomposition, and at
    least one of its lines is already superseded (its `pack + queue 3.77 ms` predates the payload ring that has been ON by
    default since 2026-12-07 and reads ~0.5 ms). Before quoting a line from one of these, find the lane that measured it and
@@ -64,7 +64,7 @@ gate requires **every** test file to have a `TYPE_MARKERS` entry and the README 
 file edits `tests/conftest.py` and `harness/README.md` too. A clone cell has no `pytest-randomly`, so its runs
 need `-o addopts=""`.
 
-## The instruments (`harness/scripts/` + the model lane, ~190 files)
+## The instruments (`harness/scripts/` + the model lane, 259 files)
 
 Each script's docstring is its own manual: what it measures, the population it measures on, and the record file it emits
 into a corpus root's `records/` directory (`harness/docs/wsp/verified/records/` or

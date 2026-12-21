@@ -163,7 +163,7 @@ same 12.44 MB). The clock hypothesis is refuted outright: a memory-only kernel r
 
 `READING.md` is the generated index (table A: verdicts, table B: pages and record files, table C: production status).
 Each record id above resolves in `records/*.jsonl` with its population, instrument, config and session. The probes that
-produce them are in `harness/scripts/` (`hop_band_probe.py`, `hop_store_residency.py`, `hop_sensitivity.py`,
+produce them are in `harness/model/esrgan-compact/scripts/` (`hop_band_probe.py`, `hop_store_residency.py`, `hop_sensitivity.py`,
 `hop_graph_probe.py`, `hop_graph_frames.py`, plus the earlier `hop_*_probe.py` family), and each page ends with its own
 `Reproduce` block. All GPU work runs under `flock -n /var/tmp/opencode/gpu.lock`.
 

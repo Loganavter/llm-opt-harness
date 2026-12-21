@@ -111,9 +111,9 @@ The item-set hash proves *which* items were used, not that they were the right o
 
 | id | status | lane | one line | evidence page | superseded_by |
 |---|---|---|---|---|---|
-| `trt-int8-two-pass` | superseded | int8 | Per-channel PReLU cannot join a TRT int8 epilogue, so each of the 16 convs pays an int8->fp16->int8 hop: 17 PointWise passes worth 32.7 ms, 21 reformats worth 5.6 ms, 68.11 ms against 55.54 fp16 (0.82x). | `harness/docs/wsp/verified/engine-int8.txt` | `int8-triton-block` |
+| `trt-int8-two-pass` | superseded | int8 | Per-channel PReLU cannot join a TRT int8 epilogue, so each of the 16 convs pays an int8->fp16->int8 hop: 17 PointWise passes worth 32.7 ms, 21 reformats worth 5.6 ms, 68.11 ms against 55.54 fp16 (0.82x). | `harness/model/esrgan-compact/pages/engine-int8.txt` | `int8-triton-block` |
 | `summary-lower-precision-closed` | superseded | int8 | Lower precision is closed by measurement; the only route left is a plugin with its own int8 convolution. | `harness/docs/RESEARCH-LEDGER.md` | `int8-triton-block` |
-| `e17-prelu-rewrite` | superseded | engine | Rewriting PReLU as a*x+(1-a)*ReLU(x) does not remove the boundary: it trades one 1.8 ms pass for two. | `harness/docs/wsp/verified/prelu-forms.txt` | `b3-prelu-forms` |
+| `e17-prelu-rewrite` | superseded | engine | Rewriting PReLU as a*x+(1-a)*ReLU(x) does not remove the boundary: it trades one 1.8 ms pass for two. | `harness/model/esrgan-compact/pages/prelu-forms.txt` | `b3-prelu-forms` |
 | `model-exactly-one-route` | superseded | int8 | A per-channel slope has no scalar stand-in, so there is exactly one route: a plugin with its own int8 convolution, which is weeks of CUDA against a wheel that ships no NvInfer.h. | `harness/docs/RESEARCH-LEDGER.md` | `int8-graph-launcher` |
 | `report8-no-temporal-reuse` | refuted | int8 | The int8 body does not run in the shipped configuration: --no_temporal_reuse is a precondition because the gate creates a tile_upscaler and the body branch in _call_single is never taken. | `harness/model/esrgan-compact/docs/REPORT-int8-lane-2026-11-16.md` | `int8-restart-under-gate` |
 | `trt-int8-rate-79` | current | int8 | The TRT int8 plan's convolutions run at a median 79.2 TOPS (min 76.2, max 119.7 over 18 conv layers), and the plan takes 67.67 ms/frame. | `harness/model/esrgan-compact/pages/int8-tactics.txt` | — |
@@ -127,9 +127,9 @@ The item-set hash proves *which* items were used, not that they were the right o
 | `int8-composition-d2` | superseded | int8 | At depth 2 the passing composition reads 0.390% (grainy) and 0.166% (sample) against a 0.1% bar, so both titles refuse. | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt` | `int8-d2-owner-split` |
 | `int8-d2-owner-split` | superseded | int8 | The depth-2 refusal has two different owners, and the control that separated them needed no int8: on the same pairs and the same separation, fp16(t) against fp16(t-2) reads 0.191% / 0.139% / 0.158% on grainy against... | `harness/model/esrgan-compact/pages/int8-d2-control.txt` | `int8-fails-on-bd` |
 | `gate-exceeds-acceptance-bar` | superseded | reuse | The gate's reuse moves 18 of 481 frames past the bar the gate family was certified on: the worst frame by share (164) has 0.49372% of its pixels more than 8 levels off the ungated render, and the worst peak on the... | `harness/docs/wsp/verified/gate-default-vs-ungated.txt` | `gate-exceeds-bar-on-bd` |
-| `b3-prelu-forms` | current | engine | At C=32 the PReLU fuses (19 myelin, 23.51 ms); the a*x+(1-a)*relu rewrite fuses too and is 6% slower (25.06 ms); scalar-slope LeakyReLU breaks fusion (26.89 ms). | `harness/docs/wsp/verified/prelu-forms.txt` | — |
+| `b3-prelu-forms` | current | engine | At C=32 the PReLU fuses (19 myelin, 23.51 ms); the a*x+(1-a)*relu rewrite fuses too and is 6% slower (25.06 ms); scalar-slope LeakyReLU breaks fusion (26.89 ms). | `harness/model/esrgan-compact/pages/prelu-forms.txt` | — |
 | `streams-no-overlap` | current | engine | A second stream buys 1.001x of throughput on both a 87.9 ms split plan and a 54.0 ms fused one, with SM at 100% and 155-162 W of a 165 W cap: no overlap, so the strips proposal cannot pay its halo tax. | `harness/docs/wsp/verified/streams.txt` | — |
-| `pyramid-budget` | current | engine | The L2 reuse buffer is 7.5 MB at 1080p and 15.0 MB at 4K, both inside 32 MiB, but the fp16 compute floor (33.1 / 132.2 ms) sits above the unabsorbed DRAM time (29.5 / 118.0 ms), so absorbing the traffic cannot raise... | `harness/docs/wsp/verified/pyramid-budget.txt` | — |
+| `pyramid-budget` | current | engine | The L2 reuse buffer is 7.5 MB at 1080p and 15.0 MB at 4K, both inside 32 MiB, but the fp16 compute floor (33.1 / 132.2 ms) sits above the unabsorbed DRAM time (29.5 / 118.0 ms), so absorbing the traffic cannot raise... | `harness/model/esrgan-compact/pages/pyramid-budget.txt` | — |
 | `cone-budget` | current | reuse | The cone is 2.54x less work than the cylinder at r=5 and 2.12x at r=10 (1-D control reproduces the ledger's 2.00x), but sixteen launches cost 0.08 ms while the work at r<=20 is below that: the prize is 0.08-0.27 ms... | `harness/docs/wsp/verified/cone-budget.txt` | — |
 | `int8-window-measured` | current | int8 | The window is 36.19 ms = 27.63 fps against a same-process fp16 TensorRT plan at 48.94 ms = 20.43 fps (1.35x this draw, 1.41x on an earlier one - the fp16 plan read 48.94-55.61 ms across today's runs). | `harness/model/esrgan-compact/pages/int8-window.txt` | — |
 | `int8-body-hop` | current | int8 | One hop is 1.82 ms at BLOCK_M 256 with 4 warps (84 TOPS), 2.38 ms at 128/4 and 4.06 at 64/4; BLOCK_M 512 with 4 warps collapses to 79 ms/hop (register pressure). | `harness/model/esrgan-compact/pages/int8-window.txt` | — |
@@ -173,11 +173,7 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/cone-budget.jsonl` | 17 | `cone-budget.txt` | — |
 | `records/control-ceiling.jsonl` | 1 | `control-ceiling.txt` | — |
 | `records/eight-second-sweep.jsonl` | 6 | `eight-second-sweep.txt` | — |
-| `records/engine-fp16.jsonl` | 6 | `engine-fp16.txt` | — |
-| `records/engine-int8.jsonl` | 11 | `engine-int8.txt` | — |
-| `records/fast-preset.jsonl` | 4 | `fast-preset-second-family.txt` | — |
 | `records/flip-condition.jsonl` | 4 | `flip-condition.txt` | — |
-| `records/fp16-engine.jsonl` | 17 | `fp16-engine-layers.txt` | — |
 | `records/frame-pack-queue.jsonl` | 26 | — | — |
 | `records/frame-pipeline.jsonl` | 16 | `frame-pipeline.txt` | — |
 | `records/frame-upload.jsonl` | 12 | — | — |
@@ -194,7 +190,6 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/luma-cell-block-mean.jsonl` | 3 | `luma-cell-block-mean.txt` | — |
 | `records/payload-guard-pair.jsonl` | 4 | — | — |
 | `records/pipe-ab.jsonl` | 20 | — | — |
-| `records/prelu-forms.jsonl` | 4 | `prelu-forms.txt` | — |
 | `records/preview-cost.jsonl` | 9 | `preview-cost.txt` | — |
 | `records/preview-minify.jsonl` | 6 | — | — |
 | `records/probe-adversarial.jsonl` | 4 | `probe-adversarial.txt` | — |
@@ -204,10 +199,7 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/probe-owner-split-and-band.jsonl` | 4 | `probe-owner-split-and-band.txt` | — |
 | `records/probe-threshold-invariance.jsonl` | 3 | `probe-threshold-invariance.txt` | — |
 | `records/product-probe-engine.jsonl` | 4 | `product-probe-engine.txt` | — |
-| `records/pyramid-budget.jsonl` | 8 | `pyramid-budget.txt` | — |
 | `records/ratio-floor-payload-and-peak.jsonl` | 4 | `ratio-floor-payload-and-peak.txt` | — |
-| `records/residual-scale-ve.jsonl` | 6 | `residual-scale-ve.txt` | — |
-| `records/residual-scale.jsonl` | 6 | `residual-scale.txt` | — |
 | `records/reuse-decision-statistic.jsonl` | 42 | `reuse-decision-statistic.txt` | — |
 | `records/reuse-motion-content.jsonl` | 5 | `reuse-motion-content.txt` | — |
 | `records/reuse-mv-reference.jsonl` | 8 | `reuse-mv-reference.txt` | — |
@@ -222,6 +214,10 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/tenbit-pipe.jsonl` | 9 | `tenbit-pipe.txt` | — |
 | `records/trt-opt-levels.jsonl` | 144 | `trt-opt-levels.txt` | — |
 | `records/wall-fixed-cost.jsonl` | 6 | `wall-fixed-cost.txt` | — |
+| `records/engine-fp16.jsonl` | 6 | `engine-fp16.txt` | — |
+| `records/engine-int8.jsonl` | 11 | `engine-int8.txt` | — |
+| `records/fast-preset.jsonl` | 4 | `fast-preset-second-family.txt` | — |
+| `records/fp16-engine.jsonl` | 17 | `fp16-engine-layers.txt` | — |
 | `records/int8-1440x1080-native.jsonl` | 4 | — | — |
 | `records/int8-1440x1080.jsonl` | 14 | — | — |
 | `records/int8-and-sample-sweeps.jsonl` | 10 | `int8-and-sample-sweeps.txt` | — |
@@ -312,6 +308,10 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/peak-look.jsonl` | 4 | `peak-look.txt` | — |
 | `records/prelu-form-third-model.jsonl` | 7 | — | — |
 | `records/prelu-form.jsonl` | 15 | `prelu-form-int8.txt` | — |
+| `records/prelu-forms.jsonl` | 4 | `prelu-forms.txt` | — |
+| `records/pyramid-budget.jsonl` | 8 | `pyramid-budget.txt` | — |
+| `records/residual-scale-ve.jsonl` | 6 | `residual-scale-ve.txt` | — |
+| `records/residual-scale.jsonl` | 6 | `residual-scale.txt` | — |
 | `records/rrdb-scope.jsonl` | 5 | `rrdb-scope.txt` | — |
 | `records/sample-calibration-fix.jsonl` | 4 | `sample-calibration-fix.txt` | — |
 | `records/sample-int8-forced.jsonl` | 4 | `sample-int8-forced.txt` | — |
@@ -351,11 +351,11 @@ The corpus describes measurements; production is what the program executes. This
 | `noise-floor-rises-on-bd` | `noise-floor-rises-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/src/render_video.py:990` :: gate_max_chain=int(getattr(self, "temporalReuseMaxChain", 4)), |
 | `trt-int8-rate-79` | `trt-int8-rate-79` | `int8-tactics.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/probe_int8_tactics.py:97` :: stream = torch.cuda.Stream() |
 | `streams-no-overlap` | `streams-no-overlap` | `streams.txt` | 2 | lab-only | `harness/scripts/probe_strips.py:185` :: store.emit(Record( |
-| `pyramid-budget` | `pyramid-budget` | `pyramid-budget.txt` | 8 | lab-only | `harness/scripts/pyramid_budget.py:168` :: store.emit(Record( |
+| `pyramid-budget` | `pyramid-budget` | `pyramid-budget.txt` | 8 | lab-only | `harness/model/esrgan-compact/scripts/pyramid_budget.py:168` :: store.emit(Record( |
 | `cone-budget` | `cone-budget` | `cone-budget.txt` | 17 | lab-only | `harness/scripts/cone_budget.py:140` :: rid = store.emit(Record( |
-| `b3-prelu-forms` | `b3-prelu-forms` | `prelu-forms.txt` | 4 | lab-only | `harness/scripts/probe_prelu_forms.py:289` :: store.emit(Record( |
+| `b3-prelu-forms` | `b3-prelu-forms` | `prelu-forms.txt` | 4 | lab-only | `harness/model/esrgan-compact/scripts/probe_prelu_forms.py:289` :: store.emit(Record( |
 
-`lab-only` means the code that produced the number lives in `harness/scripts/`, not in the render path; `not-in-code` means the executable statement in the last column shows the production path doing something else (the full-width CTA at `int8_body.py:789` has no channel split). `withdrawn` is a decision about a conclusion, not an absent module: the calibration half still ships.
+`lab-only` means the code that produced the number lives in `harness/scripts/` or `harness/model/esrgan-compact/scripts/`, not in the render path; `not-in-code` means the executable statement in the last column shows the production path doing something else (the full-width CTA at `int8_body.py:789` has no channel split). `withdrawn` is a decision about a conclusion, not an absent module: the calibration half still ships.
 
 ### LIVE-PROOF WANTED (supervisor, app interpreter)
 

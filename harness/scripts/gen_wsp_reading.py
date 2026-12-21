@@ -398,11 +398,11 @@ ROWS = [
     ("streams-no-overlap", "streams-no-overlap", "streams.txt", "streams.jsonl",
      "lab-only", "harness/scripts/probe_strips.py", 185, "store.emit(Record("),
     ("pyramid-budget", "pyramid-budget", "pyramid-budget.txt", "pyramid-budget.jsonl",
-     "lab-only", "harness/scripts/pyramid_budget.py", 168, "store.emit(Record("),
+     "lab-only", "harness/model/esrgan-compact/scripts/pyramid_budget.py", 168, "store.emit(Record("),
     ("cone-budget", "cone-budget", "cone-budget.txt", "cone-budget.jsonl",
      "lab-only", "harness/scripts/cone_budget.py", 140, "rid = store.emit(Record("),
     ("b3-prelu-forms", "b3-prelu-forms", "prelu-forms.txt", "prelu-forms.jsonl",
-     "lab-only", "harness/scripts/probe_prelu_forms.py", 289, "store.emit(Record("),
+     "lab-only", "harness/model/esrgan-compact/scripts/probe_prelu_forms.py", 289, "store.emit(Record("),
 ]
 
 def _resolve_line(lines: list[str], line: int, token: str) -> int:
@@ -429,7 +429,7 @@ for name, v, page, rf, status, path, line, token in ROWS:
     A(f"| `{name}` | {('`'+v+'`') if v else '—'} | `{page}` | {n} | {status} | "
       f"`{path}:{line}` :: {esc(token)} |")
 A("")
-A("`lab-only` means the code that produced the number lives in `harness/scripts/`, not in the render path; "
+A("`lab-only` means the code that produced the number lives in `harness/scripts/` or `harness/model/esrgan-compact/scripts/`, not in the render path; "
   "`not-in-code` means the executable statement in the last column shows the production path doing something "
   "else (the full-width CTA at `int8_body.py:789` has no channel split). `withdrawn` is a decision about a "
   "conclusion, not an absent module: the calibration half still ships.")

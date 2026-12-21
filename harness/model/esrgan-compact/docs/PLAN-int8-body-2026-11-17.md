@@ -156,7 +156,7 @@ the shipped defect area and is rejected as a default for that reason (ledger:113
 as the int8 bar would raise the release bar to the level of an artifact the project has already
 declined. The E9' int8 build's own peak was 4; a lane that cannot reach 20 needs its own measurement to
 say so, and the requant-form accuracy is exactly the unmeasured number today
-(`harness/docs/wsp/verified/engine-int8.txt`).
+(`harness/model/esrgan-compact/pages/engine-int8.txt`).
 
 ### 2. Below which length does int8 refuse itself
 

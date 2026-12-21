@@ -22,7 +22,7 @@ touches it.
 
 | quantity | value | source |
 |---|---|---|
-| card | RTX 4060 Ti sm_89, 34 SM, 176 dense int8 TOPS, 288 GB/s | `harness/docs/FRAME-BUDGET.md`, the `card` row |
+| card | RTX 4060 Ti sm_89, 34 SM, 176 dense int8 TOPS, 288 GB/s | `harness/model/esrgan-compact/docs/FRAME-BUDGET.md`, the `card` row |
 | frame | 38.21 ms; body 31.10 ms; hops 28.00 ms; pack+queue 3.77 ms; other 3.34 ms | `FRAME-BUDGET.md`, the `BODY TOTAL` row and the `## The frame` table |
 | one hop in the wall run | 1.750 ms | `FRAME-BUDGET.md`, the `one hop, measured` row |
 | one hop, isolated probe | 1.551 ms | `verified/int8-hop-roof.txt:18` (R001) |
@@ -360,7 +360,7 @@ rounds 2+, both engines cached (skill `rve-evidence`); a single draw is a smoke 
 
 ## 5. Sources
 
-**Corpus:** `harness/docs/FRAME-BUDGET.md`; `harness/docs/wsp/verified/int8-hop-{roof,ncu,occupancy,dram,
+**Corpus:** `harness/model/esrgan-compact/docs/FRAME-BUDGET.md`; `harness/docs/wsp/verified/int8-hop-{roof,ncu,occupancy,dram,
 prefetch,tapreuse,constant,smem,loads,tiles,csplit,batch,persistent,winograd,halo-chain}.txt`;
 `int8-pack-ring.txt`; `frame-pipeline.txt`; `int8-window.txt`; `int8-epilogue-fold.txt`;
 `harness/docs/RESEARCH-LEDGER.md:1884-2109`; `harness/model/esrgan-compact/docs/RESEARCH-int8-winograd-2026-12-07.md`;

@@ -11,14 +11,14 @@ body". Both halves of that were tested.
 
 Measured 2026-11-19. The int8 tail has written the yuv420p payload itself since the row
 `rve-tail-csc-yuv-2026-11-20` (default `RVE_TAIL_YUV=1`, `backend/src/pytorch/compact/int8_body.py:219`), and the
-generated frame budget confirms the run resolves to it (`harness/docs/FRAME-BUDGET.md`, the `tail output` row, "tail_yuv=True,
+generated frame budget confirms the run resolves to it (`harness/model/esrgan-compact/docs/FRAME-BUDGET.md`, the `tail output` row, "tail_yuv=True,
 yuv8_output=True, pipe=yuv420p"). So the stage these two pages measured contained the GPU-side YCbCr conversion over
 8.3 Mpx; the stage that ships now does not - `Frame.get_frame_bytes` takes `_is_raw_payload()` and the payload is
 already packed (`backend/src/utils/frame.py:377-379`).
 
 What that changes: "the pack is arithmetic, not a copy" was true of that population and is not a claim about this
 one. The budget generated from its ring-off log reads **pack + queue 3.77 ms against a 1.9-2.4 ms copy floor**
-(`FRAME-BUDGET.md`, the `pack + queue` row), the shape of a copy slower than its floor. That row is the ring-off
+(`harness/model/esrgan-compact/docs/FRAME-BUDGET.md`, the `pack + queue` row), the shape of a copy slower than its floor. That row is the ring-off
 arm and it is no longer the default: on the arm the product runs, the same stage reads **0.38 ms**, and the A/B
 that decided the default is `frame-pack-queue.txt` (the `ring on` row, PQ007-PQ016).
 

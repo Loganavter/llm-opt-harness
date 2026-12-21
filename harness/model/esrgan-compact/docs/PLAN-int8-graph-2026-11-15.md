@@ -89,7 +89,7 @@ into a valid conv2d weight, while `permute(2, 0, 1)` gives [cout, tap, cin] and 
 *wrong* weight of the same element count. Three permutation mistakes in one investigation (twice in a
 reference, once in a probe), all of them producing plausible numbers rather than errors.
 
-**Tools:** `harness/model/esrgan-compact/scripts/int8_block_probe.py` (`reference()`, `--check-size`), `harness/scripts/launch_cubin.py`.
+**Tools:** `harness/model/esrgan-compact/scripts/int8_block_probe.py` (`reference()`, `--check-size`), `harness/model/esrgan-compact/scripts/launch_cubin.py`.
 
 ## Stage 1 - build the pipeline eagerly, bit-exact (one day)
 
@@ -1404,8 +1404,8 @@ Claims: `harness/model/esrgan-compact/docs/claims-int8-stage5.txt` fails on exac
 **Gate:** a list of covered models with their grid, and fp16 fallback for the rest. Without it "it works" means
 "it works on one clip".
 
-**Tools:** `harness/scripts/rebuild_width.py` and `force_tactic.py` already build synthesized variants per width;
-`harness/scripts/residual_scale.py` and `cut_channels_naive.py` show how to instantiate the architecture.
+**Tools:** `harness/model/esrgan-compact/scripts/rebuild_width.py` and `force_tactic.py` already build synthesized variants per width;
+`harness/model/esrgan-compact/scripts/residual_scale.py` and `cut_channels_naive.py` show how to instantiate the architecture.
 
 ## Stage 6 - own head and tail, only after stage 2
 

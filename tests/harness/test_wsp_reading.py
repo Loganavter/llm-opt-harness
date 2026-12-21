@@ -218,14 +218,14 @@ def test_no_line_citations_into_the_history(guide):
 GENERATED = {
     DOC: {"command": "python3 harness/scripts/gen_wsp_reading.py",
           "script": "harness/scripts/gen_wsp_reading.py"},
-    ROOT / "harness/docs/FRAME-BUDGET.md":
-        {"command": "python3 harness/scripts/frame_budget.py",
-         "script": "harness/scripts/frame_budget.py"},
+    ROOT / "harness/model/esrgan-compact/docs/FRAME-BUDGET.md":
+        {"command": "python3 harness/model/esrgan-compact/scripts/frame_budget.py",
+         "script": "harness/model/esrgan-compact/scripts/frame_budget.py"},
     ROOT / "harness/docs/wsp/JOURNAL.md":
         {"command": "python3 -m harness.journal render", "script": "harness/journal.py"},
     ROOT / "harness/model/esrgan-compact/docs/MODEL-FIT.md":
-        {"command": "python3 harness/scripts/model_fit_report.py",
-         "script": "harness/scripts/model_fit_report.py"},
+        {"command": "python3 harness/model/esrgan-compact/scripts/model_fit_report.py",
+         "script": "harness/model/esrgan-compact/scripts/model_fit_report.py"},
     ROOT / "harness/docs/wsp/ledger-export.md":
         {"command": "python3 -m harness.cli db export-md", "script": "harness/db.py"},
 }
@@ -409,8 +409,8 @@ def test_frame_budget_names_its_input_not_a_commit():
     which is a different tree from the one the log was recorded on - and it made the page differ on
     every commit, so `--check` could never pass.
     """
-    text = _text(ROOT / "harness/docs/FRAME-BUDGET.md")
-    head = _header(ROOT / "harness/docs/FRAME-BUDGET.md")
+    text = _text(ROOT / "harness/model/esrgan-compact/docs/FRAME-BUDGET.md")
+    head = _header(ROOT / "harness/model/esrgan-compact/docs/FRAME-BUDGET.md")
     assert re.search(r"`[^`]+_int8_r\d+_null\.log`", head), head
     assert "no commit is named" in text
     assert not re.search(r"\|\s*commit\s*\|", text)

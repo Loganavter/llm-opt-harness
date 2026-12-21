@@ -31,7 +31,7 @@ Evidence: `harness/model/esrgan-compact/pages/int8-scales-bd.txt`
 
 > At C=32 the PReLU fuses (19 myelin, 23.51 ms); the a*x+(1-a)*relu rewrite fuses too and is 6% slower (25.06 ms); scalar-slope LeakyReLU breaks fusion (26.89 ms). The C=32 build is bimodal - 39.23 / 39.29 / 20.95 ms from one ONNX - while C=64 is stable at 46.80 ms (probe) and 48.4-51.4 ms (real checkpoint, three builds).
 
-Evidence: `harness/docs/wsp/verified/prelu-forms.txt`
+Evidence: `harness/model/esrgan-compact/pages/prelu-forms.txt`
 
 **streams-no-overlap** (2026-11-17) - *two independent TRT contexts, two streams, 1920x1080 fp16*
 
@@ -43,7 +43,7 @@ Evidence: `harness/docs/wsp/verified/streams.txt`
 
 > The L2 reuse buffer is 7.5 MB at 1080p and 15.0 MB at 4K, both inside 32 MiB, but the fp16 compute floor (33.1 / 132.2 ms) sits above the unabsorbed DRAM time (29.5 / 118.0 ms), so absorbing the traffic cannot raise the roofline: 1080p is 56.8 ms measured against a 33.1 ms floor = 1.72x whatever L2 does.
 
-Evidence: `harness/docs/wsp/verified/pyramid-budget.txt`
+Evidence: `harness/model/esrgan-compact/pages/pyramid-budget.txt`
 
 ### int8
 
@@ -319,7 +319,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 66.3 | % | single | reuse | measured | 8 s cut at 5:00 of grainy clip ep01, 1920x1080 -> 2160p, gated vs ung |
 | R006 | 64 | % | single | reuse | measured | 8 s cut at 5:00 of reference clip ep01, 1920x1080 -> 2160p, gated v |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/engine-fp16.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/engine-fp16.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -330,7 +330,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 56.3 | ms | median | frame_time | measured | /tmp/opencode/compact2x_1080p_static.plan: 1920x1080, fp16, one proces |
 | R006 | 56.34 | ms | max | frame_time | measured | /tmp/opencode/compact2x_1080p_static.plan: 1920x1080, fp16, one proces |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/engine-int8.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/engine-int8.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -346,7 +346,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R010 | 89.48 | levels | max | peak | measured | heldout_f100.raw: c2x_int8_fp16heads.plan vs compact2x_1080p_static.pl |
 | R011 | 37.95 | dB | single | quality | measured | heldout_f100.raw: c2x_int8_fp16heads.plan vs compact2x_1080p_static.pl |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/fast-preset.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/fast-preset.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -364,7 +364,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 149 | levels | max | peak | measured | frame 330, the worst-peak frame under channel-max |
 | R004 | 37.27 | levels | max | block_mean | measured | frame 330, the worst-peak frame under channel-max |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/fp16-engine.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/fp16-engine.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -678,7 +678,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PL003 | 1.98608 | levels | max | excess | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
 | PL004 | 11 | levels | max | peak | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/prelu-forms.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/prelu-forms.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -777,7 +777,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 0.216 | % | worst_of | share | measured | the product probe's 7 depth-2 pairs on sample, engine reference |
 | R004 | 0.082 | % | worst_of | share | measured | the product probe's 7 depth-2 pairs on sample, engine reference |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/pyramid-budget.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/pyramid-budget.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -799,7 +799,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 24.9 | MB | single | bytes | measured | the 481 frames of grainy 20 s at a null output |
 | R004 | 128 | levels | max | peak | measured | the 67 sample reuses whose fp16 share is at least 0.01% |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/residual-scale-ve.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/residual-scale-ve.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -810,7 +810,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 33.3861 | levels | max | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
 | R006 | 99.8865 | % | single | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
 
-### `/workspace/REAL-Video-Enhancer/harness/docs/wsp/verified/records/residual-scale.jsonl`
+### `/workspace/REAL-Video-Enhancer/harness/model/esrgan-compact/records/residual-scale.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|

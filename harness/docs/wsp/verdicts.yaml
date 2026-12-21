@@ -26,7 +26,7 @@
     Per-channel PReLU cannot join a TRT int8 epilogue, so each of the 16 convs pays an
     int8->fp16->int8 hop: 17 PointWise passes worth 32.7 ms, 21 reformats worth 5.6 ms, 68.11 ms
     against 55.54 fp16 (0.82x). Rejected as quantised.
-  evidence: harness/docs/wsp/verified/engine-int8.txt
+  evidence: harness/model/esrgan-compact/pages/engine-int8.txt
   superseded_by: int8-triton-block
   note: >-
     The measurement is sound and the mechanism it names is real FOR TRT. It is superseded because the
@@ -52,7 +52,7 @@
   statement: >-
     Rewriting PReLU as a*x+(1-a)*ReLU(x) does not remove the boundary: it trades one 1.8 ms pass for
     two. Closed together with E9'.
-  evidence: harness/docs/wsp/verified/prelu-forms.txt
+  evidence: harness/model/esrgan-compact/pages/prelu-forms.txt
   superseded_by: b3-prelu-forms
   note: >-
     The conclusion survives (the rewrite buys nothing) but the mechanism does not: at C=32 the PReLU
@@ -376,7 +376,7 @@
     slower (25.06 ms); scalar-slope LeakyReLU breaks fusion (26.89 ms). The C=32 build is bimodal -
     39.23 / 39.29 / 20.95 ms from one ONNX - while C=64 is stable at 46.80 ms (probe) and 48.4-51.4 ms
     (real checkpoint, three builds).
-  evidence: harness/docs/wsp/verified/prelu-forms.txt
+  evidence: harness/model/esrgan-compact/pages/prelu-forms.txt
 
 - id: streams-no-overlap
   lane: engine
@@ -399,7 +399,7 @@
     floor (33.1 / 132.2 ms) sits above the unabsorbed DRAM time (29.5 / 118.0 ms), so absorbing the
     traffic cannot raise the roofline: 1080p is 56.8 ms measured against a 33.1 ms floor = 1.72x
     whatever L2 does.
-  evidence: harness/docs/wsp/verified/pyramid-budget.txt
+  evidence: harness/model/esrgan-compact/pages/pyramid-budget.txt
   note: >-
     Phase 2 (a fused prototype) is not justified: it would have to beat 56.8 -> 33.1 ms with a schedule
     the builder cannot emit. The 1/3 absorption cited by earlier versions is one kernel's ncu hit rate
