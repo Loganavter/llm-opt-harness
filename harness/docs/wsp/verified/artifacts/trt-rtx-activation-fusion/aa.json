@@ -1,0 +1,338 @@
+{
+ "verified_at_utc": "2026-12-21T21:06:31Z",
+ "session": "s-2026-12-21T21:06:31Z",
+ "instrument": "same deserialized plan executed twice per input; torch.equal comparison, 16 deterministic 1x64x64x64 fp16 inputs per form",
+ "note": "A/A re-verified on the saved parity plans; same plans as parity.json/timing.json",
+ "stacks": {
+  "standard": {
+   "stack": "standard",
+   "tensorrt": "11.4.0.106",
+   "forms": {
+    "selu_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "d5ffc5cab378d57fe95a467e21c2decaf85251dc4d86bfc97e49e6ec2ef9e059"
+    },
+    "selu_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "c671dc9c8de81af2c67526311c0f6c96e14151ba5d1b8bbeab7933d89c7017f9"
+    },
+    "softplus_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "8aec22e94c97247cda1b446002b1e6a9354ec9624ff8c1745d2013014eee6984"
+    },
+    "softplus_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "b252a4e5c6205611ec6de55ee327a969147b2b2c4bf2fdc031b6080336b81793"
+    },
+    "prelu_scalar_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "31cb2dad0ebb798a4f837c27bb4dfdbf8cc4dafb66d6cfd948747f177f88e728"
+    },
+    "prelu_scalar_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "f22a212c14846f67912301786ce90a2ca38118bf2704b6ed111dc96086364058"
+    },
+    "prelu_channel_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "6d499b0564635783d5c83b0d7f5ba34a18d2b9d76ce2863e8273ec2839c69b46"
+    },
+    "prelu_channel_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "35f835fe70b76a2c6dcf978e6b6c291a2d9985a14ee980fa8812e6d210e41088"
+    }
+   }
+  },
+  "rtx17": {
+   "stack": "rtx17",
+   "tensorrt": "1.7.1.116",
+   "forms": {
+    "selu_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "72024864b1a705352b0f23ce6333c5d9669f2d5d45d2370e66f1f2489d0a7b7e"
+    },
+    "selu_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "fa15ae2bd2f778d60250b076ed9087a9ecce7c39755c6dc5a2958c2aa860298e"
+    },
+    "softplus_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "ee898474fc1b7c17990f4a2b6b5210c4be8bc2d74090c17a89bc01347f3a073e"
+    },
+    "softplus_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "d897cd4d707fc744261656ee551e9f1b470e249cf2250050e9c4032b17682816"
+    },
+    "prelu_scalar_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "d6fafd01590422f4351e215e2fb0af519887a0c5a7e89fdcb38335fdc9b6a155"
+    },
+    "prelu_scalar_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "7e25b24929aa9bfca92f4985806ae072be7192cf52865ae6c1db4350bc08d3c9"
+    },
+    "prelu_channel_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "dd3a9b0e3a50661ea9eeb678dd0a205f58686910b2e40f7cb3bf1ae8aac8b948"
+    },
+    "prelu_channel_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "0153a874a8664cc33bc9766ac9c71829cb3fe7d94056b11b1b75351da36a2530"
+    }
+   }
+  },
+  "rtx18": {
+   "stack": "rtx18",
+   "tensorrt": "1.8.2.18",
+   "forms": {
+    "selu_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "8d15250a7f5341ab4d380c89a64a87f06a9ff8333091dd36272d34949d30483b"
+    },
+    "selu_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "ed75a20e7822df335d24096234bbe934697b7664e30322d900b918d1dd5ae6d3"
+    },
+    "softplus_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "4eea15f618ce6479df9708114ed422f7db3dd9c77f4e87c7086fab17b84e773e"
+    },
+    "softplus_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "157724665dd2028702e91160057394023b72eefc71d680cc52af654c5caab85b"
+    },
+    "prelu_scalar_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "80b273fd0fb970b85c7f02ec007eff0201bebd99cf4af7fd30be59a19ae24efc"
+    },
+    "prelu_scalar_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "7d5a4720985e94cc85110e7906ce1ec3d63827fce684144f3c3c68c98a5c3aae"
+    },
+    "prelu_channel_plain": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "c6a06f852f78c9d9f1c952ce396f5b468fce6faa5735e4ce59159badfdf2a560"
+    },
+    "prelu_channel_rewrite": {
+     "aa_identical": true,
+     "mismatched_inputs": [],
+     "n_inputs": 16,
+     "shape": [
+      1,
+      64,
+      64,
+      64
+     ],
+     "dtype": "torch.float16",
+     "plan_sha256": "e0c50982fe23e951d254897a5be670455b28c159c5edd528a15b17ea7b7182bc"
+    }
+   }
+  }
+ }
+}
