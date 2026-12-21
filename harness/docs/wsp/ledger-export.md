@@ -11,7 +11,7 @@
 
 # RVE evidence index - export
 
-Generated from `harness/docs/wsp/ledger.db` (1960 records, 213 claims, 52 verdicts: 36 current, 15 superseded, 1 refuted).
+Generated from `harness/docs/wsp/ledger.db` (1941 records, 213 claims, 52 verdicts: 36 current, 15 superseded, 1 refuted).
 
 This is a snapshot. The source of truth is the files - `harness/docs/wsp/verdicts.yaml` and the records/claims/pages roots declared in `harness/corpus.yaml` - and the index is rebuilt from them with `python -m harness.cli db build`. A verdict marked *superseded* is kept only so that the replacement can be followed; do not cite one.
 
@@ -23,13 +23,13 @@ This is a snapshot. The source of truth is the files - `harness/docs/wsp/verdict
 
 > Conv2d followed by scalar or per-channel PReLU is not fused into the convolution by TensorRT-RTX 1.7.1.116 or 1.8.2.18: the plan has 5 layers with a separate myelin MulLtSele pointwise layer, while standard TensorRT 11.4.0.106 fuses it into 4 layers. Scalar PReLU takes 1.820 ms on standard, 2.425 ms on RTX 1.7.1 (1.33x) and 2.146 ms on RTX 1.8.2 (1.18x); rewriting it as relu(x) + slope * min(x, 0) fuses to CorrMinMulReluAdd (4 layers), takes 1.991 / 1.711 ms (1.22x / 1.25x faster than plain on RTX) and is bit-identical on RTX. Per-channel PReLU has the same gap (2.188 vs 2.423 / 2.141 ms) and is upstream issue #52.
 
-Evidence: `harness/docs/wsp/verified/trt-rtx-activation-fusion.txt`
+Evidence: `harness/model/esrgan-compact/pages/trt-rtx-activation-fusion.txt`
 
 **trt-rtx-selu-softplus-fusion-gap** (2026-12-21) - *TensorRT-RTX 1.7.1.116 and 1.8.2.18 fp16 opt-3 tiling-full minimal Conv2d(64->64,3x3)->activation->Conv2d(64->64,3x3), 1x64x480x854 timing (3 interleaved rounds, 10 warmup + 40 timed CUDA-event executions), 16 deterministic 1x64x64x64 parity inputs, NVIDIA GeForce RTX 4060 Ti, torch 2.15.0+cu132*
 
 > SELU and Softplus are likewise unfused by TensorRT-RTX 1.7.1.116 and 1.8.2.18: 5 engine layers with separate ExpMulAddGtrSeleMul / ExpLog1IsinSele pointwise passes against 4 fused layers on standard TensorRT 11.4.0.106. SELU takes 1.844 / 2.502 / 2.174 ms (standard / RTX 1.7.1 / RTX 1.8.2) and Softplus 1.847 / 2.431 / 2.143 ms; the rewrites scale*(max(x,0)+alpha*(exp(min(x,0))-1)) and relu(x)+log1p(exp(-abs(x))) fuse on RTX (2.164 / 1.888 ms SELU; 2.008 / 1.731 ms Softplus) with max abs diff 0.0078 / 0.0049 raw fp16 units and A/A identical.
 
-Evidence: `harness/docs/wsp/verified/trt-rtx-activation-fusion.txt`
+Evidence: `harness/model/esrgan-compact/pages/trt-rtx-activation-fusion.txt`
 
 **engine-vs-model-uncertain** (2026-11-18) - *fp16 TensorRT engine (topt 5, tiling full) against the torch fp16 model, BD sample*
 
@@ -43,19 +43,19 @@ Evidence: `harness/model/esrgan-compact/pages/int8-scales-bd.txt`
 
 > At C=32 the PReLU fuses (19 myelin, 23.51 ms); the a*x+(1-a)*relu rewrite fuses too and is 6% slower (25.06 ms); scalar-slope LeakyReLU breaks fusion (26.89 ms). The C=32 build is bimodal - 39.23 / 39.29 / 20.95 ms from one ONNX - while C=64 is stable at 46.80 ms (probe) and 48.4-51.4 ms (real checkpoint, three builds).
 
-Evidence: `harness/docs/wsp/verified/prelu-forms.txt`
+Evidence: `harness/model/esrgan-compact/pages/prelu-forms.txt`
 
 **streams-no-overlap** (2026-11-17) - *two independent TRT contexts, two streams, 1920x1080 fp16*
 
 > A second stream buys 1.001x of throughput on both a 87.9 ms split plan and a 54.0 ms fused one, with SM at 100% and 155-162 W of a 165 W cap: no overlap, so the strips proposal cannot pay its halo tax.
 
-Evidence: `harness/docs/wsp/verified/streams.txt`
+Evidence: `harness/model/esrgan-compact/pages/streams.txt`
 
 **pyramid-budget** (2026-11-17) - *whole 16-boundary body, 1080p and 4K, CPU arithmetic*
 
 > The L2 reuse buffer is 7.5 MB at 1080p and 15.0 MB at 4K, both inside 32 MiB, but the fp16 compute floor (33.1 / 132.2 ms) sits above the unabsorbed DRAM time (29.5 / 118.0 ms), so absorbing the traffic cannot raise the roofline: 1080p is 56.8 ms measured against a 33.1 ms floor = 1.72x whatever L2 does.
 
-Evidence: `harness/docs/wsp/verified/pyramid-budget.txt`
+Evidence: `harness/model/esrgan-compact/pages/pyramid-budget.txt`
 
 ### int8
 
@@ -81,7 +81,7 @@ Evidence: `harness/model/esrgan-compact/pages/int8-hop-row-reuse.txt`
 
 > The probe's numbers are not a function of the clip alone: on BD sample it reads engine 0.082% / composition 0.266% / peak 25 on 7 pairs in an fp16 run and engine 0.688% / composition 0.918% / peak 68 on 7 pairs in an int8-forced run, and the grainy cuts are probed on 4 and 2 pairs. Both readings are deterministic inside their configuration.
 
-Evidence: `harness/docs/wsp/verified/gate-bd.txt`
+Evidence: `harness/model/esrgan-compact/pages/gate-bd.txt`
 
 **OPEN:** ANSWERED 2026-11-19 by reading the code, not by measuring it: `RenderVideo` assigns `upscaleOption.int8Fit` BEFORE the probe runs and passes that same object as `engine_ref`, so on a forced int8 run the "fp16 reference" IS the int8 body - the two readings are two populations by construction, and the int8-forced one is int8 against itself. Consequence: the certification is withdrawn from the evidence chain and the probe keeps only its calibration job (int8-certification-withdrawn). The arithmetic of the 0.082 -> 0.688 difference was not re-measured.
 
@@ -211,7 +211,7 @@ Evidence: `harness/model/esrgan-compact/pages/int8-smoothing.txt`
 
 > The cone is 2.54x less work than the cylinder at r=5 and 2.12x at r=10 (1-D control reproduces the ledger's 2.00x), but sixteen launches cost 0.08 ms while the work at r<=20 is below that: the prize is 0.08-0.27 ms instead of a 56.8 ms re-render, not a ratio on the engine.
 
-Evidence: `harness/docs/wsp/verified/cone-budget.txt`
+Evidence: `harness/model/esrgan-compact/pages/cone-budget.txt`
 
 **OPEN:** Phase 2 needs a region-level certificate, which does not exist: the gate's veto is frame-level, and the seams between a recomputed cone and a reused neighbourhood are the artifact class that made tile reuse read 0.287%.
 
@@ -219,7 +219,7 @@ Evidence: `harness/docs/wsp/verified/cone-budget.txt`
 
 > The temporal reuse gate is ON by default and a reused frame is emitted with the frequency-split recursive correction. The user judged the measured residual imperceptible (reuse-residual-imperceptible) and ordered the default flipped; the correction moved from the measurement scripts into the render loop (backend/src/utils/TemporalCorrection.py) and reproduces the lab: 3 of 124 frames over the 0.1% bar on the held-out cut, worst 0.1977% against the lab 0.2001%, median difference 0.002 pp over the reuses, and every frame that was not reused is bit-identical to the ungated render. Cost inside the loop 0.49 ms/frame (0.79 ms per reused frame); the gate is worth 1.98x on the render loop with the product encoder, 1.87x with the correction.
 
-Evidence: `harness/docs/wsp/verified/reuse-decision-statistic.txt`
+Evidence: `harness/model/esrgan-compact/pages/reuse-decision-statistic.txt`
 
 **e37-reachability** (2026-11-17) - *app's temporal gate, sample 20 s and grainy clip 20 s, 1920x1080, chain certified per clip*
 
@@ -231,13 +231,13 @@ Evidence: `harness/model/esrgan-compact/pages/int8-live.txt`
 
 > Where the luma gate engages on BD material it exceeds the acceptance bar: 0.52379% of pixels more than 8 levels off on the worst frame (219), 17 of 539 frames above 0.1%, worst 64 px block mean 11.15. The gate engaged there because the material is calm (noise floor 1.00 against the 1.5 refusal limit), chain 4, 138/539 = 25.6% reused. On the sample shot the same cell refuses and the render is bit-identical to the ungated one on 494/494 frames.
 
-Evidence: `harness/docs/wsp/verified/gate-bd.txt`
+Evidence: `harness/model/esrgan-compact/pages/gate-bd.txt`
 
 **reuse-correction-limit** (2026-11-20) - *investigation outcome of the reopened reuse lane, 2026-11-20; the PRODUCT decision stands - the gate ships off by default*
 
 > The correction this lane now has is measured, and so is its limit. Frequency split + recursive correction (low-pass at gain 1, high-pass at 1.35 on flat static blocks, per channel) reads 0/130 over the 0.1% bar at texture 1.001 on the calibration clip and 3/124 at 1.021 on the held-out one, at 2.428 ms per frame - shippable cost, and safe on the population the gate engages on held cels. The three remaining are not a ranker failure and not a geometry failure: they are the frame's moving detail, which a 1080p residual cannot move at 4K. The codec's own motion field is measured against the exact frames that fail and does not reduce the residual at any reference (medians -8.1% at the reuse depth, -13.45% at the codec's own anchor), and a DIS flow from the frame the gate actually holds fails on the same frames (4/124), so the geometry axis is closed. The failures sit in a border band where two consecutive freshly rendered frames already differ by more than the bar allows. No cheap statistic separates them (worst LR delta 17-62 levels on the failures against 54 on passing frames), so predicting them would mean predicting the network's 4K output from the 1080p frame.
 
-Evidence: `harness/docs/wsp/verified/reuse-mv-reference.txt`
+Evidence: `harness/model/esrgan-compact/pages/reuse-mv-reference.txt`
 
 **reuse-residual-imperceptible** (2026-11-20) - *owner judgement on the quality question of the reopened reuse lane, 2026-11-20; does NOT by itself change reuse-gate-shelved (the gate still ships off by default until the user says otherwise)*
 
@@ -249,7 +249,7 @@ Evidence: `projects/rve/docs/notes/PRIOR-ART-reuse-detail-2026-11-20.md`
 
 > The noise floor RISES when the 4 Mbps re-encode is replaced by the BD: sample's same shot reads 1.23 at 4.038 Mbps and 1.67 at 37.715 Mbps; grainy's calm shot 0.66 against 1.00. The 1.5 refusal limit sits between sample's two numbers, so the re-encode's smoothing is what let the gate engage on that shot - 69.8% reuse there, 0% on the BD. This is the opposite of what the re-measurement row expected ("expect the noise floors to fall").
 
-Evidence: `harness/docs/wsp/verified/gate-bd.txt`
+Evidence: `harness/model/esrgan-compact/pages/gate-bd.txt`
 
 ## Superseded and refuted - do not cite
 
@@ -276,7 +276,7 @@ Evidence: `harness/docs/wsp/verified/gate-bd.txt`
 
 Each row is a measurement tuple: value, unit, statistic, and the population it was taken on. `of` is what the number is *of*, which is the field the old prose was missing.
 
-### `harness/docs/wsp/verified/records/block-mean-2x2.jsonl`
+### `harness/model/esrgan-compact/records/block-mean-2x2.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -284,7 +284,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 4.83 | levels | max | block_mean | measured | all 481 frames of grainy 20 s, gated against ungated |
 | R003 | 20.8 | % | single | reuse | measured | all 481 frames of grainy 20 s, gated against ungated |
 
-### `harness/docs/wsp/verified/records/blockmax-and-veto-cost.jsonl`
+### `harness/model/esrgan-compact/records/blockmax-and-veto-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -292,7 +292,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | 66.3 | % | single | reuse | measured | the 249 frames of the calm grainy cut at 5:00, chain 2, with a second  |
 | R003 | 0 | count | sum | count | measured | the 249 frames of the calm grainy cut at 5:00, chain 2, with a second  |
 
-### `harness/docs/wsp/verified/records/cone-budget.jsonl`
+### `harness/model/esrgan-compact/records/cone-budget.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -314,13 +314,13 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R016 | 1.41284 | x | single | work_ratio | derived | changed square r=40 (side 81 px), 1920x1080, cone halo 1 px/layer |
 | R017 | 0.265 | ms | single | cone_time_bound | assumed | changed square r=40 (side 81 px), 1920x1080, cone halo 1 px/layer |
 
-### `harness/docs/wsp/verified/records/control-ceiling.jsonl`
+### `harness/model/esrgan-compact/records/control-ceiling.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | R001 | 1 | count | sum | count | measured | the 481 frames of grainy 20 s under the channel-max gate |
 
-### `harness/docs/wsp/verified/records/eight-second-sweep.jsonl`
+### `harness/model/esrgan-compact/records/eight-second-sweep.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -331,7 +331,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 66.3 | % | single | reuse | measured | 8 s cut at 5:00 of grainy clip ep01, 1920x1080 -> 2160p, gated vs unga |
 | R006 | 64 | % | single | reuse | measured | 8 s cut at 5:00 of reference clip ep01, 1920x1080 -> 2160p, gated vs u |
 
-### `harness/docs/wsp/verified/records/engine-fp16.jsonl`
+### `harness/model/esrgan-compact/records/engine-fp16.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -342,7 +342,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 56.3 | ms | median | frame_time | measured | /tmp/opencode/compact2x_1080p_static.plan: 1920x1080, fp16, one proces |
 | R006 | 56.34 | ms | max | frame_time | measured | /tmp/opencode/compact2x_1080p_static.plan: 1920x1080, fp16, one proces |
 
-### `harness/docs/wsp/verified/records/engine-int8.jsonl`
+### `harness/model/esrgan-compact/records/engine-int8.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -358,7 +358,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R010 | 89.48 | levels | max | peak | measured | heldout_f100.raw: c2x_int8_fp16heads.plan vs compact2x_1080p_static.pl |
 | R011 | 37.95 | dB | single | quality | measured | heldout_f100.raw: c2x_int8_fp16heads.plan vs compact2x_1080p_static.pl |
 
-### `harness/docs/wsp/verified/records/fast-preset.jsonl`
+### `harness/model/esrgan-compact/records/fast-preset.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -367,7 +367,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | F003 | 0.01599 | % | max | share | measured | BD sample first 494 frames, model realesr-animevideov3(1).pth (a SECON |
 | R001 | 1.22872 | x | median |  | derived | BD sample first 494 frames, model realesr-animevideov3(1).pth (a SECON |
 
-### `harness/docs/wsp/verified/records/flip-condition.jsonl`
+### `harness/model/esrgan-compact/records/flip-condition.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -376,7 +376,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 149 | levels | max | peak | measured | frame 330, the worst-peak frame under channel-max |
 | R004 | 37.27 | levels | max | block_mean | measured | frame 330, the worst-peak frame under channel-max |
 
-### `harness/docs/wsp/verified/records/fp16-engine.jsonl`
+### `harness/model/esrgan-compact/records/fp16-engine.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -398,7 +398,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | FE016 | 280.72 | s | single |  | measured | the opt-5 build of this engine |
 | FE017 | 132.955 | s | single |  | measured | the default-opt build of this engine |
 
-### `harness/docs/wsp/verified/records/frame-pack-queue.jsonl`
+### `harness/model/esrgan-compact/records/frame-pack-queue.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -429,7 +429,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PQ021 | 0 | count | single |  | measured | a 4 s 4K fixture (tile): 96 decoded output frames per arm |
 | PQ022 | 0 | count | single |  | measured | a 4 s 4K fixture (hdr): 96 decoded output frames per arm |
 
-### `harness/docs/wsp/verified/records/frame-pipeline.jsonl`
+### `harness/model/esrgan-compact/records/frame-pipeline.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -450,7 +450,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | -0.01 | ms | median |  | derived | sample20s.mkv, 494 frames, null sink, an event guard before the writer |
 | R004 | 0 | ms | median |  | derived | sample20s.mkv, 494 frames, null sink, an event guard before the writer |
 
-### `harness/docs/wsp/verified/records/frame-upload.jsonl`
+### `harness/model/esrgan-compact/records/frame-upload.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -467,7 +467,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | UP09 | 35.8 | ms | single |  | measured | a full 495-frame null-sink render, int8 fit, no temporal reuse, pack r |
 | UP10 | 34.48 | ms | single |  | measured | a full 495-frame null-sink render, int8 fit, no temporal reuse, pack r |
 
-### `harness/docs/wsp/verified/records/gate-action-scenes.jsonl`
+### `harness/model/esrgan-compact/records/gate-action-scenes.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -478,7 +478,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 481 | frames | sum | count | measured | the 481 frames of the 20 s grainy clip, compared twice by two instrume |
 | R006 | 4.3 | x | single | speedup | measured | the 481 frames of the 20 s grainy clip, compared twice by two instrume |
 
-### `harness/docs/wsp/verified/records/gate-bd.jsonl`
+### `harness/model/esrgan-compact/records/gate-bd.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -559,7 +559,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | W5002 | 0.015 | % | worst_of |  | measured | BD 1080p24 stream copy, 2026-11-18 re-measurement |
 | W5003 | 25 | levels | max |  | measured | BD 1080p24 stream copy, 2026-11-18 re-measurement |
 
-### `harness/docs/wsp/verified/records/gate-channel-max-calm.jsonl`
+### `harness/model/esrgan-compact/records/gate-channel-max-calm.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -570,7 +570,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R005 | 73 | % | single | reuse | measured | a 120-frame cut of grainy 20 s used for the tuner fail-open test |
 | R006 | 63.9 | % | single | reuse | measured | a 120-frame cut of grainy 20 s used for the tuner fail-open test |
 
-### `harness/docs/wsp/verified/records/gate-channel-max-product.jsonl`
+### `harness/model/esrgan-compact/records/gate-channel-max-product.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -580,7 +580,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 0.003412 | % | worst_of | share | measured | the 3 depth-2 pairs the channel-max gate would reuse at 32 triples |
 | R005 | 0 | count | sum | count | measured | the 3 depth-2 pairs the channel-max gate would reuse at 32 triples |
 
-### `harness/docs/wsp/verified/records/gate-channel-max.jsonl`
+### `harness/model/esrgan-compact/records/gate-channel-max.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -595,14 +595,14 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R009 | 9.5 | x | p90 | factor | measured | the 100 frames the shipped gate reused |
 | R010 | 3 | levels | max | levels | measured | one 1920x1080 frame |
 
-### `harness/docs/wsp/verified/records/gate-decision-vs-acceptance.jsonl`
+### `harness/model/esrgan-compact/records/gate-decision-vs-acceptance.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
 | R001 | 3.294 | levels | single | block_mean | measured | frame 164 of grainy clip 20 s, the worst gated frame |
 | R002 | 0.49372 | % | single | share | measured | frame 164 of grainy clip 20 s, the worst gated frame |
 
-### `harness/docs/wsp/verified/records/gate-default-vs-ungated.jsonl`
+### `harness/model/esrgan-compact/records/gate-default-vs-ungated.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -612,7 +612,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 14 | levels | max | peak | measured | the 481 frames of the gated fp16 render of grainy clip 20 s, 1920x1080 |
 | R005 | 3.91 | levels | max | block_mean | measured | the 481 frames of the gated fp16 render of grainy clip 20 s, 1920x1080 |
 
-### `harness/docs/wsp/verified/records/gate-roc.jsonl`
+### `harness/model/esrgan-compact/records/gate-roc.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -625,7 +625,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R007 | 50 | levels | median | levels | measured | frame 432, the worst by peak |
 | R008 | 4 | levels | max | peak | measured | one 1080p frame through the model |
 
-### `harness/docs/wsp/verified/records/hook-cost.jsonl`
+### `harness/model/esrgan-compact/records/hook-cost.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -635,7 +635,7 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 2.2 | ms | mean | time | measured | one 1920x1080 frame through the model |
 | R005 | 13.27 | ms | single | time | measured | one 1920x1080 frame through the model |
 
-### `harness/docs/wsp/verified/records/input-path.jsonl`
+### `harness/model/esrgan-compact/records/input-path.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
 |---|---|---|---|---|---|---|
@@ -647,606 +647,6 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R001 | 0.125 | ms | median |  | derived | 1920x1080 yuv420p10le payload, arm conv |
 | R002 | 0.021 | ms | median |  | derived | 1920x1080 yuv420p10le payload, arm conv+clone |
 | R003 | -0.071 | ms | median |  | derived | 1920x1080 yuv420p10le payload, arm nosync+clone |
-
-### `harness/docs/wsp/verified/records/luma-cell-block-mean.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 3.78 | levels | max | block_mean | measured | all 480 frames of sample 20 s, gated against ungated, same comparator |
-| R002 | 37.27 | levels | max | block_mean | measured | all 480 frames of sample 20 s, gated against ungated, same comparator |
-| R003 | 5.32 | levels | max | block_mean | measured | all 480 frames of sample 20 s, gated against ungated, same comparator |
-
-### `harness/docs/wsp/verified/records/payload-guard-pair.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| PG001 | 0 | % | worst_of |  | measured | sample20s.mkv, 494 frames, int8 fit, payload read without an event gua |
-| PG002 | 0 | count | single |  | measured | sample20s.mkv, 494 frames, int8 fit, payload read without an event gua |
-| PG003 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, payload read without an event gua |
-| PG004 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, payload read without an event gua |
-
-### `harness/docs/wsp/verified/records/pipe-ab.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| ID001 | 0 | % | worst_of | share | measured | identity control: one file on both sides, 495 frames |
-| ID002 | 0 | count | single | pixel_defect | measured | identity control: one file on both sides, 495 frames |
-| ID003 | 0 | levels | max | excess | measured | identity control: one file on both sides, 495 frames |
-| ID004 | 0 | levels | max | peak | measured | identity control: one file on both sides, 495 frames |
-| PA001 | 0 | % | worst_of | share | measured | rgb48 arm twice, 495 frames |
-| PA002 | 0 | count | single | pixel_defect | measured | rgb48 arm twice, 495 frames |
-| PA003 | 0 | levels | max | excess | measured | rgb48 arm twice, 495 frames |
-| PA004 | 0 | levels | max | peak | measured | rgb48 arm twice, 495 frames |
-| PB001 | 0 | % | worst_of | share | measured | yuv420p10 arm twice, 495 frames |
-| PB002 | 0 | count | single | pixel_defect | measured | yuv420p10 arm twice, 495 frames |
-| PB003 | 0 | levels | max | excess | measured | yuv420p10 arm twice, 495 frames |
-| PB004 | 0 | levels | max | peak | measured | yuv420p10 arm twice, 495 frames |
-| PC001 | 1.1794 | % | worst_of | share | measured | 495 frames of the 20.6 s clip at 2880x2160, HEVC 10-bit: rgb48le arm v |
-| PC002 | 126 | count | single | pixel_defect | measured | 495 frames of the 20.6 s clip at 2880x2160, HEVC 10-bit: rgb48le arm v |
-| PC003 | 5.5166 | levels | max | excess | measured | 495 frames of the 20.6 s clip at 2880x2160, HEVC 10-bit: rgb48le arm v |
-| PC004 | 84 | levels | max | peak | measured | 495 frames of the 20.6 s clip at 2880x2160, HEVC 10-bit: rgb48le arm v |
-| PL001 | 3.21502e-05 | % | worst_of | share | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
-| PL002 | 0 | count | single | pixel_defect | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
-| PL003 | 1.98608 | levels | max | excess | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
-| PL004 | 11 | levels | max | peak | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
-
-### `harness/docs/wsp/verified/records/prelu-forms.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 23.51 | ms | median | frame_time | measured | C=32 prelu: whole 16-block body, 1920x1080, synthesized random weights |
-| R002 | 25.06 | ms | median | frame_time | measured | C=32 affine: whole 16-block body, 1920x1080, synthesized random weight |
-| R003 | 26.89 | ms | median | frame_time | measured | C=32 leaky: whole 16-block body, 1920x1080, synthesized random weights |
-| R004 | 46.8 | ms | median | frame_time | measured | C=64 prelu: whole 16-block body, 1920x1080, synthesized random weights |
-
-### `harness/docs/wsp/verified/records/preview-cost.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| PV001 | 0.18 | ms | mean |  | measured | the 118 frames of the run; a frame with no thumbnail reads 0 |
-| PV002 | 0.41 | ms | median |  | measured | the 41 thumbnails the fast arm published in that run |
-| PV003 | 2.83 | ms | max |  | measured | the 41 thumbnails the fast arm published in that run |
-| PV004 | 0.28 | ms | mean |  | measured | the 118 frames of the run; a frame with no thumbnail reads 0 |
-| PV005 | 0.49 | ms | median |  | measured | the 65 thumbnails the best arm published in that run |
-| PV006 | 1.84 | ms | max |  | measured | the 65 thumbnails the best arm published in that run |
-| PV007 | 16.46 | ms | median |  | measured | 8 timed calls of each implementation on one 4K frame |
-| PV008 | 0.2 | ms | median |  | measured | 8 timed calls of each implementation on one 4K frame |
-| PV009 | 24 | ms | max |  | measured | 60 timed rgb_planes calls on one 4K fp16 frame |
-
-### `harness/docs/wsp/verified/records/preview-minify.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| PM-BILINEAR-PHASE | 132 | levels | max |  | measured | bilinear arm, fit vs fit*1.0005 |
-| PM-BILINEAR-PSNR | 12.73 | dB | single |  | measured | bilinear arm, fit view |
-| PM-BILINEAR-SSIM | 45.11 | % | single |  | measured | bilinear arm, fit view |
-| PM-MIPS-PHASE | 31 | levels | max |  | measured | mips arm, fit vs fit*1.0005 |
-| PM-MIPS-PSNR | 23.55 | dB | single |  | measured | mips arm, fit view |
-| PM-MIPS-SSIM | 92.31 | % | single |  | measured | mips arm, fit view |
-
-### `harness/docs/wsp/verified/records/probe-adversarial.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 0.11 | % | worst_of | share | measured | the 13 worst reuse events of grainy 20 s, ranked by the gate's channel |
-| R002 | 0.083 | % | worst_of | share | measured | the 13 worst reuse events of grainy 20 s, ranked by the gate's channel |
-| R003 | 0 | % | worst_of | share | measured | the 4 depth-1 pairs of the 16-triple spread sample |
-| R004 | 0.168 | % | worst_of | share | measured | the 13 worst reuse events of sample 20 s, chain 4 |
-
-### `harness/docs/wsp/verified/records/probe-cost.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 2.88 | s | single | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
-| R002 | 21.14 | s | single | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
-| R003 | 19.06 | s | single | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
-| R004 | 1.93 | s | single | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
-| R005 | 45.14 | s | sum | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
-
-### `harness/docs/wsp/verified/records/probe-mirror-and-blockmax.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 0.095 | % | worst_of | share | measured | the 8 test pairs of sample at 16 triples, mirrored order |
-| R002 | 0.077 | % | worst_of | share | measured | the 8 test pairs of sample at 16 triples, mirrored order |
-| R003 | 0.07108 | % | single | share | measured | frame 475 against its closest earlier frame |
-| R004 | 17.3 | % | single | reuse | measured | the 481 frames of grainy 20 s with the block-max condition at 8 |
-| R005 | 0 | count | sum | count | measured | the 8 test pairs of sample at 16 triples, mirrored order |
-
-### `harness/docs/wsp/verified/records/probe-owner-and-scan-cost.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 0.08876 | % | single | share | measured | frame 441, the int8 worst |
-| R002 | 0.07489 | % | single | share | measured | frame 441, the int8 worst |
-| R003 | 0.00034 | % | worst_of | share | measured | the 481 frames of grainy 20 s under int8 and the channel-max gate |
-| R004 | 11.46 | s | single | time | measured | the 481 frames of grainy 20 s under int8 and the channel-max gate |
-| R005 | 1.7 | x | single | factor | measured | the product probe's 7 depth-2 pairs on sample |
-
-### `harness/docs/wsp/verified/records/probe-owner-split-and-band.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 24 | levels | max | peak | measured | one 4K frame of the ungated sample render |
-| R002 | 0.12727 | % | worst_of | share | measured | the 480 frames of sample 20 s under int8 and the channel-max gate |
-| R003 | 0.08738 | % | worst_of | share | measured | the 480 frames of sample 20 s under int8 and the channel-max gate |
-| R004 | 1 | frames | sum | count | measured | the 481 frames of grainy 20 s under the channel-max gate |
-
-### `harness/docs/wsp/verified/records/probe-threshold-invariance.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 0.217737 | % | worst_of | share | measured | the 2 depth-2 pairs the gate would reuse at threshold 4.0 or 5.0 |
-| R002 | 0.217737 | % | worst_of | share | measured | the 1 depth-2 pair left when the gate's threshold is 3.0 |
-| R003 | 0.16745 | % | worst_of | share | measured | the 6 depth-2 pairs the gate would reuse on sample at 16 triples |
-
-### `harness/docs/wsp/verified/records/product-probe-engine.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 0.001 | % | worst_of | share | measured | the product probe's 4 depth-1 pairs on grainy, engine reference |
-| R002 | 0.139 | % | worst_of | share | measured | the product probe's 7 depth-2 pairs on sample, engine reference |
-| R003 | 0.216 | % | worst_of | share | measured | the product probe's 7 depth-2 pairs on sample, engine reference |
-| R004 | 0.082 | % | worst_of | share | measured | the product probe's 7 depth-2 pairs on sample, engine reference |
-
-### `harness/docs/wsp/verified/records/pyramid-budget.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 7.5 | MB | single | reuse_buffer_total | assumed | 1920x1080, 64 ch fp16, 2-row reuse buffer per layer boundary |
-| R002 | 29.5 | ms | single | dram_time_at_zero_absorption | assumed | 1920x1080, 64 ch fp16, 2-row reuse buffer per layer boundary |
-| R003 | 33.1 | ms | single | compute_floor_fp16 | assumed | 1920x1080, 64 ch fp16, 2-row reuse buffer per layer boundary |
-| R004 | 56.8 | ms | median | frame_time | assumed | 1920x1080, 64 ch fp16, 2-row reuse buffer per layer boundary |
-| R005 | 1.71601 | x | single | ceiling_vs_measured | derived | 1920x1080, 64 ch fp16, 2-row reuse buffer per layer boundary |
-| R006 | 15 | MB | single | reuse_buffer_total | assumed | 3840x2160, 64 ch fp16, 2-row reuse buffer per layer boundary |
-| R007 | 118 | ms | single | dram_time_at_zero_absorption | assumed | 3840x2160, 64 ch fp16, 2-row reuse buffer per layer boundary |
-| R008 | 132.2 | ms | single | compute_floor_fp16 | assumed | 3840x2160, 64 ch fp16, 2-row reuse buffer per layer boundary |
-
-### `harness/docs/wsp/verified/records/ratio-floor-payload-and-peak.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 0.0215 | pp | median | delta | measured | the 67 sample reuses whose fp16 share is at least 0.01% |
-| R002 | 0.01387 | pp | single | delta | measured | frame 441 on grainy |
-| R003 | 24.9 | MB | single | bytes | measured | the 481 frames of grainy 20 s at a null output |
-| R004 | 128 | levels | max | peak | measured | the 67 sample reuses whose fp16 share is at least 0.01% |
-
-### `harness/docs/wsp/verified/records/residual-scale-ve.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 0.561807 | levels | median | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
-| R002 | 1.88003 | levels | p90 | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
-| R003 | 4.35137 | levels | p99 | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
-| R004 | 8.24693 | levels | p99.9 | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
-| R005 | 33.3861 | levels | max | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
-| R006 | 99.8865 | % | single | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
-
-### `harness/docs/wsp/verified/records/residual-scale.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 1.16189 | levels | median | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
-| R002 | 4.82577 | levels | p90 | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
-| R003 | 14.3499 | levels | p99 | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
-| R004 | 44.6719 | levels | p99.9 | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
-| R005 | 109.031 | levels | max | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
-| R006 | 96.5152 | % | single | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
-
-### `harness/docs/wsp/verified/records/reuse-decision-statistic.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| RU001 | 0.844 | AUC | single | ranking | measured | the 130 frames the auto gate reused in the 205-frame cut at 1040 s of  |
-| RU002 | 0.723 | AUC | single | ranking | measured | the 130 frames the auto gate reused in the 205-frame cut at 1040 s of  |
-| RU003 | 0.855 | AUC | single | ranking | measured | the 130 frames the auto gate reused in the 205-frame cut at 1040 s of  |
-| RU004 | 0.906 | AUC | single | ranking | measured | the 130 frames the auto gate reused in the 205-frame cut at 1040 s of  |
-| RU005 | 0.384 | AUC | single | ranking | measured | the 130 frames the auto gate reused in the 205-frame cut at 1040 s of  |
-| RU006 | 91.5 | % | single | temporal texture | measured | the 130 reused frames of the 205-frame provable cut at 1040 s, plus th |
-| RU007 | 1.026 | x | median | temporal texture | measured | the 74 frames the gate rendered (not reused) in the same run |
-| RU008 | 0 | % | single | temporal texture | measured | the 74 frames the gate rendered (not reused) in the same run |
-| RU009 | 88.2 | % | single | temporal texture | measured | the 93 reused frames whose worst-frame share is UNDER the 0.1% bar - t |
-| RU010 | 0.994 | AUC | single | ranking | measured | the reused frames of the provable 960 s cut that the statistics were c |
-| RU011 | 0.489 | AUC | single | ranking | measured | the reused frames of the provable 960 s cut that the statistics were c |
-| RU012 | 0.991 | AUC | single | ranking | measured | the frames the gate reused in the provable cut at 1040s |
-| RU013 | 0.988 | AUC | single | ranking | measured | the frames the gate reused in the provable cut at 960s |
-| RU014 | 0.488 | AUC | single | ranking | measured | the frames the gate reused in the provable cut at 960s |
-| RU017 | 0.09329 | % | worst_of | picture | measured | the frames the gate reused in the provable cut at grainy-1040s |
-| RU018 | 0.388 | x | median | picture | measured | the frames the gate reused in the provable cut at grainy-1040s |
-| RU019 | 0.775 | x | median | picture | measured | the frames the gate reused in the provable cut at grainy-1040s |
-| RU020 | 1 | x | median | picture | measured | the frames the gate reused in the provable cut at grainy-1040s |
-| RU021 | 0.79771 | % | worst_of | picture | measured | the frames the gate reused in the provable cut at grainy-1040s-cleanpl |
-| RU022 | 0.9738 | x | median | picture | measured | the frames the gate reused in the provable cut at grainy-1040s-cleanpl |
-| RU023 | 28.46 | % | single | violation rate | measured | the frames the gate reused in the provable cut, grainy-1040s |
-| RU024 | 4.88 | % | single | violation rate | measured | the frames the gate reused in the provable cut, grainy-960s |
-| RU025 | 0.344 | % | worst_of | picture | measured | the 130 frames the gate reused in the provable 1040 s cut, corrected t |
-| RU026 | 0.838 | x | median | picture | measured | the 130 frames the gate reused in the provable 1040 s cut, corrected t |
-| RU027 | 0.776 | AUC | single | ranking | measured | the reusable frames the DAG predictor was scored on, grainy-1040s |
-| RU028 | 0.18 | AUC | single | ranking | measured | the reusable frames the DAG predictor was scored on, grainy-960s |
-| RU029 | 1.001 | x | median | temporal texture | measured | the reused frames of the provable cut at grainy-1040s |
-| RU030 | 1.02 | x | median | temporal texture | measured | the reused frames of the provable cut at grainy-960s |
-| RU031 | 0.4916 | % | worst_of | picture | measured | the 130 frames the gate reused in the provable 1040 s cut, composed co |
-| RU032 | 2.428 | ms | mean | frame_time | measured | 50 iterations of the split correction alone, after 10 warm-up, one pro |
-| RU033 | 3 | count | single | acceptance | measured | the reused frames of the provable cut at grainy-960s |
-| RU034 | 0.997 | x | median | picture | measured | the reused frames of the provable cut at grainy-1040s |
-| RU035 | -15.6 | % | median | instrument | measured | the frame hops of the 1040 s cut that carry a coded motion field |
-| RU049 | 26.01 | ms | median | instrument | measured | the 201 frames of the 960 s cut, rendered 1080p -> 4K through the app  |
-| RU050 | 51.45 | ms | median | instrument | measured | the 201 frames of the 960 s cut, rendered 1080p -> 4K through the app  |
-| RU051 | 0.1977 | % | max | instrument | measured | the 124 frames the product gate reuses on the 960 s cut, with the corr |
-| RU052 | 40.26 | ms | median | instrument | measured | the 201 frames of the 960 s cut rendered by the product path |
-| RU061 | 0.05626 | % | max |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
-| RU062 | 0.05389 | % | max |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
-| RU063 | 0 | % | median |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
-| RU064 | 0.00407 | % | median |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
-| RU065 | 40 | ms | median |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
-
-### `harness/docs/wsp/verified/records/reuse-motion-content.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| RU044 | 3.1879 | % | max | instrument | measured | the 8 frames the gate reuses on the dense-motion cut (threshold forced |
-| RU045 | 2.914 | % | max | instrument | measured | the 8 frames the gate reuses on the dense-motion cut (threshold forced |
-| RU046 | 189 | levels | max | instrument | measured | the 8 frames the gate reuses on the dense-motion cut (threshold forced |
-| RU047 | 8 | count | single | instrument | measured | the 8 frames the gate reuses on the dense-motion cut (threshold forced |
-| RU048 | 31.16 | levels | single | instrument | measured | the 204 frames of the dense-motion cut |
-
-### `harness/docs/wsp/verified/records/reuse-mv-reference.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| RU036 | 2.9 | % | median | instrument | measured | the P frames of the 960 s cut that carry a list0 motion field |
-| RU037 | -8.1 | % | median | instrument | measured | the reused frames of the 960 s cut that sit over the 0.1% bar under th |
-| RU038 | -13.45 | % | median | instrument | measured | the reused frames of the 960 s cut that sit over the 0.1% bar under th |
-| RU039 | 3 | count | single | instrument | measured | the reused frames of the 960 s cut that sit over the 0.1% bar under th |
-| RU040 | 14.32 | % | max | instrument | measured | consecutive frame pairs at the reused frames 1-56 of the 960 s cut, bo |
-| RU041 | 3.2 | x | median | instrument | measured | the reused frames 9-24 of the 960 s cut, i.e. the segment where the bo |
-| RU042 | 4 | count | single | instrument | measured | the reused frames of the 960 s cut, the same set the split correction  |
-| RU043 | 4 | count | single | instrument | measured | the reused frames 15-60 of the 960 s cut, the window the upsampling pr |
-
-### `harness/docs/wsp/verified/records/reuse-structural-gate.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| RV001 | 2.23 | levels | single |  | measured | the first 16 rendered frames (the tuner's window) |
-| RV002 | 63.8 | % | single |  | measured | reuse structural gate |
-
-### `harness/docs/wsp/verified/records/seek-e1-stage-attribution.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| E1-001 | 81.1 | ms | median |  | measured | two warm on-demand seeks of a 720p H.264 clip at 62.831 s |
-| E1-002 | 14 | ms | median |  | measured | two warm on-demand seeks of a 720p H.264 clip at 62.831 s |
-| E1-003 | 85 | % | median |  | measured | two warm on-demand seeks of a 720p H.264 clip at 62.831 s |
-
-### `harness/docs/wsp/verified/records/shipped-cell-and-coverage.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 0.22 | % | worst_of | share | measured | the product probe's 8 test pairs on grainy under the default luma gate |
-| R002 | 0.06887 | % | single | share | measured | frame 475 on grainy |
-| R003 | 146 | levels | max | peak | measured | the 480 frames of sample 20 s under int8 and the channel-max gate |
-| R004 | 4.8 | % | single | share | measured | the product probe's 8 test pairs on grainy under the default luma gate |
-
-### `harness/docs/wsp/verified/records/shot-cascade.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 76.5169 | % | worst_of | share | measured | 2x_ModernSpanimationV1.pth against 2x-Custom-Anime(1).pth, 1920x1080 |
-
-### `harness/docs/wsp/verified/records/sources-bd.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| S001 | 37.7153 | Mbps | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
-| S002 | 495 | count | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
-| S003 | 494 | count | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
-| S004 | 39.5525 | Mbps | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
-| S005 | 503 | count | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
-| S006 | 502 | count | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
-| S007 | 4.0383 | Mbps | single |  | measured | 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18) |
-| S008 | 480 | count | single |  | measured | 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18) |
-| S009 | 3.98243 | Mbps | single |  | measured | 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18) |
-| S010 | 480 | count | single |  | measured | 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18) |
-| S011 | 34.8281 | Mbps | single |  | measured | BDRemux 8 s cut, -c copy |
-| S012 | 249 | count | single |  | measured | BDRemux 8 s cut, -c copy |
-| S013 | 248 | count | single |  | measured | BDRemux 8 s cut, -c copy |
-| S014 | 38.2028 | Mbps | single |  | measured | BDRemux 8 s cut, -c copy |
-| S015 | 250 | count | single |  | measured | BDRemux 8 s cut, -c copy |
-| S016 | 38.2571 | Mbps | single |  | measured | BDRemux action-scene cut, -c copy |
-| S017 | 487 | count | single |  | measured | BDRemux action-scene cut, -c copy |
-| S018 | 486 | count | single |  | measured | BDRemux action-scene cut, -c copy |
-| S019 | 39.5525 | Mbps | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
-| S020 | 503 | count | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
-| S021 | 502 | count | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
-
-### `harness/docs/wsp/verified/records/splitter-stage-attribution.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| SPL-001 | 0.031 | ms | median |  | measured | two warm 60-step splitter drags (round 1 excluded) |
-
-### `harness/docs/wsp/verified/records/startup-split.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| ST001 | 33.15 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
-| ST002 | 2.39 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
-| ST003 | 23.89 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
-| ST004 | 6.56 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
-
-### `harness/docs/wsp/verified/records/streams.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 1.001 | x | median | concurrency_ratio | measured | 2 independent contexts of one plan, 1920x1080, no encoder |
-| R002 | 1.001 | x | median | concurrency_ratio | measured | 2 independent contexts of one plan, 1920x1080, no encoder |
-
-### `harness/docs/wsp/verified/records/tenbit-pipe.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| TB001 | 1 | levels | max | yuv420p10le_roundtrip | measured | every legal 10-bit luma code, chroma neutral (synthetic, in gamut) |
-| TB002 | 0 | levels | max | yuv420p10le_roundtrip | measured | every U code that keeps RGB in gamut at co-varied luma (synthetic) |
-| TB003 | 1 | levels | max | yuv420p10le_roundtrip | measured | every V code that keeps RGB in gamut at co-varied luma (synthetic) |
-| TB004 | 2 | levels | max | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
-| TB005 | 1 | levels | max | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
-| TB006 | 648 | count | single | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
-| TB007 | 647 | count | single | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
-| TB008 | 99.899 | % | max | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
-| TB009 | 1.957 | % | max | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
-
-### `harness/docs/wsp/verified/records/trt-opt-levels.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| TL001 | 197.871 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 85 |
-| TL002 | 524.654 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 8 |
-| TL003 | 1693.21 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 85 |
-| TL004 | 416.698 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 8 |
-| TL005 | 404.923 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 12 |
-| TL006 | 1169.5 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 1 |
-| TL007 | 3777.94 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 12 |
-| TL008 | 899.718 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 1 |
-| TL009 | 64.521 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 16 |
-| TL010 | 19.952 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 1 |
-| TL011 | 216.867 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 16 |
-| TL012 | 17.572 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 1 |
-| TL013 | 127.019 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 85 |
-| TL014 | 202.46 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 8 |
-| TL015 | 903.896 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 85 |
-| TL016 | 149.847 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 8 |
-| TL017 | 231.829 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 12 |
-| TL018 | 446.687 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 1 |
-| TL019 | 1549.46 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 12 |
-| TL020 | 356.238 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 1 |
-| TL021 | 53.467 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 16 |
-| TL022 | 7.861 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 1 |
-| TL023 | 122.097 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 16 |
-| TL024 | 6.604 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 1 |
-| TL025 | 5.453 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
-| TL026 | 16.213 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
-| TL027 | 29.921 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
-| TL028 | 9.555 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
-| TL029 | 5.476 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
-| TL030 | 37.521 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
-| TL031 | 38.534 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
-| TL032 | 20.007 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
-| TL033 | 26.027 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
-| TL034 | 0.675 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
-| TL035 | 21.204 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
-| TL036 | 0.486 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
-| TL037 | 127.374 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
-| TL038 | 81.024 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
-| TL039 | 101.439 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
-| TL040 | 46.831 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
-| TL041 | 2.769 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
-| TL042 | 17.408 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
-| TL043 | 46.404 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
-| TL044 | 9.942 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
-| TL045 | 5.493 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
-| TL046 | 37.415 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
-| TL047 | 44.422 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
-| TL048 | 20.587 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
-| TL049 | 5.313 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
-| TL050 | 0.675 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
-| TL051 | 18.278 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
-| TL052 | 0.486 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
-| TL053 | 23.743 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
-| TL054 | 3.069 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
-| TL055 | 27.956 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
-| TL056 | 2.597 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
-| TL057 | 31.428 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
-| TL058 | 7.606 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
-| TL059 | 39.844 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
-| TL060 | 7.146 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
-| TL061 | 18.172 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
-| TL062 | 0.194 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
-| TL063 | 12.008 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
-| TL064 | 0.138 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
-| TL065 | 63.29 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 854 |
-| TL066 | 12.259 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 85 |
-| TL067 | 59.51 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 854 |
-| TL068 | 12.26 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 85 |
-| TL069 | 101.921 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 128 |
-| TL070 | 27.321 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 12 |
-| TL071 | 99.083 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 128 |
-| TL072 | 27.323 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 12 |
-| TL073 | 36.292 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 160 |
-| TL074 | 0.666 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 16 |
-| TL075 | 41.057 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 160 |
-| TL076 | 0.603 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 16 |
-| TL077 | 192.031 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 192 |
-| TL078 | 61.674 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 19 |
-| TL079 | 194.198 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 192 |
-| TL080 | 61.784 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 19 |
-| TL081 | 61.966 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
-| TL082 | 16.753 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
-| TL083 | 66.527 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
-| TL084 | 16.746 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
-| TL085 | 100.815 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
-| TL086 | 36.992 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
-| TL087 | 109.333 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
-| TL088 | 37.068 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
-| TL089 | 33.477 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
-| TL090 | 0.891 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
-| TL091 | 42.918 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
-| TL092 | 0.672 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
-| TL093 | 2525.88 | s | single |  | measured | engine build wall time: wild OmniSR/64nf5nr 4x-OmniSR-DIV2K.pth 854x48 |
-| TL094 | 275.638 | ms | median |  | measured | runtime per call median: wild OmniSR/64nf5nr 4x-OmniSR-DIV2K.pth 854x4 |
-| TL095 | 2636.87 | s | single |  | measured | engine build wall time: wild OmniSR/64nf5nr 4x-OmniSR-DIV2K.pth 854x48 |
-| TL096 | 278.102 | ms | median |  | measured | runtime per call median: wild OmniSR/64nf5nr 4x-OmniSR-DIV2K.pth 854x4 |
-| TL097 | 120.272 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 8 |
-| TL098 | 179.271 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
-| TL099 | 191.108 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 8 |
-| TL100 | 176.671 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
-| TL101 | 206.373 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 1 |
-| TL102 | 408.19 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
-| TL103 | 303.834 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 1 |
-| TL104 | 396.219 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
-| TL105 | 55.144 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 1 |
-| TL106 | 7.054 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
-| TL107 | 137.66 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 1 |
-| TL108 | 6.587 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
-| TL109 | 66.549 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 854x480 l |
-| TL110 | 27.265 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 854x480  |
-| TL111 | 766.54 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 854x480 l |
-| TL112 | 27.541 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 854x480  |
-| TL113 | 108.315 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 1280x720  |
-| TL114 | 62.185 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 1280x720 |
-| TL115 | 983.237 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 1280x720  |
-| TL116 | 62.129 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 1280x720 |
-| TL117 | 36.944 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 160x120 l |
-| TL118 | 1.747 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 160x120  |
-| TL119 | 52.435 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 160x120 l |
-| TL120 | 1.799 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 160x120  |
-| TL121 | 205.85 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 1920x1080 |
-| TL122 | 138.097 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 1920x108 |
-| TL123 | 2160.81 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 1920x1080 |
-| TL124 | 138.028 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 1920x108 |
-| TL125 | 32.485 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 854x4 |
-| TL126 | 9.412 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 854x |
-| TL127 | 136.884 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 854x4 |
-| TL128 | 9.475 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 854x |
-| TL129 | 39.144 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 1280x |
-| TL130 | 21.349 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 1280 |
-| TL131 | 165.238 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 1280x |
-| TL132 | 20.949 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 1280 |
-| TL133 | 27.833 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 160x1 |
-| TL134 | 0.53 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 160x |
-| TL135 | 15.003 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 160x1 |
-| TL136 | 0.516 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 160x |
-| TL137 | 1276.21 | s | single |  | measured | engine build wall time: creator SCUNet/only scunet_color_real_psnr.pth |
-| TL138 | 96.027 | ms | median |  | measured | runtime per call median: creator SCUNet/only scunet_color_real_psnr.pt |
-| TL139 | 1022.31 | s | single |  | measured | engine build wall time: creator SCUNet/only scunet_color_real_psnr.pth |
-| TL140 | 175.859 | ms | median |  | measured | runtime per call median: creator SCUNet/only scunet_color_real_psnr.pt |
-| TL141 | 26.414 | s | single |  | measured | engine build wall time: rife RIFE/4.6 rife4.6.pkl 854x480 level 3 |
-| TL142 | 1.812 | ms | median |  | measured | runtime per call median: rife RIFE/4.6 rife4.6.pkl 854x480 level 3 |
-| TL143 | 56.341 | s | single |  | measured | engine build wall time: rife RIFE/4.6 rife4.6.pkl 854x480 level 5 |
-| TL144 | 1.809 | ms | median |  | measured | runtime per call median: rife RIFE/4.6 rife4.6.pkl 854x480 level 5 |
-
-### `harness/docs/wsp/verified/records/trt-rtx-activation-fusion.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| A001 | 0 | count | single | aa_mismatch | measured | SELU: same plan twice (A/A), 0 differing outputs over 6 plans x 16 inp |
-| A002 | 0 | count | single | aa_mismatch | measured | Softplus: same plan twice (A/A), 0 differing outputs over 6 plans x 16 |
-| A003 | 0 | count | single | aa_mismatch | measured | scalar PReLU: same plan twice (A/A), 0 differing outputs over 6 plans  |
-| A004 | 0 | count | single | aa_mismatch | measured | per-channel PReLU: same plan twice (A/A), 0 differing outputs over 6 p |
-| D001 | 1.35675 | x | median | speedup | derived | SELU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| D002 | 1.17324 | x | median | speedup | derived | SELU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
-| D003 | 1.15641 | x | median | speedup | derived | SELU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| D004 | 1.17879 | x | median | speedup | derived | SELU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| D005 | 1.0236 | x | median | speedup | derived | SELU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
-| D006 | 1.15161 | x | median | speedup | derived | SELU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| D007 | 1.31633 | x | median | speedup | derived | Softplus: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| D008 | 1.08705 | x | median | speedup | derived | Softplus: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
-| D009 | 1.21092 | x | median | speedup | derived | Softplus: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| D010 | 1.16052 | x | median | speedup | derived | Softplus: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| D011 | 0.937067 | x | median | speedup | derived | Softplus: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
-| D012 | 1.23846 | x | median | speedup | derived | Softplus: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| D013 | 1.33253 | x | median | speedup | derived | scalar PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| D014 | 1.09398 | x | median | speedup | derived | scalar PReLU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
-| D015 | 1.21806 | x | median | speedup | derived | scalar PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| D016 | 1.1789 | x | median | speedup | derived | scalar PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| D017 | 0.939812 | x | median | speedup | derived | scalar PReLU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
-| D018 | 1.2544 | x | median | speedup | derived | scalar PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| D019 | 1.10742 | x | median | speedup | derived | per-channel PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| D020 | 0.91458 | x | median | speedup | derived | per-channel PReLU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
-| D021 | 1.21085 | x | median | speedup | derived | per-channel PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| D022 | 0.978704 | x | median | speedup | derived | per-channel PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| D023 | 0.784 | x | median | speedup | derived | per-channel PReLU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
-| D024 | 1.24835 | x | median | speedup | derived | per-channel PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| L001 | 4 | count | single | layers | measured | engine layer count: SELU standard plain, 1x64x480x854 fp16 opt-3 |
-| L002 | 8 | count | single | layers | measured | engine layer count: SELU standard rewrite, 1x64x480x854 fp16 opt-3 |
-| L003 | 5 | count | single | layers | measured | engine layer count: SELU rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| L004 | 4 | count | single | layers | measured | engine layer count: SELU rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
-| L005 | 5 | count | single | layers | measured | engine layer count: SELU rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| L006 | 4 | count | single | layers | measured | engine layer count: SELU rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
-| L007 | 4 | count | single | layers | measured | engine layer count: Softplus standard plain, 1x64x480x854 fp16 opt-3 |
-| L008 | 4 | count | single | layers | measured | engine layer count: Softplus standard rewrite, 1x64x480x854 fp16 opt-3 |
-| L009 | 5 | count | single | layers | measured | engine layer count: Softplus rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| L010 | 4 | count | single | layers | measured | engine layer count: Softplus rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
-| L011 | 5 | count | single | layers | measured | engine layer count: Softplus rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| L012 | 4 | count | single | layers | measured | engine layer count: Softplus rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
-| L013 | 4 | count | single | layers | measured | engine layer count: scalar PReLU standard plain, 1x64x480x854 fp16 opt |
-| L014 | 4 | count | single | layers | measured | engine layer count: scalar PReLU standard rewrite, 1x64x480x854 fp16 o |
-| L015 | 5 | count | single | layers | measured | engine layer count: scalar PReLU rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| L016 | 4 | count | single | layers | measured | engine layer count: scalar PReLU rtx17 rewrite, 1x64x480x854 fp16 opt- |
-| L017 | 5 | count | single | layers | measured | engine layer count: scalar PReLU rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| L018 | 4 | count | single | layers | measured | engine layer count: scalar PReLU rtx18 rewrite, 1x64x480x854 fp16 opt- |
-| L019 | 9 | count | single | layers | measured | engine layer count: per-channel PReLU standard plain, 1x64x480x854 fp1 |
-| L020 | 9 | count | single | layers | measured | engine layer count: per-channel PReLU standard rewrite, 1x64x480x854 f |
-| L021 | 5 | count | single | layers | measured | engine layer count: per-channel PReLU rtx17 plain, 1x64x480x854 fp16 o |
-| L022 | 4 | count | single | layers | measured | engine layer count: per-channel PReLU rtx17 rewrite, 1x64x480x854 fp16 |
-| L023 | 5 | count | single | layers | measured | engine layer count: per-channel PReLU rtx18 plain, 1x64x480x854 fp16 o |
-| L024 | 4 | count | single | layers | measured | engine layer count: per-channel PReLU rtx18 rewrite, 1x64x480x854 fp16 |
-| P001 | 0.00390625 | levels | max | peak | measured | SELU: plain vs rewrite on standard (16 deterministic 1x64x64x64 fp16 i |
-| P002 | 0.0078125 | levels | max | peak | measured | SELU: plain vs rewrite on rtx17 (16 deterministic 1x64x64x64 fp16 inpu |
-| P003 | 0.0078125 | levels | max | peak | measured | SELU: plain vs rewrite on rtx18 (16 deterministic 1x64x64x64 fp16 inpu |
-| P004 | 0 | levels | max | peak | measured | Softplus: plain vs rewrite on standard (16 deterministic 1x64x64x64 fp |
-| P005 | 0.00488281 | levels | max | peak | measured | Softplus: plain vs rewrite on rtx17 (16 deterministic 1x64x64x64 fp16  |
-| P006 | 0.00488281 | levels | max | peak | measured | Softplus: plain vs rewrite on rtx18 (16 deterministic 1x64x64x64 fp16  |
-| P007 | 0 | levels | max | peak | measured | scalar PReLU: plain vs rewrite on standard (16 deterministic 1x64x64x6 |
-| P008 | 0 | levels | max | peak | measured | scalar PReLU: plain vs rewrite on rtx17 (16 deterministic 1x64x64x64 f |
-| P009 | 0 | levels | max | peak | measured | scalar PReLU: plain vs rewrite on rtx18 (16 deterministic 1x64x64x64 f |
-| P010 | 0.00390625 | levels | max | peak | measured | per-channel PReLU: plain vs rewrite on standard (16 deterministic 1x64 |
-| P011 | 0 | levels | max | peak | measured | per-channel PReLU: plain vs rewrite on rtx17 (16 deterministic 1x64x64 |
-| P012 | 0 | levels | max | peak | measured | per-channel PReLU: plain vs rewrite on rtx18 (16 deterministic 1x64x64 |
-| T001 | 1.84422 | ms | median | frame_time | measured | SELU: standard plain, 1x64x480x854 fp16 opt-3 |
-| T002 | 2.97472 | ms | median | frame_time | measured | SELU: standard rewrite, 1x64x480x854 fp16 opt-3 |
-| T003 | 2.50214 | ms | median | frame_time | measured | SELU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| T004 | 2.16371 | ms | median | frame_time | measured | SELU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
-| T005 | 2.17395 | ms | median | frame_time | measured | SELU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| T006 | 1.88774 | ms | median | frame_time | measured | SELU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
-| T007 | 1.84678 | ms | median | frame_time | measured | Softplus: standard plain, 1x64x480x854 fp16 opt-3 |
-| T008 | 1.84938 | ms | median | frame_time | measured | Softplus: standard rewrite, 1x64x480x854 fp16 opt-3 |
-| T009 | 2.43098 | ms | median | frame_time | measured | Softplus: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| T010 | 2.00755 | ms | median | frame_time | measured | Softplus: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
-| T011 | 2.14323 | ms | median | frame_time | measured | Softplus: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| T012 | 1.73056 | ms | median | frame_time | measured | Softplus: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
-| T013 | 1.82016 | ms | median | frame_time | measured | scalar PReLU: standard plain, 1x64x480x854 fp16 opt-3 |
-| T014 | 1.8263 | ms | median | frame_time | measured | scalar PReLU: standard rewrite, 1x64x480x854 fp16 opt-3 |
-| T015 | 2.42542 | ms | median | frame_time | measured | scalar PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| T016 | 1.99122 | ms | median | frame_time | measured | scalar PReLU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
-| T017 | 2.14579 | ms | median | frame_time | measured | scalar PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| T018 | 1.71061 | ms | median | frame_time | measured | scalar PReLU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
-| T019 | 2.18778 | ms | median | frame_time | measured | per-channel PReLU: standard plain, 1x64x480x854 fp16 opt-3 |
-| T020 | 3.0039 | ms | median | frame_time | measured | per-channel PReLU: standard rewrite, 1x64x480x854 fp16 opt-3 |
-| T021 | 2.42278 | ms | median | frame_time | measured | per-channel PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
-| T022 | 2.0009 | ms | median | frame_time | measured | per-channel PReLU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
-| T023 | 2.14118 | ms | median | frame_time | measured | per-channel PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
-| T024 | 1.71522 | ms | median | frame_time | measured | per-channel PReLU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
-
-### `harness/docs/wsp/verified/records/wall-fixed-cost.jsonl`
-
-| id | value | unit | statistic | of | tier | population |
-|---|---|---|---|---|---|---|
-| R001 | 45.02 | ms | mean | frame_time | measured | the 481 frames of grainy 20 s, rendered to a null muxer |
-| R002 | 50.33 | ms | mean | frame_time | measured | the 481 frames of grainy 20 s, rendered to a null muxer |
-| R003 | 1.118 | x | single | speedup | measured | the 481 frames of grainy 20 s, rendered to a null muxer |
-| R004 | 41 | frames | sum | count | measured | the 83 reuses the shipped channel-max gate makes, from the render's ow |
-| R005 | 0.07546 | % | worst_of | share | measured | the 83 reuses the shipped channel-max gate makes, from the render's ow |
-| R006 | 0.0116 | % | single | share | measured | one 1080p frame |
 
 ### `harness/model/esrgan-compact/records/int8-1440x1080-native.jsonl`
 
@@ -2731,6 +2131,14 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R004 | 0.09169 | % | worst_of | share | measured | 4 frames, 1920x1080, int8 epilogue chain vs fp16, calibration on frame |
 | R005 | 55 | levels | max | peak | measured | 4 frames, 1920x1080, int8 epilogue chain vs fp16, calibration on frame |
 
+### `harness/model/esrgan-compact/records/luma-cell-block-mean.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 3.78 | levels | max | block_mean | measured | all 480 frames of sample 20 s, gated against ungated, same comparator |
+| R002 | 37.27 | levels | max | block_mean | measured | all 480 frames of sample 20 s, gated against ungated, same comparator |
+| R003 | 5.32 | levels | max | block_mean | measured | all 480 frames of sample 20 s, gated against ungated, same comparator |
+
 ### `harness/model/esrgan-compact/records/model-fit.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
@@ -2854,6 +2262,15 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R002 | -1.38866 | x | min | slope | measured | all 17 PReLU tensors of the 2x Custom model |
 | R003 | 1.62437 | x | median | slope | measured | all 17 PReLU tensors of the 2x Custom model |
 
+### `harness/model/esrgan-compact/records/payload-guard-pair.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| PG001 | 0 | % | worst_of |  | measured | sample20s.mkv, 494 frames, int8 fit, payload read without an event gua |
+| PG002 | 0 | count | single |  | measured | sample20s.mkv, 494 frames, int8 fit, payload read without an event gua |
+| PG003 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, payload read without an event gua |
+| PG004 | 0 | levels | max |  | measured | sample20s.mkv, 494 frames, int8 fit, payload read without an event gua |
+
 ### `harness/model/esrgan-compact/records/peak-look.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
@@ -2862,6 +2279,31 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | P002 | 0.01461 | % | worst_of | share | measured | sample20s.mkv, 7 spread frames (held out of the 8 calibration frames), |
 | P003 | 19 | count | max | blob | measured | sample20s.mkv, 7 spread frames (held out of the 8 calibration frames), |
 | P004 | 4 | count | min | blob | measured | sample20s.mkv, 7 spread frames (held out of the 8 calibration frames), |
+
+### `harness/model/esrgan-compact/records/pipe-ab.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| ID001 | 0 | % | worst_of | share | measured | identity control: one file on both sides, 495 frames |
+| ID002 | 0 | count | single | pixel_defect | measured | identity control: one file on both sides, 495 frames |
+| ID003 | 0 | levels | max | excess | measured | identity control: one file on both sides, 495 frames |
+| ID004 | 0 | levels | max | peak | measured | identity control: one file on both sides, 495 frames |
+| PA001 | 0 | % | worst_of | share | measured | rgb48 arm twice, 495 frames |
+| PA002 | 0 | count | single | pixel_defect | measured | rgb48 arm twice, 495 frames |
+| PA003 | 0 | levels | max | excess | measured | rgb48 arm twice, 495 frames |
+| PA004 | 0 | levels | max | peak | measured | rgb48 arm twice, 495 frames |
+| PB001 | 0 | % | worst_of | share | measured | yuv420p10 arm twice, 495 frames |
+| PB002 | 0 | count | single | pixel_defect | measured | yuv420p10 arm twice, 495 frames |
+| PB003 | 0 | levels | max | excess | measured | yuv420p10 arm twice, 495 frames |
+| PB004 | 0 | levels | max | peak | measured | yuv420p10 arm twice, 495 frames |
+| PC001 | 1.1794 | % | worst_of | share | measured | 495 frames of the 20.6 s clip at 2880x2160, HEVC 10-bit: rgb48le arm v |
+| PC002 | 126 | count | single | pixel_defect | measured | 495 frames of the 20.6 s clip at 2880x2160, HEVC 10-bit: rgb48le arm v |
+| PC003 | 5.5166 | levels | max | excess | measured | 495 frames of the 20.6 s clip at 2880x2160, HEVC 10-bit: rgb48le arm v |
+| PC004 | 84 | levels | max | peak | measured | 495 frames of the 20.6 s clip at 2880x2160, HEVC 10-bit: rgb48le arm v |
+| PL001 | 3.21502e-05 | % | worst_of | share | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
+| PL002 | 0 | count | single | pixel_defect | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
+| PL003 | 1.98608 | levels | max | excess | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
+| PL004 | 11 | levels | max | peak | measured | 24 frames spread over the 20.6 s clip (0-0.25, 6-6.25, 12-12.25, 18-18 |
 
 ### `harness/model/esrgan-compact/records/prelu-form-third-model.jsonl`
 
@@ -2895,6 +2337,201 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | PF014 | 39.24 | ms | median |  | measured | the same 52 frames and settings, the rewritten plan swapped in |
 | PF015 | 0.01767 | % | worst_of |  | measured | the ffv1 pair of the same 52 frames, base against form A |
 
+### `harness/model/esrgan-compact/records/prelu-forms.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 23.51 | ms | median | frame_time | measured | C=32 prelu: whole 16-block body, 1920x1080, synthesized random weights |
+| R002 | 25.06 | ms | median | frame_time | measured | C=32 affine: whole 16-block body, 1920x1080, synthesized random weight |
+| R003 | 26.89 | ms | median | frame_time | measured | C=32 leaky: whole 16-block body, 1920x1080, synthesized random weights |
+| R004 | 46.8 | ms | median | frame_time | measured | C=64 prelu: whole 16-block body, 1920x1080, synthesized random weights |
+
+### `harness/model/esrgan-compact/records/probe-adversarial.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 0.11 | % | worst_of | share | measured | the 13 worst reuse events of grainy 20 s, ranked by the gate's channel |
+| R002 | 0.083 | % | worst_of | share | measured | the 13 worst reuse events of grainy 20 s, ranked by the gate's channel |
+| R003 | 0 | % | worst_of | share | measured | the 4 depth-1 pairs of the 16-triple spread sample |
+| R004 | 0.168 | % | worst_of | share | measured | the 13 worst reuse events of sample 20 s, chain 4 |
+
+### `harness/model/esrgan-compact/records/probe-cost.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 2.88 | s | single | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
+| R002 | 21.14 | s | single | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
+| R003 | 19.06 | s | single | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
+| R004 | 1.93 | s | single | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
+| R005 | 45.14 | s | sum | time | measured | one clip, 16 decoded triples, 1920x1080 -> 2160p |
+
+### `harness/model/esrgan-compact/records/probe-mirror-and-blockmax.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 0.095 | % | worst_of | share | measured | the 8 test pairs of sample at 16 triples, mirrored order |
+| R002 | 0.077 | % | worst_of | share | measured | the 8 test pairs of sample at 16 triples, mirrored order |
+| R003 | 0.07108 | % | single | share | measured | frame 475 against its closest earlier frame |
+| R004 | 17.3 | % | single | reuse | measured | the 481 frames of grainy 20 s with the block-max condition at 8 |
+| R005 | 0 | count | sum | count | measured | the 8 test pairs of sample at 16 triples, mirrored order |
+
+### `harness/model/esrgan-compact/records/probe-owner-and-scan-cost.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 0.08876 | % | single | share | measured | frame 441, the int8 worst |
+| R002 | 0.07489 | % | single | share | measured | frame 441, the int8 worst |
+| R003 | 0.00034 | % | worst_of | share | measured | the 481 frames of grainy 20 s under int8 and the channel-max gate |
+| R004 | 11.46 | s | single | time | measured | the 481 frames of grainy 20 s under int8 and the channel-max gate |
+| R005 | 1.7 | x | single | factor | measured | the product probe's 7 depth-2 pairs on sample |
+
+### `harness/model/esrgan-compact/records/probe-owner-split-and-band.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 24 | levels | max | peak | measured | one 4K frame of the ungated sample render |
+| R002 | 0.12727 | % | worst_of | share | measured | the 480 frames of sample 20 s under int8 and the channel-max gate |
+| R003 | 0.08738 | % | worst_of | share | measured | the 480 frames of sample 20 s under int8 and the channel-max gate |
+| R004 | 1 | frames | sum | count | measured | the 481 frames of grainy 20 s under the channel-max gate |
+
+### `harness/model/esrgan-compact/records/probe-threshold-invariance.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 0.217737 | % | worst_of | share | measured | the 2 depth-2 pairs the gate would reuse at threshold 4.0 or 5.0 |
+| R002 | 0.217737 | % | worst_of | share | measured | the 1 depth-2 pair left when the gate's threshold is 3.0 |
+| R003 | 0.16745 | % | worst_of | share | measured | the 6 depth-2 pairs the gate would reuse on sample at 16 triples |
+
+### `harness/model/esrgan-compact/records/product-probe-engine.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 0.001 | % | worst_of | share | measured | the product probe's 4 depth-1 pairs on grainy, engine reference |
+| R002 | 0.139 | % | worst_of | share | measured | the product probe's 7 depth-2 pairs on sample, engine reference |
+| R003 | 0.216 | % | worst_of | share | measured | the product probe's 7 depth-2 pairs on sample, engine reference |
+| R004 | 0.082 | % | worst_of | share | measured | the product probe's 7 depth-2 pairs on sample, engine reference |
+
+### `harness/model/esrgan-compact/records/pyramid-budget.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 7.5 | MB | single | reuse_buffer_total | assumed | 1920x1080, 64 ch fp16, 2-row reuse buffer per layer boundary |
+| R002 | 29.5 | ms | single | dram_time_at_zero_absorption | assumed | 1920x1080, 64 ch fp16, 2-row reuse buffer per layer boundary |
+| R003 | 33.1 | ms | single | compute_floor_fp16 | assumed | 1920x1080, 64 ch fp16, 2-row reuse buffer per layer boundary |
+| R004 | 56.8 | ms | median | frame_time | assumed | 1920x1080, 64 ch fp16, 2-row reuse buffer per layer boundary |
+| R005 | 1.71601 | x | single | ceiling_vs_measured | derived | 1920x1080, 64 ch fp16, 2-row reuse buffer per layer boundary |
+| R006 | 15 | MB | single | reuse_buffer_total | assumed | 3840x2160, 64 ch fp16, 2-row reuse buffer per layer boundary |
+| R007 | 118 | ms | single | dram_time_at_zero_absorption | assumed | 3840x2160, 64 ch fp16, 2-row reuse buffer per layer boundary |
+| R008 | 132.2 | ms | single | compute_floor_fp16 | assumed | 3840x2160, 64 ch fp16, 2-row reuse buffer per layer boundary |
+
+### `harness/model/esrgan-compact/records/ratio-floor-payload-and-peak.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 0.0215 | pp | median | delta | measured | the 67 sample reuses whose fp16 share is at least 0.01% |
+| R002 | 0.01387 | pp | single | delta | measured | frame 441 on grainy |
+| R003 | 24.9 | MB | single | bytes | measured | the 481 frames of grainy 20 s at a null output |
+| R004 | 128 | levels | max | peak | measured | the 67 sample reuses whose fp16 share is at least 0.01% |
+
+### `harness/model/esrgan-compact/records/residual-scale-ve.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 0.561807 | levels | median | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
+| R002 | 1.88003 | levels | p90 | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
+| R003 | 4.35137 | levels | p99 | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
+| R004 | 8.24693 | levels | p99.9 | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
+| R005 | 33.3861 | levels | max | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
+| R006 | 99.8865 | % | single | levels | measured | ve60.raw 1920x1080, correction |out-nearest| |
+
+### `harness/model/esrgan-compact/records/residual-scale.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 1.16189 | levels | median | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
+| R002 | 4.82577 | levels | p90 | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
+| R003 | 14.3499 | levels | p99 | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
+| R004 | 44.6719 | levels | p99.9 | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
+| R005 | 109.031 | levels | max | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
+| R006 | 96.5152 | % | single | levels | measured | frame1080p.raw 1440x1080, correction |out-nearest| |
+
+### `harness/model/esrgan-compact/records/reuse-decision-statistic.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| RU001 | 0.844 | AUC | single | ranking | measured | the 130 frames the auto gate reused in the 205-frame cut at 1040 s of  |
+| RU002 | 0.723 | AUC | single | ranking | measured | the 130 frames the auto gate reused in the 205-frame cut at 1040 s of  |
+| RU003 | 0.855 | AUC | single | ranking | measured | the 130 frames the auto gate reused in the 205-frame cut at 1040 s of  |
+| RU004 | 0.906 | AUC | single | ranking | measured | the 130 frames the auto gate reused in the 205-frame cut at 1040 s of  |
+| RU005 | 0.384 | AUC | single | ranking | measured | the 130 frames the auto gate reused in the 205-frame cut at 1040 s of  |
+| RU006 | 91.5 | % | single | temporal texture | measured | the 130 reused frames of the 205-frame provable cut at 1040 s, plus th |
+| RU007 | 1.026 | x | median | temporal texture | measured | the 74 frames the gate rendered (not reused) in the same run |
+| RU008 | 0 | % | single | temporal texture | measured | the 74 frames the gate rendered (not reused) in the same run |
+| RU009 | 88.2 | % | single | temporal texture | measured | the 93 reused frames whose worst-frame share is UNDER the 0.1% bar - t |
+| RU010 | 0.994 | AUC | single | ranking | measured | the reused frames of the provable 960 s cut that the statistics were c |
+| RU011 | 0.489 | AUC | single | ranking | measured | the reused frames of the provable 960 s cut that the statistics were c |
+| RU012 | 0.991 | AUC | single | ranking | measured | the frames the gate reused in the provable cut at 1040s |
+| RU013 | 0.988 | AUC | single | ranking | measured | the frames the gate reused in the provable cut at 960s |
+| RU014 | 0.488 | AUC | single | ranking | measured | the frames the gate reused in the provable cut at 960s |
+| RU017 | 0.09329 | % | worst_of | picture | measured | the frames the gate reused in the provable cut at grainy-1040s |
+| RU018 | 0.388 | x | median | picture | measured | the frames the gate reused in the provable cut at grainy-1040s |
+| RU019 | 0.775 | x | median | picture | measured | the frames the gate reused in the provable cut at grainy-1040s |
+| RU020 | 1 | x | median | picture | measured | the frames the gate reused in the provable cut at grainy-1040s |
+| RU021 | 0.79771 | % | worst_of | picture | measured | the frames the gate reused in the provable cut at grainy-1040s-cleanpl |
+| RU022 | 0.9738 | x | median | picture | measured | the frames the gate reused in the provable cut at grainy-1040s-cleanpl |
+| RU023 | 28.46 | % | single | violation rate | measured | the frames the gate reused in the provable cut, grainy-1040s |
+| RU024 | 4.88 | % | single | violation rate | measured | the frames the gate reused in the provable cut, grainy-960s |
+| RU025 | 0.344 | % | worst_of | picture | measured | the 130 frames the gate reused in the provable 1040 s cut, corrected t |
+| RU026 | 0.838 | x | median | picture | measured | the 130 frames the gate reused in the provable 1040 s cut, corrected t |
+| RU027 | 0.776 | AUC | single | ranking | measured | the reusable frames the DAG predictor was scored on, grainy-1040s |
+| RU028 | 0.18 | AUC | single | ranking | measured | the reusable frames the DAG predictor was scored on, grainy-960s |
+| RU029 | 1.001 | x | median | temporal texture | measured | the reused frames of the provable cut at grainy-1040s |
+| RU030 | 1.02 | x | median | temporal texture | measured | the reused frames of the provable cut at grainy-960s |
+| RU031 | 0.4916 | % | worst_of | picture | measured | the 130 frames the gate reused in the provable 1040 s cut, composed co |
+| RU032 | 2.428 | ms | mean | frame_time | measured | 50 iterations of the split correction alone, after 10 warm-up, one pro |
+| RU033 | 3 | count | single | acceptance | measured | the reused frames of the provable cut at grainy-960s |
+| RU034 | 0.997 | x | median | picture | measured | the reused frames of the provable cut at grainy-1040s |
+| RU035 | -15.6 | % | median | instrument | measured | the frame hops of the 1040 s cut that carry a coded motion field |
+| RU049 | 26.01 | ms | median | instrument | measured | the 201 frames of the 960 s cut, rendered 1080p -> 4K through the app  |
+| RU050 | 51.45 | ms | median | instrument | measured | the 201 frames of the 960 s cut, rendered 1080p -> 4K through the app  |
+| RU051 | 0.1977 | % | max | instrument | measured | the 124 frames the product gate reuses on the 960 s cut, with the corr |
+| RU052 | 40.26 | ms | median | instrument | measured | the 201 frames of the 960 s cut rendered by the product path |
+| RU061 | 0.05626 | % | max |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
+| RU062 | 0.05389 | % | max |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
+| RU063 | 0 | % | median |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
+| RU064 | 0.00407 | % | median |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
+| RU065 | 40 | ms | median |  | measured | the 41 frames of the w1040_x4 cut rendered by the 4x animevideov3 mode |
+
+### `harness/model/esrgan-compact/records/reuse-motion-content.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| RU044 | 3.1879 | % | max | instrument | measured | the 8 frames the gate reuses on the dense-motion cut (threshold forced |
+| RU045 | 2.914 | % | max | instrument | measured | the 8 frames the gate reuses on the dense-motion cut (threshold forced |
+| RU046 | 189 | levels | max | instrument | measured | the 8 frames the gate reuses on the dense-motion cut (threshold forced |
+| RU047 | 8 | count | single | instrument | measured | the 8 frames the gate reuses on the dense-motion cut (threshold forced |
+| RU048 | 31.16 | levels | single | instrument | measured | the 204 frames of the dense-motion cut |
+
+### `harness/model/esrgan-compact/records/reuse-mv-reference.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| RU036 | 2.9 | % | median | instrument | measured | the P frames of the 960 s cut that carry a list0 motion field |
+| RU037 | -8.1 | % | median | instrument | measured | the reused frames of the 960 s cut that sit over the 0.1% bar under th |
+| RU038 | -13.45 | % | median | instrument | measured | the reused frames of the 960 s cut that sit over the 0.1% bar under th |
+| RU039 | 3 | count | single | instrument | measured | the reused frames of the 960 s cut that sit over the 0.1% bar under th |
+| RU040 | 14.32 | % | max | instrument | measured | consecutive frame pairs at the reused frames 1-56 of the 960 s cut, bo |
+| RU041 | 3.2 | x | median | instrument | measured | the reused frames 9-24 of the 960 s cut, i.e. the segment where the bo |
+| RU042 | 4 | count | single | instrument | measured | the reused frames of the 960 s cut, the same set the split correction  |
+| RU043 | 4 | count | single | instrument | measured | the reused frames 15-60 of the 960 s cut, the window the upsampling pr |
+
+### `harness/model/esrgan-compact/records/reuse-structural-gate.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| RV001 | 2.23 | levels | single |  | measured | the first 16 rendered frames (the tuner's window) |
+| RV002 | 63.8 | % | single |  | measured | reuse structural gate |
+
 ### `harness/model/esrgan-compact/records/rrdb-scope.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
@@ -2923,6 +2560,47 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 1.55 | x | single | speedup | measured | the 480 frames of reference clip 20 s, int8 FORCED under the channel-m |
 | R004 | 4.42 | ms | mean | time | measured | the 480 frames of reference clip 20 s, int8 FORCED under the channel-m |
 
+### `harness/model/esrgan-compact/records/shipped-cell-and-coverage.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 0.22 | % | worst_of | share | measured | the product probe's 8 test pairs on grainy under the default luma gate |
+| R002 | 0.06887 | % | single | share | measured | frame 475 on grainy |
+| R003 | 146 | levels | max | peak | measured | the 480 frames of sample 20 s under int8 and the channel-max gate |
+| R004 | 4.8 | % | single | share | measured | the product probe's 8 test pairs on grainy under the default luma gate |
+
+### `harness/model/esrgan-compact/records/shot-cascade.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 76.5169 | % | worst_of | share | measured | 2x_ModernSpanimationV1.pth against 2x-Custom-Anime(1).pth, 1920x1080 |
+
+### `harness/model/esrgan-compact/records/sources-bd.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| S001 | 37.7153 | Mbps | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
+| S002 | 495 | count | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
+| S003 | 494 | count | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
+| S004 | 39.5525 | Mbps | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
+| S005 | 503 | count | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
+| S006 | 502 | count | single |  | measured | BDRemux 1080p24 h264 High, -c copy (2026-11-18) |
+| S007 | 4.0383 | Mbps | single |  | measured | 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18) |
+| S008 | 480 | count | single |  | measured | 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18) |
+| S009 | 3.98243 | Mbps | single |  | measured | 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18) |
+| S010 | 480 | count | single |  | measured | 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18) |
+| S011 | 34.8281 | Mbps | single |  | measured | BDRemux 8 s cut, -c copy |
+| S012 | 249 | count | single |  | measured | BDRemux 8 s cut, -c copy |
+| S013 | 248 | count | single |  | measured | BDRemux 8 s cut, -c copy |
+| S014 | 38.2028 | Mbps | single |  | measured | BDRemux 8 s cut, -c copy |
+| S015 | 250 | count | single |  | measured | BDRemux 8 s cut, -c copy |
+| S016 | 38.2571 | Mbps | single |  | measured | BDRemux action-scene cut, -c copy |
+| S017 | 487 | count | single |  | measured | BDRemux action-scene cut, -c copy |
+| S018 | 486 | count | single |  | measured | BDRemux action-scene cut, -c copy |
+| S019 | 39.5525 | Mbps | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
+| S020 | 503 | count | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
+| S021 | 502 | count | single |  | measured | BDRemux battle-scene cut, -c copy (the same media as sample20s.mkv) |
+
 ### `harness/model/esrgan-compact/records/span-app.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
@@ -2937,6 +2615,36 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | SC002 | 2.38 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
 | SC003 | 5.84 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
 | SC004 | 1.28 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
+
+### `harness/model/esrgan-compact/records/startup-split.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| ST001 | 33.15 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
+| ST002 | 2.39 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
+| ST003 | 23.89 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
+| ST004 | 6.56 | s | single |  | measured | sample20s.mkv, one cold backend process, int8 arm, null sink |
+
+### `harness/model/esrgan-compact/records/streams.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 1.001 | x | median | concurrency_ratio | measured | 2 independent contexts of one plan, 1920x1080, no encoder |
+| R002 | 1.001 | x | median | concurrency_ratio | measured | 2 independent contexts of one plan, 1920x1080, no encoder |
+
+### `harness/model/esrgan-compact/records/tenbit-pipe.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| TB001 | 1 | levels | max | yuv420p10le_roundtrip | measured | every legal 10-bit luma code, chroma neutral (synthetic, in gamut) |
+| TB002 | 0 | levels | max | yuv420p10le_roundtrip | measured | every U code that keeps RGB in gamut at co-varied luma (synthetic) |
+| TB003 | 1 | levels | max | yuv420p10le_roundtrip | measured | every V code that keeps RGB in gamut at co-varied luma (synthetic) |
+| TB004 | 2 | levels | max | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
+| TB005 | 1 | levels | max | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
+| TB006 | 648 | count | single | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
+| TB007 | 647 | count | single | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
+| TB008 | 99.899 | % | max | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
+| TB009 | 1.957 | % | max | yuv420p10le_roundtrip | measured | clip_1440_20s.mkv, 5 frames spread over the clip (the app's own reader |
 
 ### `harness/model/esrgan-compact/records/trt-int8-calibrated.jsonl`
 
@@ -2987,6 +2695,155 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | TV017 | 0.008942 | % | single | share_gt8_pct | measured | eval_sample.rgb, held out from calibration |
 | TV018 | 49.358 | dB | single | psnr_db | measured | eval_sample.rgb, held out from calibration |
 
+### `harness/model/esrgan-compact/records/trt-opt-levels.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| TL001 | 197.871 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 85 |
+| TL002 | 524.654 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 8 |
+| TL003 | 1693.21 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 85 |
+| TL004 | 416.698 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 8 |
+| TL005 | 404.923 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 12 |
+| TL006 | 1169.5 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 1 |
+| TL007 | 3777.94 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 12 |
+| TL008 | 899.718 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 1 |
+| TL009 | 64.521 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 16 |
+| TL010 | 19.952 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 1 |
+| TL011 | 216.867 | s | single |  | measured | engine build wall time: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 16 |
+| TL012 | 17.572 | ms | median |  | measured | runtime per call median: wild ESRGAN/64nf23nb 4x-eula-anifilm-v1.pth 1 |
+| TL013 | 127.019 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 85 |
+| TL014 | 202.46 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 8 |
+| TL015 | 903.896 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 85 |
+| TL016 | 149.847 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 8 |
+| TL017 | 231.829 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 12 |
+| TL018 | 446.687 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 1 |
+| TL019 | 1549.46 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 12 |
+| TL020 | 356.238 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 1 |
+| TL021 | 53.467 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 16 |
+| TL022 | 7.861 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 1 |
+| TL023 | 122.097 | s | single |  | measured | engine build wall time: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 16 |
+| TL024 | 6.604 | ms | median |  | measured | runtime per call median: wild ESRGAN/32nf12nb 4x-NMKD-YandereNeo.pth 1 |
+| TL025 | 5.453 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
+| TL026 | 16.213 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
+| TL027 | 29.921 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
+| TL028 | 9.555 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
+| TL029 | 5.476 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
+| TL030 | 37.521 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
+| TL031 | 38.534 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
+| TL032 | 20.007 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
+| TL033 | 26.027 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
+| TL034 | 0.675 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
+| TL035 | 21.204 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
+| TL036 | 0.486 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
+| TL037 | 127.374 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
+| TL038 | 81.024 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
+| TL039 | 101.439 | s | single |  | measured | engine build wall time: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compact |
+| TL040 | 46.831 | ms | median |  | measured | runtime per call median: wild Compact/64nf16nc 2x_AnimeJaNai_V2_Compac |
+| TL041 | 2.769 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
+| TL042 | 17.408 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
+| TL043 | 46.404 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
+| TL044 | 9.942 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
+| TL045 | 5.493 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
+| TL046 | 37.415 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
+| TL047 | 44.422 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
+| TL048 | 20.587 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
+| TL049 | 5.313 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
+| TL050 | 0.675 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
+| TL051 | 18.278 | s | single |  | measured | engine build wall time: wild Compact/small-0.6M 2x_OpenProteus_Compact |
+| TL052 | 0.486 | ms | median |  | measured | runtime per call median: wild Compact/small-0.6M 2x_OpenProteus_Compac |
+| TL053 | 23.743 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
+| TL054 | 3.069 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
+| TL055 | 27.956 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
+| TL056 | 2.597 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
+| TL057 | 31.428 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
+| TL058 | 7.606 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
+| TL059 | 39.844 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
+| TL060 | 7.146 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
+| TL061 | 18.172 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
+| TL062 | 0.194 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
+| TL063 | 12.008 | s | single |  | measured | engine build wall time: wild Compact/24nf8nc 2x-SuperUltraCompact-Pret |
+| TL064 | 0.138 | ms | median |  | measured | runtime per call median: wild Compact/24nf8nc 2x-SuperUltraCompact-Pre |
+| TL065 | 63.29 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 854 |
+| TL066 | 12.259 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 85 |
+| TL067 | 59.51 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 854 |
+| TL068 | 12.26 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 85 |
+| TL069 | 101.921 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 128 |
+| TL070 | 27.321 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 12 |
+| TL071 | 99.083 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 128 |
+| TL072 | 27.323 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 12 |
+| TL073 | 36.292 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 160 |
+| TL074 | 0.666 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 16 |
+| TL075 | 41.057 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 160 |
+| TL076 | 0.603 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 16 |
+| TL077 | 192.031 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 192 |
+| TL078 | 61.674 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 19 |
+| TL079 | 194.198 | s | single |  | measured | engine build wall time: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 192 |
+| TL080 | 61.784 | ms | median |  | measured | runtime per call median: wild SPAN/48nf 2x_AniSD_G6i1_SPAN_215K.pth 19 |
+| TL081 | 61.966 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
+| TL082 | 16.753 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
+| TL083 | 66.527 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
+| TL084 | 16.746 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
+| TL085 | 100.815 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
+| TL086 | 36.992 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
+| TL087 | 109.333 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
+| TL088 | 37.068 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
+| TL089 | 33.477 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
+| TL090 | 0.891 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
+| TL091 | 42.918 | s | single |  | measured | engine build wall time: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetenso |
+| TL092 | 0.672 | ms | median |  | measured | runtime per call median: wild SPAN/DeH264-2.6M 1x_DeH264_SPAN.safetens |
+| TL093 | 2525.88 | s | single |  | measured | engine build wall time: wild OmniSR/64nf5nr 4x-OmniSR-DIV2K.pth 854x48 |
+| TL094 | 275.638 | ms | median |  | measured | runtime per call median: wild OmniSR/64nf5nr 4x-OmniSR-DIV2K.pth 854x4 |
+| TL095 | 2636.87 | s | single |  | measured | engine build wall time: wild OmniSR/64nf5nr 4x-OmniSR-DIV2K.pth 854x48 |
+| TL096 | 278.102 | ms | median |  | measured | runtime per call median: wild OmniSR/64nf5nr 4x-OmniSR-DIV2K.pth 854x4 |
+| TL097 | 120.272 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 8 |
+| TL098 | 179.271 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
+| TL099 | 191.108 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 8 |
+| TL100 | 176.671 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
+| TL101 | 206.373 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 1 |
+| TL102 | 408.19 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
+| TL103 | 303.834 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 1 |
+| TL104 | 396.219 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
+| TL105 | 55.144 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 1 |
+| TL106 | 7.054 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
+| TL107 | 137.66 | s | single |  | measured | engine build wall time: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth 1 |
+| TL108 | 6.587 | ms | median |  | measured | runtime per call median: wild PLKSR/catalog-1x 1xDeH264_realplksr.pth  |
+| TL109 | 66.549 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 854x480 l |
+| TL110 | 27.265 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 854x480  |
+| TL111 | 766.54 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 854x480 l |
+| TL112 | 27.541 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 854x480  |
+| TL113 | 108.315 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 1280x720  |
+| TL114 | 62.185 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 1280x720 |
+| TL115 | 983.237 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 1280x720  |
+| TL116 | 62.129 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 1280x720 |
+| TL117 | 36.944 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 160x120 l |
+| TL118 | 1.747 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 160x120  |
+| TL119 | 52.435 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 160x120 l |
+| TL120 | 1.799 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 160x120  |
+| TL121 | 205.85 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 1920x1080 |
+| TL122 | 138.097 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 1920x108 |
+| TL123 | 2160.81 | s | single |  | measured | engine build wall time: creator DRUNet/only drunet_color.pth 1920x1080 |
+| TL124 | 138.028 | ms | median |  | measured | runtime per call median: creator DRUNet/only drunet_color.pth 1920x108 |
+| TL125 | 32.485 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 854x4 |
+| TL126 | 9.412 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 854x |
+| TL127 | 136.884 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 854x4 |
+| TL128 | 9.475 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 854x |
+| TL129 | 39.144 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 1280x |
+| TL130 | 21.349 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 1280 |
+| TL131 | 165.238 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 1280x |
+| TL132 | 20.949 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 1280 |
+| TL133 | 27.833 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 160x1 |
+| TL134 | 0.53 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 160x |
+| TL135 | 15.003 | s | single |  | measured | engine build wall time: creator DnCNN/only dncnn_color_blind.pth 160x1 |
+| TL136 | 0.516 | ms | median |  | measured | runtime per call median: creator DnCNN/only dncnn_color_blind.pth 160x |
+| TL137 | 1276.21 | s | single |  | measured | engine build wall time: creator SCUNet/only scunet_color_real_psnr.pth |
+| TL138 | 96.027 | ms | median |  | measured | runtime per call median: creator SCUNet/only scunet_color_real_psnr.pt |
+| TL139 | 1022.31 | s | single |  | measured | engine build wall time: creator SCUNet/only scunet_color_real_psnr.pth |
+| TL140 | 175.859 | ms | median |  | measured | runtime per call median: creator SCUNet/only scunet_color_real_psnr.pt |
+| TL141 | 26.414 | s | single |  | measured | engine build wall time: rife RIFE/4.6 rife4.6.pkl 854x480 level 3 |
+| TL142 | 1.812 | ms | median |  | measured | runtime per call median: rife RIFE/4.6 rife4.6.pkl 854x480 level 3 |
+| TL143 | 56.341 | s | single |  | measured | engine build wall time: rife RIFE/4.6 rife4.6.pkl 854x480 level 5 |
+| TL144 | 1.809 | ms | median |  | measured | runtime per call median: rife RIFE/4.6 rife4.6.pkl 854x480 level 5 |
+
 ### `harness/model/esrgan-compact/records/trt-reference.jsonl`
 
 | id | value | unit | statistic | of | tier | population |
@@ -2996,14 +2853,118 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R003 | 0.216 | % | worst_of | share | measured | the 13 worst reuses of sample 20 s, TRT reference |
 | R004 | 0.081 | % | worst_of | share | measured | the 13 worst reuses of sample 20 s, TRT reference |
 
+### `harness/model/esrgan-compact/records/trt-rtx-activation-fusion.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| A001 | 0 | count | single | aa_mismatch | measured | SELU: same plan twice (A/A), 0 differing outputs over 6 plans x 16 inp |
+| A002 | 0 | count | single | aa_mismatch | measured | Softplus: same plan twice (A/A), 0 differing outputs over 6 plans x 16 |
+| A003 | 0 | count | single | aa_mismatch | measured | scalar PReLU: same plan twice (A/A), 0 differing outputs over 6 plans  |
+| A004 | 0 | count | single | aa_mismatch | measured | per-channel PReLU: same plan twice (A/A), 0 differing outputs over 6 p |
+| D001 | 1.35675 | x | median | speedup | derived | SELU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| D002 | 1.17324 | x | median | speedup | derived | SELU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
+| D003 | 1.15641 | x | median | speedup | derived | SELU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| D004 | 1.17879 | x | median | speedup | derived | SELU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| D005 | 1.0236 | x | median | speedup | derived | SELU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
+| D006 | 1.15161 | x | median | speedup | derived | SELU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| D007 | 1.31633 | x | median | speedup | derived | Softplus: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| D008 | 1.08705 | x | median | speedup | derived | Softplus: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
+| D009 | 1.21092 | x | median | speedup | derived | Softplus: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| D010 | 1.16052 | x | median | speedup | derived | Softplus: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| D011 | 0.937067 | x | median | speedup | derived | Softplus: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
+| D012 | 1.23846 | x | median | speedup | derived | Softplus: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| D013 | 1.33253 | x | median | speedup | derived | scalar PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| D014 | 1.09398 | x | median | speedup | derived | scalar PReLU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
+| D015 | 1.21806 | x | median | speedup | derived | scalar PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| D016 | 1.1789 | x | median | speedup | derived | scalar PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| D017 | 0.939812 | x | median | speedup | derived | scalar PReLU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
+| D018 | 1.2544 | x | median | speedup | derived | scalar PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| D019 | 1.10742 | x | median | speedup | derived | per-channel PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| D020 | 0.91458 | x | median | speedup | derived | per-channel PReLU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
+| D021 | 1.21085 | x | median | speedup | derived | per-channel PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| D022 | 0.978704 | x | median | speedup | derived | per-channel PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| D023 | 0.784 | x | median | speedup | derived | per-channel PReLU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
+| D024 | 1.24835 | x | median | speedup | derived | per-channel PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| L001 | 4 | count | single | layers | measured | engine layer count: SELU standard plain, 1x64x480x854 fp16 opt-3 |
+| L002 | 8 | count | single | layers | measured | engine layer count: SELU standard rewrite, 1x64x480x854 fp16 opt-3 |
+| L003 | 5 | count | single | layers | measured | engine layer count: SELU rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| L004 | 4 | count | single | layers | measured | engine layer count: SELU rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
+| L005 | 5 | count | single | layers | measured | engine layer count: SELU rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| L006 | 4 | count | single | layers | measured | engine layer count: SELU rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
+| L007 | 4 | count | single | layers | measured | engine layer count: Softplus standard plain, 1x64x480x854 fp16 opt-3 |
+| L008 | 4 | count | single | layers | measured | engine layer count: Softplus standard rewrite, 1x64x480x854 fp16 opt-3 |
+| L009 | 5 | count | single | layers | measured | engine layer count: Softplus rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| L010 | 4 | count | single | layers | measured | engine layer count: Softplus rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
+| L011 | 5 | count | single | layers | measured | engine layer count: Softplus rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| L012 | 4 | count | single | layers | measured | engine layer count: Softplus rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
+| L013 | 4 | count | single | layers | measured | engine layer count: scalar PReLU standard plain, 1x64x480x854 fp16 opt |
+| L014 | 4 | count | single | layers | measured | engine layer count: scalar PReLU standard rewrite, 1x64x480x854 fp16 o |
+| L015 | 5 | count | single | layers | measured | engine layer count: scalar PReLU rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| L016 | 4 | count | single | layers | measured | engine layer count: scalar PReLU rtx17 rewrite, 1x64x480x854 fp16 opt- |
+| L017 | 5 | count | single | layers | measured | engine layer count: scalar PReLU rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| L018 | 4 | count | single | layers | measured | engine layer count: scalar PReLU rtx18 rewrite, 1x64x480x854 fp16 opt- |
+| L019 | 9 | count | single | layers | measured | engine layer count: per-channel PReLU standard plain, 1x64x480x854 fp1 |
+| L020 | 9 | count | single | layers | measured | engine layer count: per-channel PReLU standard rewrite, 1x64x480x854 f |
+| L021 | 5 | count | single | layers | measured | engine layer count: per-channel PReLU rtx17 plain, 1x64x480x854 fp16 o |
+| L022 | 4 | count | single | layers | measured | engine layer count: per-channel PReLU rtx17 rewrite, 1x64x480x854 fp16 |
+| L023 | 5 | count | single | layers | measured | engine layer count: per-channel PReLU rtx18 plain, 1x64x480x854 fp16 o |
+| L024 | 4 | count | single | layers | measured | engine layer count: per-channel PReLU rtx18 rewrite, 1x64x480x854 fp16 |
+| P001 | 0.00390625 | levels | max | peak | measured | SELU: plain vs rewrite on standard (16 deterministic 1x64x64x64 fp16 i |
+| P002 | 0.0078125 | levels | max | peak | measured | SELU: plain vs rewrite on rtx17 (16 deterministic 1x64x64x64 fp16 inpu |
+| P003 | 0.0078125 | levels | max | peak | measured | SELU: plain vs rewrite on rtx18 (16 deterministic 1x64x64x64 fp16 inpu |
+| P004 | 0 | levels | max | peak | measured | Softplus: plain vs rewrite on standard (16 deterministic 1x64x64x64 fp |
+| P005 | 0.00488281 | levels | max | peak | measured | Softplus: plain vs rewrite on rtx17 (16 deterministic 1x64x64x64 fp16  |
+| P006 | 0.00488281 | levels | max | peak | measured | Softplus: plain vs rewrite on rtx18 (16 deterministic 1x64x64x64 fp16  |
+| P007 | 0 | levels | max | peak | measured | scalar PReLU: plain vs rewrite on standard (16 deterministic 1x64x64x6 |
+| P008 | 0 | levels | max | peak | measured | scalar PReLU: plain vs rewrite on rtx17 (16 deterministic 1x64x64x64 f |
+| P009 | 0 | levels | max | peak | measured | scalar PReLU: plain vs rewrite on rtx18 (16 deterministic 1x64x64x64 f |
+| P010 | 0.00390625 | levels | max | peak | measured | per-channel PReLU: plain vs rewrite on standard (16 deterministic 1x64 |
+| P011 | 0 | levels | max | peak | measured | per-channel PReLU: plain vs rewrite on rtx17 (16 deterministic 1x64x64 |
+| P012 | 0 | levels | max | peak | measured | per-channel PReLU: plain vs rewrite on rtx18 (16 deterministic 1x64x64 |
+| T001 | 1.84422 | ms | median | frame_time | measured | SELU: standard plain, 1x64x480x854 fp16 opt-3 |
+| T002 | 2.97472 | ms | median | frame_time | measured | SELU: standard rewrite, 1x64x480x854 fp16 opt-3 |
+| T003 | 2.50214 | ms | median | frame_time | measured | SELU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| T004 | 2.16371 | ms | median | frame_time | measured | SELU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
+| T005 | 2.17395 | ms | median | frame_time | measured | SELU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| T006 | 1.88774 | ms | median | frame_time | measured | SELU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
+| T007 | 1.84678 | ms | median | frame_time | measured | Softplus: standard plain, 1x64x480x854 fp16 opt-3 |
+| T008 | 1.84938 | ms | median | frame_time | measured | Softplus: standard rewrite, 1x64x480x854 fp16 opt-3 |
+| T009 | 2.43098 | ms | median | frame_time | measured | Softplus: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| T010 | 2.00755 | ms | median | frame_time | measured | Softplus: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
+| T011 | 2.14323 | ms | median | frame_time | measured | Softplus: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| T012 | 1.73056 | ms | median | frame_time | measured | Softplus: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
+| T013 | 1.82016 | ms | median | frame_time | measured | scalar PReLU: standard plain, 1x64x480x854 fp16 opt-3 |
+| T014 | 1.8263 | ms | median | frame_time | measured | scalar PReLU: standard rewrite, 1x64x480x854 fp16 opt-3 |
+| T015 | 2.42542 | ms | median | frame_time | measured | scalar PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| T016 | 1.99122 | ms | median | frame_time | measured | scalar PReLU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
+| T017 | 2.14579 | ms | median | frame_time | measured | scalar PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| T018 | 1.71061 | ms | median | frame_time | measured | scalar PReLU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
+| T019 | 2.18778 | ms | median | frame_time | measured | per-channel PReLU: standard plain, 1x64x480x854 fp16 opt-3 |
+| T020 | 3.0039 | ms | median | frame_time | measured | per-channel PReLU: standard rewrite, 1x64x480x854 fp16 opt-3 |
+| T021 | 2.42278 | ms | median | frame_time | measured | per-channel PReLU: rtx17 plain, 1x64x480x854 fp16 opt-3 |
+| T022 | 2.0009 | ms | median | frame_time | measured | per-channel PReLU: rtx17 rewrite, 1x64x480x854 fp16 opt-3 |
+| T023 | 2.14118 | ms | median | frame_time | measured | per-channel PReLU: rtx18 plain, 1x64x480x854 fp16 opt-3 |
+| T024 | 1.71522 | ms | median | frame_time | measured | per-channel PReLU: rtx18 rewrite, 1x64x480x854 fp16 opt-3 |
+
+### `harness/model/esrgan-compact/records/wall-fixed-cost.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| R001 | 45.02 | ms | mean | frame_time | measured | the 481 frames of grainy 20 s, rendered to a null muxer |
+| R002 | 50.33 | ms | mean | frame_time | measured | the 481 frames of grainy 20 s, rendered to a null muxer |
+| R003 | 1.118 | x | single | speedup | measured | the 481 frames of grainy 20 s, rendered to a null muxer |
+| R004 | 41 | frames | sum | count | measured | the 83 reuses the shipped channel-max gate makes, from the render's ow |
+| R005 | 0.07546 | % | worst_of | share | measured | the 83 reuses the shipped channel-max gate makes, from the render's ow |
+| R006 | 0.0116 | % | single | share | measured | one 1080p frame |
+
 ## Claims
 
-The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session that measured them. These are the lines the migrate gate reports on, not record-backed claims.
+The legacy claim corpora (`harness/model/esrgan-compact/docs/claims-*.txt`, plus `harness/docs/wsp/claims-example.txt`): names, values and the session that measured them. These are the lines the migrate gate reports on, not record-backed claims.
 
 | name | value | unit | session | source:line |
 |---|---|---|---|---|
 | `F_total_s` | 65.4 | s | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:264` |
-| `acceptance_bar` | 0.1 | % | example | `harness/docs/claims-example.txt:32` |
+| `acceptance_bar` | 0.1 | % | example | `harness/docs/wsp/claims-example.txt:32` |
 | `adv_grainy_comp` | 0.022 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:10` |
 | `adv_sample_comp` | 0.165 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:15` |
 | `adv_sample_engine` | 0.058 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:14` |
@@ -3046,7 +3007,7 @@ The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session t
 | `body_vs_image_scale` | 28.3 | x | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:23` |
 | `breakeven_min_ht` | 5.6 | min | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:269` |
 | `breakeven_min_now` | 16.2 | min | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:267` |
-| `breakeven_rendered` | 47.8 | % | example | `harness/docs/claims-example.txt:5` |
+| `breakeven_rendered` | 47.8 | % | example | `harness/docs/wsp/claims-example.txt:5` |
 | `build_cost_s` | 0.85 | s | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:263` |
 | `build_error` | 1 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:185` |
 | `c10_comp` | 0.011 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:11` |
@@ -3064,7 +3025,7 @@ The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session t
 | `comp_single_sample` | 0.377 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:256` |
 | `comp_spread_frame` | 0.006 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:255` |
 | `comp_spread_sample` | 0.05 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:257` |
-| `composition_share` | 0.017 | % | example | `harness/docs/claims-example.txt:25` |
+| `composition_share` | 0.017 | % | example | `harness/docs/wsp/claims-example.txt:25` |
 | `contig_head_gain` | -0.3 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:86` |
 | `cross_instrument_vs` | 0.631 | x | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:51` |
 | `custom_convs` | 18 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:9` |
@@ -3088,17 +3049,17 @@ The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session t
 | `design_floor_ms` | 29.9 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:174` |
 | `design_ratio` | 1.548 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:176` |
 | `dot_floor_ms` | 1.9 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:157` |
-| `dram_write_bytes` | 184.6 | MB | example | `harness/docs/claims-example.txt:46` |
-| `dram_write_bytes_b` | 184.6 | MB | example | `harness/docs/claims-example.txt:47` |
+| `dram_write_bytes` | 184.6 | MB | example | `harness/docs/wsp/claims-example.txt:46` |
+| `dram_write_bytes_b` | 184.6 | MB | example | `harness/docs/wsp/claims-example.txt:47` |
 | `engine_4k_idle` | 186.14 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:130` |
 | `engine_4k_nvenc` | 198.68 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:134` |
 | `engine_idle_ms` | 80.47 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:8` |
 | `engine_idle_ms` | 79.86 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:52` |
-| `engine_ms_other` | 56.3 | ms | example | `harness/docs/claims-example.txt:52` |
-| `engine_ms_sample` | 51.4 | ms | example | `harness/docs/claims-example.txt:51` |
+| `engine_ms_other` | 56.3 | ms | example | `harness/docs/wsp/claims-example.txt:52` |
+| `engine_ms_sample` | 51.4 | ms | example | `harness/docs/wsp/claims-example.txt:51` |
 | `engine_nvenc_ms` | 91.91 | ms | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:12` |
 | `engine_nvenc_ms` | 91.65 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:56` |
-| `engine_share` | 0.006 | % | example | `harness/docs/claims-example.txt:24` |
+| `engine_share` | 0.006 | % | example | `harness/docs/wsp/claims-example.txt:24` |
 | `engine_vs_torch` | 0 | % | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:24` |
 | `fixed_costs_ms` | 16.1 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:66` |
 | `four_x_out_of_scope` | 1 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:41` |
@@ -3107,7 +3068,7 @@ The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session t
 | `gate_excess` | 3.34 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:64` |
 | `gate_margin` | -0.78 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:98` |
 | `gate_margin_nvenc` | -1.28 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:103` |
-| `gate_share` | 0.005 | % | example | `harness/docs/claims-example.txt:23` |
+| `gate_share` | 0.005 | % | example | `harness/docs/wsp/claims-example.txt:23` |
 | `gather_ms` | 1.06 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:158` |
 | `grainy_composition` | 0.01 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:9` |
 | `grainy_engine` | 0.009 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:8` |
@@ -3126,7 +3087,7 @@ The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session t
 | `kernel_vs_sim_sample` | 1.69 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:248` |
 | `kill_excess` | -9.13 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:62` |
 | `kill_overspend2` | 8.3 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:162` |
-| `margin_grainy` | 18.6 | pp | example | `harness/docs/claims-example.txt:6` |
+| `margin_grainy` | 18.6 | pp | example | `harness/docs/wsp/claims-example.txt:6` |
 | `modernspan_convs` | 0 | x | stage5 | `harness/model/esrgan-compact/docs/claims-int8-stage5.txt:23` |
 | `net_24min_ht` | 213.7 | s | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:273` |
 | `net_24min_now` | 31.8 | s | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:271` |
@@ -3134,11 +3095,11 @@ The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session t
 | `nvenc_cost_int8` | 13.01 | % | stage2 | `harness/model/esrgan-compact/docs/claims-int8-stage2.txt:19` |
 | `pass_rate` | 0.6 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:16` |
 | `peak_tops` | 147.4 | TOPS | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:171` |
-| `peak_value` | 7 | levels | example | `harness/docs/claims-example.txt:42` |
+| `peak_value` | 7 | levels | example | `harness/docs/wsp/claims-example.txt:42` |
 | `pipeline_median` | 1.08 | levels | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:12` |
 | `pipeline_peak` | 7 | levels | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:11` |
 | `pipeline_sample_4k` | 0.03065 | % | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:16` |
-| `pipeline_share` | 1.87 | % | example | `harness/docs/claims-example.txt:30` |
+| `pipeline_share` | 1.87 | % | example | `harness/docs/wsp/claims-example.txt:30` |
 | `pipeline_share` | 0 | % | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:9` |
 | `prelu_fuse_fp16_ms` | 1.522 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:89` |
 | `prelu_fuse_fp32_ms` | 12.818 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:90` |
@@ -3181,8 +3142,8 @@ The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session t
 | `render_peak_epilogue` | 26 | levels | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:223` |
 | `render_share_epilogue` | 0.07024 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:222` |
 | `render_share_prologue` | 0.07592 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:224` |
-| `reuse_grainy` | 66.4 | % | example | `harness/docs/claims-example.txt:4` |
-| `routing_margin` | 14.13 | pp | example | `harness/docs/claims-example.txt:18` |
+| `reuse_grainy` | 66.4 | % | example | `harness/docs/wsp/claims-example.txt:4` |
+| `routing_margin` | 14.13 | pp | example | `harness/docs/wsp/claims-example.txt:18` |
 | `sample_comp` | 0.17 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:13` |
 | `sample_engine` | 0.057 | % | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:12` |
 | `save_per_frame_ms` | 8.45 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:266` |
@@ -3200,17 +3161,17 @@ The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session t
 | `sim_median` | 1.23 | levels | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:14` |
 | `sim_peak` | 8 | levels | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:13` |
 | `sim_sample_4k` | 0.0555 | % | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:17` |
-| `simulation_share` | 0 | % | example | `harness/docs/claims-example.txt:31` |
+| `simulation_share` | 0 | % | example | `harness/docs/wsp/claims-example.txt:31` |
 | `simulation_share` | 0 | % | stage1 | `harness/model/esrgan-compact/docs/claims-int8-stage1.txt:10` |
 | `superseded_ratio` | 0.631 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:123` |
 | `tail_nhwc_gain` | -0.2 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:83` |
 | `tap_rolled_ms` | 2.198 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:155` |
 | `tap_stages2_ms` | 2.497 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:156` |
 | `tap_static_ms` | 2.919 | ms | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:154` |
-| `tiles_share` | 0.071 | % | example | `harness/docs/claims-example.txt:17` |
-| `tops_bm128_capped` | 67.6 | TOPS | example | `harness/docs/claims-example.txt:11` |
-| `tops_bm256` | 77.6 | TOPS | example | `harness/docs/claims-example.txt:12` |
-| `triangle_bound` | 0.067 | % | example | `harness/docs/claims-example.txt:56` |
+| `tiles_share` | 0.071 | % | example | `harness/docs/wsp/claims-example.txt:17` |
+| `tops_bm128_capped` | 67.6 | TOPS | example | `harness/docs/wsp/claims-example.txt:11` |
+| `tops_bm256` | 77.6 | TOPS | example | `harness/docs/wsp/claims-example.txt:12` |
+| `triangle_bound` | 0.067 | % | example | `harness/docs/wsp/claims-example.txt:56` |
 | `verdict_depth_worst` | 2 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:286` |
 | `verdict_grainy` | 0 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:291` |
 | `verdict_sample` | 0 | x | stage4 | `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:292` |

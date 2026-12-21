@@ -1,6 +1,6 @@
 """Records for the pack-ring falsifier: the loop, the pack line, and the payload identity.
 
-Usage: python harness/model/esrgan-compact/scripts/pack_ring_records.py [--logs harness/docs/wsp/verified/logs/pack-ring/ab]
+Usage: python harness/model/esrgan-compact/scripts/pack_ring_records.py [--logs harness/model/esrgan-compact/logs/pack-ring/ab]
                                            [--pair harness/model/esrgan-compact/records/int8-pack-ring-pair.jsonl]
                                            [--out harness/model/esrgan-compact/records/int8-pack-ring.jsonl]
 """
@@ -33,7 +33,7 @@ def sha256(p: str) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--logs", default="harness/docs/wsp/verified/logs/pack-ring/ab")
+    ap.add_argument("--logs", default="harness/model/esrgan-compact/logs/pack-ring/ab")
     ap.add_argument("--sink", default="null", help="null | nvenc - the sink decides what the loop contains")
     ap.add_argument("--id-base", type=int, default=0,
                     help="offset added to the record numbers, so two sinks can share one file")

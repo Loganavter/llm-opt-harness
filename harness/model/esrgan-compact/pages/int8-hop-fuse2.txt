@@ -1,7 +1,7 @@
 # The fused two-hop probe is DEFECTIVE: 126x slower and its codes are not the convolution's
 
 Measured 2026-12-07 (local), RTX 4060 Ti, one call of each arm over frame 169's codes, 1920x1080, CUDA compiled
-with `nvcc -arch=sm_89 -O3`, 3 rounds x 20 iterations. Raw: `artifacts/hop-fuse2/run.log`.
+with `nvcc -arch=sm_89 -O3`, 3 rounds x 20 iterations. Raw: `logs/hop-fuse2/run.log`.
 
 | arm | ms | note |
 |---|---|---|

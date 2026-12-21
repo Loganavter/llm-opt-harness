@@ -42,7 +42,7 @@ the 1.85x.
 **The frame gate was shelved on 2026-11-18 and reinstated on 2026-11-20**, so the 4.31x row is again what
 ships on material the gate can certify, and the engine's 1.63x is what ships everywhere else. What the shelving
 rested on - and what the reinstatement answers - re-measured on BD stream copies
-(`harness/docs/wsp/verified/gate-bd.txt`): where the luma gate engages it exceeds the acceptance bar -
+(`harness/model/esrgan-compact/pages/gate-bd.txt`): where the luma gate engages it exceeds the acceptance bar -
 0.52379% of pixels above 8 levels on the worst frame, 17 of 539 frames on the grainy shot; on the
 sample shot it refuses (noise floor 1.67 against the 1.5 limit) and the render is bit-identical to the
 ungated one on all 494 frames; and the channel-max cell that does pass the share (0.07337%, 0 frames

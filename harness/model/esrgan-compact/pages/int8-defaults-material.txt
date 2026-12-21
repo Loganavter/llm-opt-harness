@@ -73,15 +73,15 @@ pooled number wrong and a per-clip number right.
 for clip in clip_1440_20s.mkv sample_same.mkv; do
   d=harness/model/esrgan-compact/logs/second-material/${clip%.mkv}
   ARMS="head0 head1" ARM_ENV_HEAD0="RVE_HEAD_FUSED=0" ARM_ENV_HEAD1="RVE_HEAD_FUSED=1" \
-    CLIPS="$clip" ROUNDS=3 SINK=null LOGDIR="$d-head" harness/scripts/wall_ab.sh
+    CLIPS="$clip" ROUNDS=3 SINK=null LOGDIR="$d-head" harness/model/esrgan-compact/scripts/wall_ab.sh
   ARMS="tail0 tail1" ARM_ENV_TAIL0="RVE_TAIL_INT8=0" ARM_ENV_TAIL1="RVE_TAIL_INT8=1" \
-    CLIPS="$clip" ROUNDS=3 SINK=null LOGDIR="$d-tail" harness/scripts/wall_ab.sh
+    CLIPS="$clip" ROUNDS=3 SINK=null LOGDIR="$d-tail" harness/model/esrgan-compact/scripts/wall_ab.sh
 done
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/second_material_records.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-defaults-material.txt \
-       --records harness/model/esrgan-compact/records/int8-defaults-material.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-defaults-material.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim M001 44.02 ms "rounds [db68815bdff23028] n=2" measured
 @claim M002 38.38 ms "rounds [db68815bdff23028] n=2" measured

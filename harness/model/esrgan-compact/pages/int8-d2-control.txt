@@ -4,7 +4,7 @@
 > **Population flagged 2026-11-18.** 18 record(s) in this file (R001, R002, R003, R004, R005, R006, R007, R008, R009, R010, R011, R012, R013, R014, R015, R016, R017, R018) name
 > `sample20s.mkv, sample20s.mkv` - a 4 Mbps h264 re-encode (labelled "BD" until 2026-11-18). Every content number below was measured on that material, so none of them is
 > current. The BD replacement and the check that finds this mechanically are in
-> `harness/docs/wsp/verified/sources-bd.txt`; the verdict that replaces the conclusion is named there.
+> `harness/model/esrgan-compact/pages/sources-bd.txt`; the verdict that replaces the conclusion is named there.
 > Instrument-only rows (cost, timing, counters) are unaffected as measurements but their population
 > label is still the wrong file.
 
@@ -82,7 +82,7 @@ Each `frames` value samples different times, so these are three populations, not
 - The fp16 reference is the torch fp16 model, not the TensorRT plan the app falls back to.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-d2-control.txt \
-       --records harness/model/esrgan-compact/records/int8-d2-control.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-d2-control.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 0.21773725748062134 % "pairs [de83663eda830288] n=2" measured
 @claim R002 0.19100839272141457 % "pairs [de83663eda830288] n=2" measured

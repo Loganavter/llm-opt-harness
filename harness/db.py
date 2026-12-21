@@ -418,7 +418,7 @@ def export_markdown(con, embed_evidence: bool = True, embed_logs: bool = False) 
                        f"{r['tier']} | {pop} |")
         out.append("")
     out += ["## Claims", "",
-            "The legacy corpus (`harness/docs/claims-*.txt`): names, values and the session that measured "
+            "The legacy claim corpora (`harness/model/esrgan-compact/docs/claims-*.txt`, plus `harness/docs/wsp/claims-example.txt`): names, values and the session that measured "
             "them. These are the lines the migrate gate reports on, not record-backed claims.", "",
             "| name | value | unit | session | source:line |", "|---|---|---|---|---|"]
     for r in con.execute("SELECT * FROM claim ORDER BY name, session"):
@@ -507,7 +507,7 @@ def main(argv: list[str] | None = None) -> int:
             fh.write(text)
         print(f"{target}: {len(text.splitlines())} lines, {os.path.getsize(target)} bytes")
     elif args.query == "write-block":
-        target = args.arg or paths.doc("RESEARCH-LEDGER.md")
+        target = args.arg or paths.resolve("harness/model/esrgan-compact/docs/RESEARCH-LEDGER.md")
         changed = splice(target, render_current_state(con))
         print(f"{target}: {'written' if changed else 'unchanged'}")
     elif args.query == "summary":

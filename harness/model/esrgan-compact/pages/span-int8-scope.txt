@@ -137,7 +137,7 @@ gets its 78% from a single kernel. If SPAN ever becomes the target model, the fi
 - No int8 was attempted here, by design: this is the scope measurement that decides whether to attempt it.
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/span-int8-scope.txt \
-       --records harness/model/esrgan-compact/records/span-app.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/span-app.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim AB001 73.36 ms "rounds [e915d1039b6e8d82] n=1" measured
 
@@ -148,7 +148,7 @@ flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compac
     --out-file harness/model/esrgan-compact/logs/span-scope/probe.json
 # the app-level number, same clip, through the engine
 ARMS="fp16" MODEL=<path>/2x_ModernSpanimationV1.pth CLIPS="sample20s.mkv" ROUNDS=1 SINK=null \
-  LOGDIR=harness/model/esrgan-compact/logs/span-app harness/scripts/wall_ab.sh
+  LOGDIR=harness/model/esrgan-compact/logs/span-app harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/scripts/ab_records.py --clip sample20s --logdir harness/model/esrgan-compact/logs/span-app \
   --arms fp16 --sink null --first-round 1 --rounds 1 --out harness/model/esrgan-compact/records/span-app.jsonl
 ```

@@ -87,12 +87,12 @@ range from `int8-wall-ab.txt` (1.088-1.141) shows what session drift does to a s
 
 ```bash
 ARMS="nchw nhwc" ARM_ENV_NCHW="RVE_TAIL_NHWC=0" ARM_ENV_NHWC="RVE_TAIL_NHWC=1" \
-  CLIPS="sample20s.mkv sample_same.mkv" ROUNDS=3 SINK=null LOGDIR=<dir> harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv sample_same.mkv" ROUNDS=3 SINK=null LOGDIR=<dir> harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/tail_split.py --logs harness/model/esrgan-compact/logs/tail-layout-ab
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-tail-layout.txt \
-       --records harness/model/esrgan-compact/records/int8-tail-layout.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-tail-layout.jsonl --bars harness/docs/wsp/claims-bars.json
 
 The claims below are the rows the tables quote - grainy rounds 2 (`T007`, `T025`) and the convs
 (`T009`, `T027`), sample's disturbed round (`T043`, `T045`) beside its clean ones (`T049`, `T051`, `T063`).

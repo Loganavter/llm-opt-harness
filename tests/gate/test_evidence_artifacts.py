@@ -28,7 +28,7 @@ import check_artifacts  # noqa: E402
 
 
 def _records() -> pathlib.Path:
-    return ROOT / "harness" / "docs" / "wsp" / "verified" / "records"
+    return ROOT / "harness" / "model" / "esrgan-compact" / "records"
 
 
 def test_the_shipped_tree_passes_the_gate():
@@ -37,18 +37,19 @@ def test_the_shipped_tree_passes_the_gate():
 
 def test_a_changed_artifact_fails_the_gate(monkeypatch, tmp_path):
     """A record whose digest no longer matches its file must fail, unless it is in the baseline."""
-    verified = tmp_path / "harness" / "docs" / "wsp" / "verified"
-    records = verified / "records"
+    verified = tmp_path / "harness" / "docs" / "wsp"
+    verified.mkdir(parents=True)
+    records = tmp_path / "harness" / "model" / "esrgan-compact" / "records"
     records.mkdir(parents=True)
-    artifact = verified / "artifact.txt"
-    artifact.write_text("what was read\n", encoding="utf-8")
-    relative = "harness/docs/wsp/verified/artifact.txt"      # a repo-relative path: the only kind the gate accepts
+    relative = "harness/model/esrgan-compact/pages/artifact.txt"
+    artifact = tmp_path / relative
+    artifact.parent.mkdir(parents=True)
+    artifact.write_text("what was read\n", encoding="utf-8")      # a repo-relative path: the only kind the gate accepts
     wrong = "0" * 64
     (records / "lane.jsonl").write_text(
         json.dumps({"id": "X1", "artifact": relative, "extra": {"artifact_sha256": wrong}}) + "\n",
         encoding="utf-8")
     monkeypatch.setattr(check_artifacts, "ROOT", tmp_path)
-    monkeypatch.setattr(check_artifacts, "VERIFIED", verified)
     monkeypatch.setattr(check_artifacts, "RECORDS", records)
     monkeypatch.setattr(check_artifacts, "BASELINE", verified / "artifacts-baseline.json")
 
@@ -64,12 +65,11 @@ def test_a_changed_artifact_fails_the_gate(monkeypatch, tmp_path):
 def test_an_absolute_path_is_a_violation(monkeypatch, tmp_path):
     """The class this gate exists for: an artifact on someone's disk, not in the tree."""
     verified = tmp_path / "verified"
-    records = verified / "records"
+    records = tmp_path / "harness" / "model" / "esrgan-compact" / "records"
     records.mkdir(parents=True)
     (records / "lane.jsonl").write_text(
         json.dumps({"id": "X2", "artifact": "/home/someone/scratch/render.mkv"}) + "\n", encoding="utf-8")
     monkeypatch.setattr(check_artifacts, "ROOT", tmp_path)
-    monkeypatch.setattr(check_artifacts, "VERIFIED", verified)
     monkeypatch.setattr(check_artifacts, "RECORDS", records)
     found = check_artifacts.findings()
     assert [entry["rule"] for entry in found] == ["artifact-outside-repo"], found
@@ -78,12 +78,11 @@ def test_an_absolute_path_is_a_violation(monkeypatch, tmp_path):
 def test_a_digest_in_the_artifact_field_is_not_a_path(monkeypatch, tmp_path):
     """Nine records carried a bare sha256 in `artifact`: the field is a path, the digest has its own key."""
     verified = tmp_path / "verified"
-    records = verified / "records"
+    records = tmp_path / "harness" / "model" / "esrgan-compact" / "records"
     records.mkdir(parents=True)
     (records / "lane.jsonl").write_text(
         json.dumps({"id": "X3", "artifact": "a" * 64}) + "\n", encoding="utf-8")
     monkeypatch.setattr(check_artifacts, "ROOT", tmp_path)
-    monkeypatch.setattr(check_artifacts, "VERIFIED", verified)
     monkeypatch.setattr(check_artifacts, "RECORDS", records)
     found = check_artifacts.findings()
     assert [entry["rule"] for entry in found] == ["artifact-not-a-path"], found
@@ -96,7 +95,7 @@ def test_an_empty_corpus_fails_closed(monkeypatch, tmp_path):
 
 def test_the_baseline_has_no_bare_digests_left():
     """The nine records that named a digest instead of a file were resolved in the 2026-11-24 cleanup."""
-    data = json.loads((ROOT / "harness" / "docs" / "wsp" / "verified" / "artifacts-baseline.json")
+    data = json.loads((ROOT / "harness" / "docs" / "wsp" / "artifacts-baseline.json")
                       .read_text(encoding="utf-8"))
     for item in data["known"]:
         assert not (len(item["artifact"]) == 64 and "/" not in item["artifact"]), item

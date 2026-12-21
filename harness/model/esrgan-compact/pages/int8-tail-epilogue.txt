@@ -86,16 +86,16 @@ Cumulative on the shipped default, all measured in interleaved A/Bs this session
 flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/tail_shuffle_probe.py --rounds 3 --iters 20 \
     --out-file harness/model/esrgan-compact/logs/tail-shuffle/probe.json
 ARMS="shuf0 shuf1" ARM_ENV_SHUF0="RVE_TAIL_SHUFFLE=0" ARM_ENV_SHUF1="RVE_TAIL_SHUFFLE=1" \
-  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/model/esrgan-compact/scripts/wall_ab.sh
 ARMS="shuf0 shuf1" ARM_ENV_SHUF0="RVE_TAIL_SHUFFLE=0" ARM_ENV_SHUF1="RVE_TAIL_SHUFFLE=1" \
-  CLIPS="sample20s.mkv" ROUNDS=1 SINK=ffv1 RENDERS=/workspace/2Tb/tail-shuffle harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=1 SINK=ffv1 RENDERS=/workspace/2Tb/tail-shuffle harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/scripts/gate_sweep.py <shuf0.mkv> <shuf1.mkv> --out pair.json \
   --emit pair-records.jsonl --reference-kind config --clip-name sample20s.mkv ... --id-prefix SJ
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/tail_shuffle_records.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-tail-epilogue.txt \
-       --records harness/model/esrgan-compact/records/int8-tail-shuffle.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-tail-shuffle.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim Q001 2.704 ms "frames [10cff28ea287d300] n=1" measured
 @claim Q002 0.993 ms "frames [10cff28ea287d300] n=1" measured

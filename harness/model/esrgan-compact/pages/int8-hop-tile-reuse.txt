@@ -51,7 +51,7 @@ has to be measured on that source, with the same A/A control, before anyone buil
 ## Reproduce
 
 ```bash
-flock -n /var/tmp/opencode/gpu.lock <install-python> harness/scripts/tile_reuse_share.py \
+flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/tile_reuse_share.py \
     --clip /tmp/opencode/sample20s.mkv --tiles 32,64,128,256
 ```
 

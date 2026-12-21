@@ -56,7 +56,7 @@ python3 harness/model/esrgan-compact/scripts/warm_triton.py --model "<model>.pth
 python3 /tmp/opencode/timed_run.py                                   # 6.34 s, warm
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/triton_warm_records.py
 PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-triton-warm.txt \
-    --records harness/model/esrgan-compact/records/int8-triton-warm.jsonl --bars harness/docs/claims-bars.json
+    --records harness/model/esrgan-compact/records/int8-triton-warm.jsonl --bars harness/docs/wsp/claims-bars.json
 ```
 
 @claim TW001 8.64 s "process starts [f6b8fd5cdd44132a] n=2" measured

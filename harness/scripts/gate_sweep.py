@@ -13,7 +13,7 @@ Two controls it prints on every run, because both have been the cause of a withd
 Usage:
   python harness/scripts/gate_sweep.py GATED UNGATED --out stats.json [--block 64] [--emit records.jsonl]
          [--clip-name sample20s.mkv] [--label "..."] [--config "..."] [--instrument "..."]
-         [--session s-...] [--artifact harness/docs/wsp/verified/logs/x.log] [--ffmpeg PATH]
+         [--session s-...] [--artifact harness/model/esrgan-compact/logs/x.log] [--ffmpeg PATH]
 """
 
 from __future__ import annotations

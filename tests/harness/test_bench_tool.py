@@ -1,4 +1,4 @@
-"""Tests for ``tests/tools/bench_engine.py`` - the half that needs no GPU.
+"""Tests for ``harness/model/esrgan-compact/scripts/bench_engine.py`` - the half that needs no GPU.
 
 The harness is split on purpose: ``parse_args``, ``derive_tflops``,
 ``tflops_per_second``, ``format_summary``, ``format_tactic_table`` and the engine-file-name
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import pytest
 
-TOOL_PATH = Path(__file__).resolve().parents[1] / "tools" / "bench_engine.py"
+TOOL_PATH = Path(__file__).resolve().parents[2] / "harness" / "model" / "esrgan-compact" / "scripts" / "bench_engine.py"
 
 
 def _load_tool():

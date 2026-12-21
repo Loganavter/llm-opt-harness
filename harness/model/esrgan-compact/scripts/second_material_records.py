@@ -84,7 +84,7 @@ def main(argv=None) -> int:
                                                  label=f"{pop.label}, arm {arm}"),
                            instrument="the render loop line, ms/frame", config=cfg, session=session,
                            statistic="median", tier="measured", id=rid,
-                           run=f"rve-backend.py via harness/scripts/wall_ab.sh, logs {path}", artifact=art,
+                           run=f"rve-backend.py via harness/model/esrgan-compact/scripts/wall_ab.sh, logs {path}", artifact=art,
                            extra={"artifact_sha256": sha256(art), "of": "frame_time",
                                   "change": change, "per_round": arms[arm], "clip": clip}))
             ids[arm] = rid_out

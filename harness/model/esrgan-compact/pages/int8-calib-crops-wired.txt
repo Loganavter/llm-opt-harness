@@ -66,11 +66,11 @@ and that the start-up halves.
 RVE_TAIL_YUV=0 RVE_INT8_NO_EVENTS=1 python3 harness/model/esrgan-compact/scripts/calib_crops_probe.py \
     --calib /tmp/opencode/calib-frames --frames /tmp/opencode/eval3 --crops 0,4
 ARMS="full crops" ARM_ENV_FULL="RVE_INT8_CALIB_CROPS=0" ARM_ENV_CROPS="RVE_INT8_CALIB_CROPS=4" \
-    SINK=ffv1 ROUNDS=1 CLIPS="sample20s.mkv" harness/scripts/wall_ab.sh
+    SINK=ffv1 ROUNDS=1 CLIPS="sample20s.mkv" harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/scripts/gate_sweep.py <crops.mkv> <full.mkv> --reference-kind config --out pair.json
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/calib_crops_records.py
 PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-calib-crops-wired.txt \
-    --records harness/model/esrgan-compact/records/int8-calib-crops.jsonl --bars harness/docs/claims-bars.json
+    --records harness/model/esrgan-compact/records/int8-calib-crops.jsonl --bars harness/docs/wsp/claims-bars.json
 ```
 
 @claim CC001 2.095 s "runs [2d3aad881e3d8f9f] n=2" measured

@@ -88,16 +88,16 @@ skipped when the head is fused, because there is no separate pass left to time.
 flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/head_fusion_probe.py --rounds 3 --iters 20 \
     --out-file harness/model/esrgan-compact/logs/head-fusion/probe.json
 ARMS="plain fused" ARM_ENV_PLAIN="RVE_HEAD_FUSED=0" ARM_ENV_FUSED="RVE_HEAD_FUSED=1" \
-  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/model/esrgan-compact/scripts/wall_ab.sh
 ARMS="plain fused" ARM_ENV_PLAIN="RVE_HEAD_FUSED=0" ARM_ENV_FUSED="RVE_HEAD_FUSED=1" \
-  CLIPS="sample20s.mkv" ROUNDS=1 SINK=ffv1 RENDERS=/workspace/2Tb/head-fusion harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=1 SINK=ffv1 RENDERS=/workspace/2Tb/head-fusion harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/scripts/gate_sweep.py <plain.mkv> <fused.mkv> --out pair.json \
   --emit pair-records.jsonl --reference-kind config --clip-name sample20s.mkv ... --id-prefix HF
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/head_fusion_records.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-head-fusion.txt \
-       --records harness/model/esrgan-compact/records/int8-head-fusion.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-head-fusion.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim H001 5.658 ms "frames [f166947c421bd81e] n=1" measured
 @claim H002 3.813 ms "frames [f166947c421bd81e] n=1" measured

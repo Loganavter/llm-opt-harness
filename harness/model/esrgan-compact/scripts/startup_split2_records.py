@@ -55,7 +55,7 @@ def main(argv=None) -> int:
         st.emit(Record(value=float(j["worst_share"]), unit="%", population=frames,
                        instrument="channel-max |delta| in RGB over 64px blocks (gate_sweep --reference-kind config)",
                        config=label, session=st.session, statistic="worst_of", tier="measured",
-                       id=f"CP{n:03d}", run="harness/scripts/wall_ab.sh + harness/scripts/gate_sweep.py",
+                       id=f"CP{n:03d}", run="harness/model/esrgan-compact/scripts/wall_ab.sh + harness/scripts/gate_sweep.py",
                        artifact=os.path.join(a.certdir, f"{arm}.json"),
                        extra={"artifact_sha256": sha(os.path.join(a.certdir, f"{arm}.json")),
                               "arm": arm, "peak": j["worst_peak"], "frames_above_bar": j["frames_above_bar"]}))

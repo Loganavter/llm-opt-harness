@@ -12,7 +12,7 @@ the app's own phase log. All of those were single draws taken while other work r
 
 ## Protocol
 
-- `harness/scripts/wall_ab.sh`: arms alternate **inside** each round (r1 fp16→int8, r2 int8→fp16, r3 fp16→int8),
+- `harness/model/esrgan-compact/scripts/wall_ab.sh`: arms alternate **inside** each round (r1 fp16→int8, r2 int8→fp16, r3 fp16→int8),
   so a warm-up or a neighbour's load lands on both arms; `--no_temporal_reuse` and nothing else in
   common; `--int8_fit fp16|int8` is the only difference between arms.
 - Statistics: **median of rounds 2-3**, round 1 dropped (the first draw after engine load is warmup).
@@ -104,13 +104,13 @@ just not attributed when the gate is off. Not a newly discovered cost: a naming 
 ## Reproduce
 
 ```bash
-CLIPS="sample20s.mkv sample_same.mkv" ROUNDS=3 SINK=null  harness/scripts/wall_ab.sh
-CLIPS="sample20s.mkv sample_same.mkv" ROUNDS=3 SINK=nvenc harness/scripts/wall_ab.sh
+CLIPS="sample20s.mkv sample_same.mkv" ROUNDS=3 SINK=null  harness/model/esrgan-compact/scripts/wall_ab.sh
+CLIPS="sample20s.mkv sample_same.mkv" ROUNDS=3 SINK=nvenc harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/wall_ab_records.py     # logs -> records
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-wall-ab.txt \
-       --records harness/model/esrgan-compact/records/int8-wall-ab.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-wall-ab.jsonl --bars harness/docs/wsp/claims-bars.json
 
 Logs: `harness/model/esrgan-compact/logs/wall-ab/` (24 files; each carries its own load_avg and clock state).
 

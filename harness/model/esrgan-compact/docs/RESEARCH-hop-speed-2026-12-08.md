@@ -1,7 +1,7 @@
 # The hop lane: every lever measured, four new ones closed, and what is actually left
 
 Report 2026-12-08 (supersedes the open items of `RESEARCH-hop-speed-2026-12-07.md`). For review: this page carries the
-verdicts and cites records; the measurements themselves live in `verified/*.txt` and their `.jsonl` records, and
+verdicts and cites records; the measurements themselves live in `harness/model/esrgan-compact/pages/*.txt` and their `.jsonl` records, and
 `READING.md` is the generated index over both.
 
 ## 0. The question, and the criterion
@@ -163,7 +163,7 @@ same 12.44 MB). The clock hypothesis is refuted outright: a memory-only kernel r
 
 `READING.md` is the generated index (table A: verdicts, table B: pages and record files, table C: production status).
 Each record id above resolves in `records/*.jsonl` with its population, instrument, config and session. The probes that
-produce them are in `harness/scripts/` (`hop_band_probe.py`, `hop_store_residency.py`, `hop_sensitivity.py`,
+produce them are in `harness/model/esrgan-compact/scripts/` (`hop_band_probe.py`, `hop_store_residency.py`, `hop_sensitivity.py`,
 `hop_graph_probe.py`, `hop_graph_frames.py`, plus the earlier `hop_*_probe.py` family), and each page ends with its own
 `Reproduce` block. All GPU work runs under `flock -n /var/tmp/opencode/gpu.lock`.
 

@@ -56,7 +56,7 @@ flock -n /var/tmp/opencode/gpu.lock RVE_INT8_SMOOTH=0 RVE_TAIL_YUV=0 <install-py
     harness/model/esrgan-compact/scripts/int8_smooth_probe.py --frames 29,44,274,400 --out-file /tmp/opencode/off.json
 # and with RVE_INT8_SMOOTH=1 RVE_INT8_SMOOTH_ALPHA=0.5 / 0.3
 PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-smoothing.txt \
-       --records harness/model/esrgan-compact/records/int8-smoothing.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-smoothing.jsonl --bars harness/docs/wsp/claims-bars.json
 ```
 
 @claim S11 0.000229 % "frames [e88ca0b7c56c6ff0] n=4" measured

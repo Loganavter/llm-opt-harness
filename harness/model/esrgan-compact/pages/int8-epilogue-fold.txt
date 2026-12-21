@@ -100,7 +100,7 @@ pins the wiring only.
 
 LIVE-PROOF WANTED: run one interleaved, same-session A/B with `RVE_HOP_HALO=1` (at least 3 rounds,
 `RVE_INT8_EPILOGUE_FOLD=0` vs `1`, both arms cached, null sink) - e.g.
-`ARMS="nofold fold" ARM_ENV_NOFOLD="RVE_INT8_EPILOGUE_FOLD=0" ARM_ENV_FOLD="RVE_INT8_EPILOGUE_FOLD=1" RVE_HOP_HALO=1 CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/scripts/wall_ab.sh`
+`ARMS="nofold fold" ARM_ENV_NOFOLD="RVE_INT8_EPILOGUE_FOLD=0" ARM_ENV_FOLD="RVE_INT8_EPILOGUE_FOLD=1" RVE_HOP_HALO=1 CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/model/esrgan-compact/scripts/wall_ab.sh`
 under the GPU lock - and render a lossless pair with `RVE_INT8_EPILOGUE_FOLD=0` against today's
 shipped output to confirm the fold-off arm is byte-identical after the signature change. The
 supervisor records the round medians and the pair's differing-frame count; this cell has no GPU.
@@ -144,7 +144,7 @@ flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compac
     --out-file harness/model/esrgan-compact/logs/epilogue-fold/probe-r8.json
 flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/epilogue_control.py
 ARMS="nofold fold" ARM_ENV_NOFOLD="RVE_INT8_EPILOGUE_FOLD=0" ARM_ENV_FOLD="RVE_INT8_EPILOGUE_FOLD=1" \
-  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/scripts/gate_sweep.py <nofold.mkv> <fold.mkv> --out pair.json \
   --emit pair-records.jsonl --reference-kind config --clip-name sample20s.mkv \
   --label "..." --config "..." --instrument "..." --session "..." --run "..." --artifact "..." --id-prefix EF
@@ -152,7 +152,7 @@ PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/epilogue_records.py --
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-epilogue-fold.txt \
-       --records harness/model/esrgan-compact/records/int8-epilogue-fold.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-epilogue-fold.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim E001 1.832 ms "frames [f9d56b854240b0bd] n=1" measured
 @claim E002 1.772 ms "frames [f9d56b854240b0bd] n=1" measured

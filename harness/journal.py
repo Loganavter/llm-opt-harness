@@ -22,9 +22,9 @@ from pathlib import Path
 from . import paths
 from .provenance import stamp
 
-#: The journal belongs to the first declared corpus root (the shared ``docs/wsp`` plane), not to the
-#: model lane: it is the project-wide chronology, so it does not move with a lane root.
-_WSP = Path(paths.corpus_roots()[0]["pages"]).parent
+#: The journal belongs to the shared ``docs/wsp`` plane, not to a model lane: it is the
+#: project-wide chronology, so it does not move with a lane root.
+_WSP = Path(paths.DOCS) / "wsp"
 JOURNAL = _WSP / "journal.jsonl"
 PAGE = _WSP / "JOURNAL.md"
 
