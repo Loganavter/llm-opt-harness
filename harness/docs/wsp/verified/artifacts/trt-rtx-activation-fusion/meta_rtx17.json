@@ -1,0 +1,258 @@
+{
+ "timing_selu_plain": {
+  "form": "selu_plain",
+  "shape_tag": "timing",
+  "H": 480,
+  "W": 854,
+  "layers": 5,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "CONVOLUTION": 2,
+   "myl:ExpMulAddGtrSeleMul": 1
+  },
+  "build_s": 0.32151031494140625,
+  "plan_bytes": 574124,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "timing_selu_rewrite": {
+  "form": "selu_rewrite",
+  "shape_tag": "timing",
+  "H": 480,
+  "W": 854,
+  "layers": 4,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "myl:CorrMinExpAddMulMaxAddMul": 1,
+   "CONVOLUTION": 1
+  },
+  "build_s": 0.40436577796936035,
+  "plan_bytes": 52915804,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "timing_softplus_plain": {
+  "form": "softplus_plain",
+  "shape_tag": "timing",
+  "H": 480,
+  "W": 854,
+  "layers": 5,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "CONVOLUTION": 2,
+   "myl:ExpLog1IsinSele": 1
+  },
+  "build_s": 0.33580517768859863,
+  "plan_bytes": 571388,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "timing_softplus_rewrite": {
+  "form": "softplus_rewrite",
+  "shape_tag": "timing",
+  "H": 480,
+  "W": 854,
+  "layers": 4,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "myl:CorrAbsNegExpAddLogReluAdd": 1,
+   "CONVOLUTION": 1
+  },
+  "build_s": 0.35736989974975586,
+  "plan_bytes": 444292,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "timing_prelu_scalar_plain": {
+  "form": "prelu_scalar_plain",
+  "shape_tag": "timing",
+  "H": 480,
+  "W": 854,
+  "layers": 5,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "CONVOLUTION": 2,
+   "myl:MulLtSele": 1
+  },
+  "build_s": 0.3640022277832031,
+  "plan_bytes": 571548,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "timing_prelu_scalar_rewrite": {
+  "form": "prelu_scalar_rewrite",
+  "shape_tag": "timing",
+  "H": 480,
+  "W": 854,
+  "layers": 4,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "myl:CorrMinMulReluAdd": 1,
+   "CONVOLUTION": 1
+  },
+  "build_s": 0.37517595291137695,
+  "plan_bytes": 443268,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "timing_prelu_channel_plain": {
+  "form": "prelu_channel_plain",
+  "shape_tag": "timing",
+  "H": 480,
+  "W": 854,
+  "layers": 5,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "CONVOLUTION": 2,
+   "myl:MulLtSele": 1
+  },
+  "build_s": 0.35238003730773926,
+  "plan_bytes": 571740,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "timing_prelu_channel_rewrite": {
+  "form": "prelu_channel_rewrite",
+  "shape_tag": "timing",
+  "H": 480,
+  "W": 854,
+  "layers": 4,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "myl:CorrMinMulReluAdd": 1,
+   "CONVOLUTION": 1
+  },
+  "build_s": 0.35927605628967285,
+  "plan_bytes": 443452,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "parity_selu_plain": {
+  "form": "selu_plain",
+  "shape_tag": "parity",
+  "H": 64,
+  "W": 64,
+  "layers": 5,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "CONVOLUTION": 2,
+   "myl:ExpMulAddGtrSeleMul": 1
+  },
+  "build_s": 0.3473048210144043,
+  "plan_bytes": 565596,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "parity_selu_rewrite": {
+  "form": "selu_rewrite",
+  "shape_tag": "parity",
+  "H": 64,
+  "W": 64,
+  "layers": 4,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "myl:CorrMinExpAddMulMaxAddMul": 1,
+   "CONVOLUTION": 1
+  },
+  "build_s": 0.361008882522583,
+  "plan_bytes": 965772,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "parity_softplus_plain": {
+  "form": "softplus_plain",
+  "shape_tag": "parity",
+  "H": 64,
+  "W": 64,
+  "layers": 5,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "CONVOLUTION": 2,
+   "myl:ExpLog1IsinSele": 1
+  },
+  "build_s": 0.3309469223022461,
+  "plan_bytes": 564220,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "parity_softplus_rewrite": {
+  "form": "softplus_rewrite",
+  "shape_tag": "parity",
+  "H": 64,
+  "W": 64,
+  "layers": 4,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "myl:CorrAbsNegExpAddLogReluAdd": 1,
+   "CONVOLUTION": 1
+  },
+  "build_s": 0.34594225883483887,
+  "plan_bytes": 439756,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "parity_prelu_scalar_plain": {
+  "form": "prelu_scalar_plain",
+  "shape_tag": "parity",
+  "H": 64,
+  "W": 64,
+  "layers": 5,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "CONVOLUTION": 2,
+   "myl:MulLtSele": 1
+  },
+  "build_s": 0.33525991439819336,
+  "plan_bytes": 564788,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "parity_prelu_scalar_rewrite": {
+  "form": "prelu_scalar_rewrite",
+  "shape_tag": "parity",
+  "H": 64,
+  "W": 64,
+  "layers": 4,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "myl:CorrMinMulReluAdd": 1,
+   "CONVOLUTION": 1
+  },
+  "build_s": 0.34006547927856445,
+  "plan_bytes": 438748,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "parity_prelu_channel_plain": {
+  "form": "prelu_channel_plain",
+  "shape_tag": "parity",
+  "H": 64,
+  "W": 64,
+  "layers": 5,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "CONVOLUTION": 2,
+   "myl:MulLtSele": 1
+  },
+  "build_s": 0.3356947898864746,
+  "plan_bytes": 564852,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ },
+ "parity_prelu_channel_rewrite": {
+  "form": "prelu_channel_rewrite",
+  "shape_tag": "parity",
+  "H": 64,
+  "W": 64,
+  "layers": 4,
+  "layers_hist": {
+   "myl:Tran": 2,
+   "myl:CorrMinMulReluAdd": 1,
+   "CONVOLUTION": 1
+  },
+  "build_s": 0.34360456466674805,
+  "plan_bytes": 438932,
+  "version_tt": "2.15.0+cu134",
+  "version_trt": "1.7.1.116"
+ }
+}
