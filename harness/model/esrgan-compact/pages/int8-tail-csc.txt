@@ -145,12 +145,12 @@ PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/tail_csc_records.py
 # in the app: three arms, one session, interleaved
 ARMS="fp16 conv yuv" ARM_ENV_CONV="RVE_TAIL_YUV=0" ARM_ENV_YUV="RVE_TAIL_YUV=1" \
   CLIPS="sample20s.mkv" ROUNDS=3 SINK=null LOGDIR=harness/model/esrgan-compact/logs/tail-csc-ratio \
-  harness/scripts/wall_ab.sh
+  harness/model/esrgan-compact/scripts/wall_ab.sh
 
 # the picture: a lossless pair, then the project's own acceptance statistic
 ARMS="conv yuv" ARM_ENV_CONV="RVE_TAIL_YUV=0" ARM_ENV_YUV="RVE_TAIL_YUV=1" \
   CLIPS="sample20s.mkv" ROUNDS=1 SINK=ffv1 LOGDIR=harness/model/esrgan-compact/logs/tail-csc-pair \
-  RENDERS=/workspace/2Tb/tail-csc harness/scripts/wall_ab.sh
+  RENDERS=/workspace/2Tb/tail-csc harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/scripts/gate_sweep.py <conv.mkv> <yuv.mkv> \
     --out harness/model/esrgan-compact/logs/tail-csc-pair/pair.json --reference-kind config \
     --clip-name sample20s.mkv --id-prefix TC \
@@ -161,7 +161,7 @@ PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/tail_csc_inapp_records
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-tail-csc.txt \
-       --records harness/model/esrgan-compact/records/int8-tail-csc.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-tail-csc.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim N001 5.123 ms "frames [10cff28ea287d300] n=1" measured
 @claim N002 0.869 ms "frames [10cff28ea287d300] n=1" measured

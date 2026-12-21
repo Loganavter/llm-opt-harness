@@ -90,7 +90,7 @@ def main(argv=None) -> int:
                     config=f"{clip}, {sink} sink, reuse off, one process per arm"
                            + ("" if sink == "null" else " (hevc_nvenc encoding alongside)"),
                     session=session, statistic="median", tier="measured",
-                    run=f"rve-backend.py --int8_fit {arm}, logs from harness/scripts/wall_ab.sh",
+                    run=f"rve-backend.py --int8_fit {arm}, logs from harness/model/esrgan-compact/scripts/wall_ab.sh",
                     artifact=path,
                     extra={"of": "frame_time", "arm": arm, "sink": sink,
                            "artifact_sha256": hashlib.sha256(open(path, "rb").read()).hexdigest()}))

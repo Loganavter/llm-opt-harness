@@ -1,6 +1,6 @@
 """CLI: verify a claims file against the records it cites, and print what was not verified.
 
-    python -m harness.cli check harness/docs/claims-x.txt --records /tmp/records.jsonl [--bars bars.json]
+    python -m harness.cli check harness/model/esrgan-compact/pages/<lane>.txt --records /tmp/records.jsonl [--bars bars.json]
 
 Difference from ``harness/scripts/claim_check.py``: that auditor compares *typed labels* in a text file, so
 a derived number is free text and its arithmetic is read only for ``@ratio``. Here every ``@claim``
@@ -268,7 +268,7 @@ def below_report(paths: list[str], bars_path: str, quiet: bool = False) -> int:
     print(f"\n{len(rows)} @below assertions: {counts['under']} under the bar, {counts['over']} OVER, "
           f"{counts['literal']} against a literal, {counts['unknown']} unknown, "
           f"{counts['ineligible']} not evaluable as a decision (no n recorded)")
-    print("bars: harness/docs/claims-bars.json; a bar that is not a record is not a bar")
+    print("bars: harness/docs/wsp/claims-bars.json; a bar that is not a record is not a bar")
     return 1 if (counts["over"] or counts["literal"] or counts["unknown"]) else 0
 
 
@@ -282,9 +282,9 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--bars")
     c.add_argument("--quiet", action="store_true")
 
-    b = sub.add_parser("below-report", help="evaluate every @below assertion against harness/docs/claims-bars.json")
+    b = sub.add_parser("below-report", help="evaluate every @below assertion against harness/docs/wsp/claims-bars.json")
     b.add_argument("paths", nargs="+")
-    b.add_argument("--bars", default=paths.doc("claims-bars.json"))
+    b.add_argument("--bars", default=paths.doc("wsp/claims-bars.json"))
     b.add_argument("--quiet", action="store_true")
 
     sub.add_parser("scope", help="print what this harness does and does not check")
@@ -307,7 +307,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("source-check", help="read what a measurement's input file IS, and refuse a "
                                             "false population label (bit rate, colour tags, "
                                             "-c copy proof, contaminated inputs)")
-    s.add_argument("manifest", nargs="?", default=paths.doc("wsp/sources.yaml"))
+    s.add_argument("manifest", nargs="?", default=paths.resolve("harness/model/esrgan-compact/docs/sources.yaml"))
     s.add_argument("--clip-root", default="")
     s.add_argument("--records", default="", help="records dir/glob whose populations name an input")
     s.add_argument("--no-probe", action="store_true")

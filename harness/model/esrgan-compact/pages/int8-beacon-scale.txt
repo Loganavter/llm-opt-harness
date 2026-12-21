@@ -67,7 +67,7 @@ RVE_TAIL_YUV=0 RVE_INT8_NO_EVENTS=1 python3 harness/model/esrgan-compact/scripts
     --calib /tmp/opencode/calib-frames --frames /tmp/opencode/eval3 --out-file /tmp/opencode/beacon.json
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/beacon_scale_records.py
 PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-beacon-scale.txt \
-    --records harness/model/esrgan-compact/records/int8-beacon-scale.jsonl --bars harness/docs/claims-bars.json
+    --records harness/model/esrgan-compact/records/int8-beacon-scale.jsonl --bars harness/docs/wsp/claims-bars.json
 ```
 @claim BK001 0.0 % "pixels of one frame [d2f9ebcd690f7ba2] n=1" measured
 @claim BK002 0.000161 % "pixels of one frame [02daaf4aa6b17c17] n=1" measured

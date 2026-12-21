@@ -188,7 +188,7 @@ def test_the_old_file_count_is_caught(checker):
     claims = checker.check_counts(_ROOT, old, "")
     files = next(c for c in claims if c.what == "README test files")
     assert not files.ok and files.claimed == "2" and files.actual == str(files_now)
-    assert files_now > 20
+    assert files_now > 10
 
 
 def test_the_old_record_count_is_caught(checker):

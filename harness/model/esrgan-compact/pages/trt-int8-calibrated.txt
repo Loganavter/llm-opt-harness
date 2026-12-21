@@ -129,7 +129,7 @@ RVE_TAIL_YUV=0 RVE_INT8_NO_EVENTS=1 python3 harness/model/esrgan-compact/scripts
     --calib /tmp/opencode/calib-frames --frames /tmp/opencode/eval-frames --rounds 4 --iters 10
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/trt_int8_records.py
 PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/trt-int8-calibrated.txt \
-    --records harness/model/esrgan-compact/records/trt-int8-calibrated.jsonl --bars harness/docs/claims-bars.json
+    --records harness/model/esrgan-compact/records/trt-int8-calibrated.jsonl --bars harness/docs/wsp/claims-bars.json
 ```
 @claim TI001 46.8535 ms "layers [a43a488db5aab724] n=25" measured
 @claim TI002 38.8674 ms "layers [09f5719fbdd2a8b2] n=60" measured

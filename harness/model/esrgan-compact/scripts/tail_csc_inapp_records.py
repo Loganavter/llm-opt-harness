@@ -14,7 +14,7 @@ Usage:
   python harness/model/esrgan-compact/scripts/tail_csc_inapp_records.py \
       --logs harness/model/esrgan-compact/logs/tail-csc-ratio \
       --pair harness/model/esrgan-compact/logs/tail-csc-pair/pair.json \
-      --out harness/docs/wsp/verified/records/int8-tail-csc-inapp.jsonl
+      --out harness/model/esrgan-compact/records/int8-tail-csc-inapp.jsonl
 """
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ def main(argv=None) -> int:
         rec = Record(value=round(statistics.median(data[arm]["ms"][r] for r in kept), 2), unit="ms",
                      population=pop, instrument=instr, config=config, session=session,
                      statistic="median", tier="measured", id=f"JC{len(out) + 1:03d}",
-                     run="rve-backend.py, logs from harness/scripts/wall_ab.sh", artifact=data[arm]["path"],
+                     run="rve-backend.py, logs from harness/model/esrgan-compact/scripts/wall_ab.sh", artifact=data[arm]["path"],
                      extra={"of": "frame_time", "arm": arm,
                             "artifact_sha256": hashlib.sha256(
                                 open(data[arm]["path"], "rb").read()).hexdigest()})
@@ -143,7 +143,7 @@ def main(argv=None) -> int:
                                      "profile summary for pack+queue"),
                          config=config, session=session, statistic="median", tier="measured",
                          id=f"JC{len(out) + 1:03d}",
-                         run="rve-backend.py, logs from harness/scripts/wall_ab.sh", artifact=data[arm]["path"],
+                         run="rve-backend.py, logs from harness/model/esrgan-compact/scripts/wall_ab.sh", artifact=data[arm]["path"],
                          extra={"of": "frame_time", "phase": phase, "arm": arm,
                                 "artifact_sha256": hashlib.sha256(
                                     open(data[arm]["path"], "rb").read()).hexdigest()})
@@ -174,7 +174,7 @@ def main(argv=None) -> int:
                 rec = Record(value=round(statistics.median(nv[arm]["ms"][r] for r in nvkept), 2),
                              unit="ms", population=nvpop, instrument=nvinstr, config=nvconfig,
                              session=nvsession, statistic="median", tier="measured",
-                             id=f"JC{len(out) + 1:03d}", run="rve-backend.py, logs from harness/scripts/wall_ab.sh",
+                             id=f"JC{len(out) + 1:03d}", run="rve-backend.py, logs from harness/model/esrgan-compact/scripts/wall_ab.sh",
                              artifact=nv[arm]["path"],
                              extra={"of": "frame_time", "arm": arm,
                                     "artifact_sha256": hashlib.sha256(

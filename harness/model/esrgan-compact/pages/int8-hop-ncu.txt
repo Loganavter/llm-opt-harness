@@ -202,7 +202,7 @@ PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/hop_ncu_records.py
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-hop-ncu.txt \
-       --records harness/model/esrgan-compact/records/int8-hop-ncu.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-hop-ncu.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim N001 1.6 ms "frames [10cff28ea287d300] n=1" measured
 @claim N002 73.97 % "frames [10cff28ea287d300] n=1" measured

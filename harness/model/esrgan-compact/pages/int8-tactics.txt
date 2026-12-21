@@ -14,7 +14,7 @@ configuration, and each configuration now needs >=3 builds (the C=32 build is bi
 `prelu-forms.txt`).
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-tactics.txt \
-       --records harness/model/esrgan-compact/records/int8-tactics.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-tactics.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim R001 67.67 ms "plan repeats [826cec6405e36217] n=3" measured
 @claim R002 79.2 TOPS "body convolutions [68e9d0cf981c5027] n=18" measured

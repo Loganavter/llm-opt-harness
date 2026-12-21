@@ -23,7 +23,7 @@ from harness import paths
 ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "harness/docs/wsp/READING.md"
 VERDICTS_YAML = ROOT / "harness/docs/wsp/verdicts.yaml"
-VERIFY = ROOT / "harness/docs/wsp/verified"
+VERIFY = ROOT / "harness/model/esrgan-compact"
 RECORDS = VERIFY / "records"
 PAGE_DIRS = [Path(p) for p in paths.page_dirs()]
 RECORD_DIRS = [Path(p) for p in paths.record_dirs()]
@@ -241,14 +241,14 @@ def test_no_line_citations_into_the_history(guide):
 GENERATED = {
     DOC: {"command": "python3 harness/scripts/gen_wsp_reading.py",
           "script": "harness/scripts/gen_wsp_reading.py"},
-    ROOT / "harness/docs/FRAME-BUDGET.md":
-        {"command": "python3 harness/scripts/frame_budget.py",
-         "script": "harness/scripts/frame_budget.py"},
+    ROOT / "harness/model/esrgan-compact/docs/FRAME-BUDGET.md":
+        {"command": "python3 harness/model/esrgan-compact/scripts/frame_budget.py",
+         "script": "harness/model/esrgan-compact/scripts/frame_budget.py"},
     ROOT / "harness/docs/wsp/JOURNAL.md":
         {"command": "python3 -m harness.journal render", "script": "harness/journal.py"},
     ROOT / "harness/model/esrgan-compact/docs/MODEL-FIT.md":
-        {"command": "python3 harness/scripts/model_fit_report.py",
-         "script": "harness/scripts/model_fit_report.py"},
+        {"command": "python3 harness/model/esrgan-compact/scripts/model_fit_report.py",
+         "script": "harness/model/esrgan-compact/scripts/model_fit_report.py"},
     ROOT / "harness/docs/wsp/ledger-export.md":
         {"command": "python3 -m harness.cli db export-md", "script": "harness/db.py"},
 }
@@ -287,9 +287,19 @@ def _corpus_names() -> set[str]:
     return names
 
 
+_FROZEN_EVIDENCE = (ROOT / "harness/model/esrgan-compact/logs",
+                    ROOT / "harness/model/esrgan-compact/artifacts")
+
+
 def _scan_files() -> list[Path]:
-    return [p for p in ROOT.joinpath("harness").rglob("*")
-            if p.is_file() and p.suffix in _SCAN_SUFFIXES]
+    out = []
+    for path in ROOT.joinpath("harness").rglob("*"):
+        if not path.is_file() or path.suffix not in _SCAN_SUFFIXES:
+            continue
+        if any(path == base or base in path.parents for base in _FROZEN_EVIDENCE):
+            continue          # recorded logs/artifacts are frozen measurements, not editable prose
+        out.append(path)
+    return out
 
 
 def _resolve_citation(token: str) -> Path | None:
@@ -432,8 +442,8 @@ def test_frame_budget_names_its_input_not_a_commit():
     which is a different tree from the one the log was recorded on - and it made the page differ on
     every commit, so `--check` could never pass.
     """
-    text = _text(ROOT / "harness/docs/FRAME-BUDGET.md")
-    head = _header(ROOT / "harness/docs/FRAME-BUDGET.md")
+    text = _text(ROOT / "harness/model/esrgan-compact/docs/FRAME-BUDGET.md")
+    head = _header(ROOT / "harness/model/esrgan-compact/docs/FRAME-BUDGET.md")
     assert re.search(r"`[^`]+_int8_r\d+_null\.log`", head), head
     assert "no commit is named" in text
     assert not re.search(r"\|\s*commit\s*\|", text)
@@ -443,8 +453,8 @@ def test_generated_pages_match_their_generators():
     """A committed generated page must be byte-identical to what its generator emits now."""
     commands = [
         ["harness/scripts/gen_wsp_reading.py", "--check"],
-        ["harness/scripts/frame_budget.py", "--check"],
-        ["harness/scripts/model_fit_report.py", "--check"],
+        ["harness/model/esrgan-compact/scripts/frame_budget.py", "--check"],
+        ["harness/model/esrgan-compact/scripts/model_fit_report.py", "--check"],
         ["-m", "harness.journal", "render", "--check"],
     ]
     env = dict(os.environ)
@@ -465,7 +475,7 @@ def test_ledger_export_and_current_state_are_current(tmp_path):
     assert _text(ROOT / "harness/docs/wsp/ledger-export.md") == expected_export
     assert "/home/" not in expected_export, "generated export leaked an absolute home path"
     expected_block = db.render_current_state(con).strip()
-    ledger = _text(ROOT / "harness/docs/RESEARCH-LEDGER.md")
+    ledger = _text(ROOT / "harness/model/esrgan-compact/docs/RESEARCH-LEDGER.md")
     begin = ledger.index(db.BEGIN) + len(db.BEGIN)
     end = ledger.index(db.END, begin)
     assert ledger[begin:end].strip() == expected_block
@@ -475,7 +485,7 @@ def test_frame_budget_unit_conversion_is_ms_not_us():
     """MB / (GB/s) and GFLOP / TOPS are both already milliseconds; the old *1000 printed microseconds."""
     spec = importlib.util.spec_from_file_location(
         "frame_budget_under_test",
-        ROOT / "harness/scripts/frame_budget.py")
+        ROOT / "harness/model/esrgan-compact/scripts/frame_budget.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.traffic_ms(145.15 + 49.77, 288.0) == pytest.approx(0.6768, abs=1e-4)
@@ -484,7 +494,7 @@ def test_frame_budget_unit_conversion_is_ms_not_us():
 
 
 def test_frame_budget_prose_reads_the_same_numbers_as_its_tables():
-    text = _text(ROOT / "harness/docs/FRAME-BUDGET.md")
+    text = _text(ROOT / "harness/model/esrgan-compact/docs/FRAME-BUDGET.md")
     assert "676.800 ms" not in text and "547.200 ms" not in text
     m = re.search(r"from ([0-9.]+) ms to\s+([0-9.]+) ms - a ([0-9.]+) ms shift", text)
     assert m, "tail floor sentence must carry both floors and their delta"

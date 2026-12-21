@@ -1,6 +1,6 @@
 # Model-level facts, re-derived 2026-11-16 from the public checkpoint with torch.
 # Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/model-prelu.txt \
-#        --records harness/model/esrgan-compact/records/model-prelu.jsonl --bars harness/docs/claims-bars.json
+#        --records harness/model/esrgan-compact/records/model-prelu.jsonl --bars harness/docs/wsp/claims-bars.json
 #
 # The int8 lane (E9') rests on one measured property: the 1088 per-channel PReLU slopes span
 # -1.39..1.70 with a per-node coefficient of variation above 1, so no scalar stands in for them.

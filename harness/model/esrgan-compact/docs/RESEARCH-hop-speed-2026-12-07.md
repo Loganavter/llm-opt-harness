@@ -1,12 +1,12 @@
 # Can the sixteen hops be sped up? An audit of the closures (research note, 2026-12-07)
 
 **Status.** Scoping note under the cell's one-file grant. It is **not** a verified page: it lives outside
-`verified/`, emits no `@claim`, and this cell ran **no GPU job** (no torch/venv in a clone). Every corpus number
+`harness/model/esrgan-compact/pages/`, emits no `@claim`, and this cell ran **no GPU job** (no torch/venv in a clone). Every corpus number
 below cites `page:line` or a raw artifact; every literature number cites an arXiv id or a named vendor doc URL;
 derived numbers show the arithmetic. Commands are written for the supervisor to run under the GPU lock.
 `<PY>` means the supervisor's installed interpreter (the one with torch/Triton 3.9.0, see
-`verified/records/int8-block.jsonl:1`) and `<NCU>` means `~/.local/nsight/2026.4.0/ncu` (the build named in
-`verified/int8-hop-ncu.txt:64-75`); substitute both literally.
+`harness/model/esrgan-compact/records/int8-block.jsonl:1`) and `<NCU>` means `~/.local/nsight/2026.4.0/ncu` (the build named in
+`harness/model/esrgan-compact/pages/int8-hop-ncu.txt:64-75`); substitute both literally.
 
 **Bottom line.** Three closures do not survive the audit: (1) the `num_stages=2/3` negative was measured on the
 *2026-11-16 prologue kernel and plain masked buffers*, never on the shipped halo kernel; (2) the "stall counters
@@ -22,17 +22,17 @@ touches it.
 
 | quantity | value | source |
 |---|---|---|
-| card | RTX 4060 Ti sm_89, 34 SM, 176 dense int8 TOPS, 288 GB/s | `harness/docs/FRAME-BUDGET.md`, the `card` row |
+| card | RTX 4060 Ti sm_89, 34 SM, 176 dense int8 TOPS, 288 GB/s | `harness/model/esrgan-compact/docs/FRAME-BUDGET.md`, the `card` row |
 | frame | 38.21 ms; body 31.10 ms; hops 28.00 ms; pack+queue 3.77 ms; other 3.34 ms | `FRAME-BUDGET.md`, the `BODY TOTAL` row and the `## The frame` table |
 | one hop in the wall run | 1.750 ms | `FRAME-BUDGET.md`, the `one hop, measured` row |
-| one hop, isolated probe | 1.551 ms | `verified/int8-hop-roof.txt:18` (R001) |
+| one hop, isolated probe | 1.551 ms | `harness/model/esrgan-compact/pages/int8-hop-roof.txt:18` (R001) |
 | its store | 0.365-0.485 ms, 274 GB/s = 95% of the 288 GB/s roof | `int8-hop-roof.txt:19,26-28`; `int8-hop-occupancy.txt:12-15` |
 | its epilogue | 0.112-0.120 ms = 7% | `int8-hop-occupancy.txt:14` |
 | gathers+dots | 1.07 ms, of which the first tap is 0.59 ms | `int8-hop-occupancy.txt:15,19-27` |
 | occupancy | 3.96 of 12 warps/scheduler, 56.21% no-eligible | `int8-hop-occupancy.txt:31-34` |
 | ncu | SM 73.97%, DRAM 55.98%, L2 hit 91.32%, L1 22.3%, LSU 73.9% by instructions, L2 6.1x DRAM | `int8-hop-ncu.txt:16-24`; `int8-hop-dram.txt:18-21`; `int8-hop-tapreuse.txt:80-83` |
 | the hop against its ridge | 152.9 GFLOP / 250.6 MB = 610 FLOP/B against 176/0.288 = 611 | `int8-hop-winograd.txt:27-31` |
-| picture margin | worst share 0.09169% against a 0.1% bar, peak 55 | `verified/int8-window.txt:35,45-46` |
+| picture margin | worst share 0.09169% against a 0.1% bar, peak 55 | `harness/model/esrgan-compact/pages/int8-window.txt:35,45-46` |
 
 A millisecond saved in the body is worth ~2.8x a shared millisecond against the 1.2x wall bar
 (`FRAME-BUDGET.md`, `## Which side of the ratio a millisecond lands on`), so the hop is the right target even where the frame has a bigger absolute number.
@@ -72,7 +72,7 @@ What was actually tested for `tl.range` pipelining:
   hop is 1.551 ms on a zero-halo buffer (`int8-hop-roof.txt:18`), 0.485 ms store-only (`:19`), 7% epilogue
   (`int8-hop-occupancy.txt:14`). A 29% slower result on a kernel with a different prologue, layout and
   epilogue cannot be transferred.
-* `verified/int8-hop-prefetch.txt:12-17` and `harness/model/esrgan-compact/scripts/hop_prefetch_probe.py:11-13`: the three arms are
+* `harness/model/esrgan-compact/pages/int8-hop-prefetch.txt:12-17` and `harness/model/esrgan-compact/scripts/hop_prefetch_probe.py:11-13`: the three arms are
   `rolled (num_stages=1)`, `tl.static_range` unrolled, and *nine explicit `tl.load`s followed by nine dots*.
   That is an explicit load hoist, not the pipeliner. All three still set `tl.range(..., num_stages=1)` in the
   rolled arm (`hop_prefetch_probe.py:80`), and they measured on plain buffers (`hop_prefetch_probe.py:186-189`).
@@ -89,7 +89,7 @@ What was actually tested for `tl.range` pipelining:
   | ns4 | 2.438 ms | **0.77x** (spill) | — |
 
   Codes identical in all four arms. Measured while two worker cells ran, so the spread is inflated; the effect
-  is at best 3% and inside it, and no record was emitted (the run is `verified/logs/hop-pipeline/probe.json`).
+  is at best 3% and inside it, and no record was emitted (the run is `harness/model/esrgan-compact/logs/hop-pipeline/probe.json`).
   **P1 is therefore already answered on the shipped build, and the answer is negative.**
 
 **Verdict: `tested-valid` on the shipped build (supervisor run, unrecorded)** — the closure was wrong about
@@ -140,14 +140,14 @@ Expected effect: LOAD1-FULL9 gap ≥0.3 ms identifies load latency; a DOT1 gap �
 latency; both gaps <0.05 ms leaves the ramp hypothesis alive.
 
 Note also: index arithmetic was **already falsified** on the shipped layout —
-`verified/logs/hop-index/probe.json` gives shipped/const-W/tile-2d medians 1.686474 / 1.659061 / 1.668102 ms
+`harness/model/esrgan-compact/logs/hop-index/probe.json` gives shipped/const-W/tile-2d medians 1.686474 / 1.659061 / 1.668102 ms
 (1.7% and 1.1%, inside the arm spread), codes identical (0 differing), on padded buffers via
 `harness/model/esrgan-compact/scripts/hop_index_probe.py:53-108,142-174`. That closes the named lever from
 `int8-hop-roof.txt:45-48`; it does not close pipelining.
 
 ### 1.3 "The stall counters do not exist on this chip" — false metric family, untried second route
 
-`verified/int8-hop-ncu.txt:41-45` says all 20 `smsp__warps_issue_stalled_*` counters read `(!) n/a` and
+`harness/model/esrgan-compact/pages/int8-hop-ncu.txt:41-45` says all 20 `smsp__warps_issue_stalled_*` counters read `(!) n/a` and
 `smsp__pcsamp_*` has zero entries, and concludes "a consumer Ada part does not expose SM warp-state sampling ...
 by any profiler".
 
@@ -199,7 +199,7 @@ hardware claim is finally evidenced; until then it is an inference from a wrong 
 
 All pages below are dated 2026-11-19/20. Their scripts allocate a **plain `(1,H,W,C)` int8 buffer** and use
 masked `inside = (yy>=0)&...` loads, or launch the app's old `body_prologue_kernel` on that buffer. The zero-halo
-layout was only adopted afterwards (`verified/int8-hop-halo-chain.txt:11-22,50-55`; `RVE_HOP_HALO` default 1).
+layout was only adopted afterwards (`harness/model/esrgan-compact/pages/int8-hop-halo-chain.txt:11-22,50-55`; `RVE_HOP_HALO` default 1).
 The fused head, fused tail, tail-hop and tail-CSC also landed later (`FRAME-BUDGET.md`, `## What is in this frame because it was measured and adopted`). Therefore every
 "shipped" arm in these pages is *not* today's shipped kernel.
 
@@ -249,7 +249,7 @@ Commands P1-P3 are in §1; P4-P8 in §4. For `untested` rows the command and exp
 | **F18. `channels_last` / H2D layout** | torch contiguous vs NHWC; corpus fixed the 16.19 ms NCHW transpose | already in use: kernels index `pix*C+lane` | adopted (`int8-hop-loads.txt:21-26`; `FRAME-BUDGET.md`, `## What is in this frame because it was measured and adopted`) | `tested-valid` | no re-run |
 | **F19. fp16 reduction flags (`allow_fp16_reduced_precision_reduction`, etc.)** | PyTorch `torch/backends/cuda/__init__.py` `__getattr__`: cuBLAS fp16/bf16 flags | nothing for int8 codes | not tried | `impossible-with-source` | source: flags are cuBLAS fp16/bf16 only; no int8 accumulator mode exposed |
 | **F20. stream-K / split-K for small K** | arXiv:2301.03598 (up to 14x/6.7x over CUTLASS/cuBLAS across 32 824 shapes), arXiv:2407.00044 | balance tiles when the grid under-fills the SM | not tried | `untested` | **P7**: run a split-K variant of the roof probe with 2/4 partial CTAs; expected ~0 because K=64 per tap and the grid is 16 200 CTAs (~120 waves), i.e. the opposite of the under-filled regime the papers target. Kill if <5% win |
-| **F21. int8 Winograd F(2,3)/F(4,3)** | arXiv:1509.09308; `verified/int8-hop-winograd.txt:12-21`; `RESEARCH-int8-winograd-2026-12-07.md:19-50` | 2.19x/3.79x fewer ops, but fused staging budget only 0.259/0.350 ms per hop | arithmetic + do-not-build note, no kernel | `tested-valid` (as a do-not-build verdict) | kill criterion already written: fused F2 hop ≥1.292 ms or staging ≥0.259 ms (`RESEARCH-int8-winograd-2026-12-07.md:293-304,329-332`) |
+| **F21. int8 Winograd F(2,3)/F(4,3)** | arXiv:1509.09308; `harness/model/esrgan-compact/pages/int8-hop-winograd.txt:12-21`; `RESEARCH-int8-winograd-2026-12-07.md:19-50` | 2.19x/3.79x fewer ops, but fused staging budget only 0.259/0.350 ms per hop | arithmetic + do-not-build note, no kernel | `tested-valid` (as a do-not-build verdict) | kill criterion already written: fused F2 hop ≥1.292 ms or staging ≥0.259 ms (`RESEARCH-int8-winograd-2026-12-07.md:293-304,329-332`) |
 | **F22. `tl.gather` register tap reuse** | `int8-hop-tapreuse.txt:20-31`: 19.895/11.928 ms vs 1.478 | fewer reads | measured on padded `big` buffer with the app's `hop_padded_kernel` reference (`hop_tapreuse_probe.py:124-141`) | `tested-valid` | 13.5x cost; no re-run |
 | **F23. 6-bit codes** | `int8-sub8-codes.txt:61,63` (S003/S005): 2.71431% of pixels vs 0.1% bar | 25% less traffic | measured | `tested-valid` | dead on the picture; no re-run |
 | **F24. epilogue fold** | `int8-epilogue-fold.txt:43,65,73`: -0.655 ms but 0.029% codes after 16 hops | remove one fp32 divide/element | measured | `tested-valid` | dead on code identity; no re-run |
@@ -303,7 +303,7 @@ two calls of `hop_padded_kernel` (must be 0 differing or the arithmetic comparis
 
 ```bash
 flock -n /var/tmp/opencode/gpu.lock <PY> hop_fuse2_probe.py --rounds 3 --iters 20 \
-  --tile 64 --out-file harness/docs/wsp/verified/logs/hop-fuse2/probe.json
+  --tile 64 --out-file harness/model/esrgan-compact/logs/hop-fuse2/probe.json
 ```
 
 Effect: shipped pair 2 x 1.551 = 3.102 ms. Kill at fused ≥3.102 ms or codes differing; adopt only if
@@ -315,7 +315,7 @@ Effect: shipped pair 2 x 1.551 = 3.102 ms. Kill at fused ≥3.102 ms or codes di
 
 ```bash
 <PY> hop_stages_probe.py --emit-ptx --bm 128 --warps 4 \
-  --patch-maxnreg 128 --out harness/docs/wsp/verified/logs/hop-maxnreg/kernel.ptx
+  --patch-maxnreg 128 --out harness/model/esrgan-compact/logs/hop-maxnreg/kernel.ptx
 nvcc -arch=sm_89 -cubin -o /tmp/opencode/sass/hop128.cubin <patched.ptx>
 flock -n /var/tmp/opencode/gpu.lock <PY> harness/model/esrgan-compact/scripts/hop_staging_launch.py --iters 20
 ```
@@ -327,7 +327,7 @@ spills = hypothesis not tested (`RESEARCH-LEDGER.md:2022-2028,2065-2068`).
 
 ```bash
 flock -n /var/tmp/opencode/gpu.lock <PY> harness/model/esrgan-compact/scripts/hop_csplit_probe.py --rounds 3 --iters 20 \
-  --out-file harness/docs/wsp/verified/logs/hop-carveout/probe.json
+  --out-file harness/model/esrgan-compact/logs/hop-carveout/probe.json
 # CUDA variant: cudaFuncSetAttribute(kernel, cudaFuncAttributePreferredSharedMemoryCarveout, 100)
 ```
 
@@ -337,7 +337,7 @@ Effect: <1% expected (L1 is not the binding term; `.cg` was +1% inside spread, `
 
 ```bash
 flock -n /var/tmp/opencode/gpu.lock <PY> harness/model/esrgan-compact/scripts/hop_roof_probe.py --rounds 3 --iters 20 \
-  --splits 2,4 --out-file harness/docs/wsp/verified/logs/hop-splitk/probe.json
+  --splits 2,4 --out-file harness/model/esrgan-compact/logs/hop-splitk/probe.json
 ```
 
 Effect: <5% expected; ≥10% would overturn the "grid already saturated" reading of
@@ -347,7 +347,7 @@ Effect: <5% expected; ≥10% would overturn the "grid already saturated" reading
 
 ```bash
 ARMS="writer0 writer1" ARM_ENV_WRITER0="RVE_WRITER=null" ARM_ENV_WRITER1="RVE_WRITER=normal" \
-  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/scripts/wall_ab.sh
+  CLIPS="sample20s.mkv" ROUNDS=3 SINK=null harness/model/esrgan-compact/scripts/wall_ab.sh
 ```
 
 Effect: pack line ≤2.4 ms ⇒ 1.4 ms is writer back-pressure (recoverable); ≥3.5 ms ⇒ GPU-side YCbCr, already
@@ -360,10 +360,10 @@ rounds 2+, both engines cached (skill `rve-evidence`); a single draw is a smoke 
 
 ## 5. Sources
 
-**Corpus:** `harness/docs/FRAME-BUDGET.md`; `harness/docs/wsp/verified/int8-hop-{roof,ncu,occupancy,dram,
+**Corpus:** `harness/model/esrgan-compact/docs/FRAME-BUDGET.md`; `harness/model/esrgan-compact/pages/int8-hop-{roof,ncu,occupancy,dram,
 prefetch,tapreuse,constant,smem,loads,tiles,csplit,batch,persistent,winograd,halo-chain}.txt`;
 `int8-pack-ring.txt`; `frame-pipeline.txt`; `int8-window.txt`; `int8-epilogue-fold.txt`;
-`harness/docs/RESEARCH-LEDGER.md:1884-2109`; `harness/model/esrgan-compact/docs/RESEARCH-int8-winograd-2026-12-07.md`;
+`harness/model/esrgan-compact/docs/RESEARCH-LEDGER.md:1884-2109`; `harness/model/esrgan-compact/docs/RESEARCH-int8-winograd-2026-12-07.md`;
 `harness/model/esrgan-compact/docs/claims-int8-stage4.txt:153-176`; `harness/model/esrgan-compact/docs/PLAN-int8-graph-2026-11-15.md:1503-1513`;
 `harness/model/esrgan-compact/logs/hop-index/probe.json`; kernels
 `backend/src/pytorch/compact/int8_kernels.py:34-217` and probes the `hop_*_probe.py` probes.

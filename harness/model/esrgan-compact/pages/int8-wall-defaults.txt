@@ -96,13 +96,13 @@ the current product figure.
 
 ```bash
 ARMS="fp16 int8" CLIPS="sample20s.mkv sample_same.mkv" ROUNDS=3 SINK=null \
-  LOGDIR=harness/model/esrgan-compact/logs/wall-defaults/null harness/scripts/wall_ab.sh
+  LOGDIR=harness/model/esrgan-compact/logs/wall-defaults/null harness/model/esrgan-compact/scripts/wall_ab.sh
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/wall_ab_records.py --logs harness/model/esrgan-compact/logs/wall-defaults/null \
   --out harness/model/esrgan-compact/records/int8-wall-defaults.jsonl
 ```
 
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-wall-defaults.txt \
-       --records harness/model/esrgan-compact/records/int8-wall-defaults.jsonl --bars harness/docs/claims-bars.json
+       --records harness/model/esrgan-compact/records/int8-wall-defaults.jsonl --bars harness/docs/wsp/claims-bars.json
 
 @claim W006 52.17 ms "rounds [03467af95ad930d9] n=2" measured
 @claim W007 35.22 ms "rounds [03467af95ad930d9] n=2" measured

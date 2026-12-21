@@ -25,8 +25,9 @@ sys.path.insert(0, str(ROOT))
 
 from harness.core import Record  # noqa: E402
 
-RECORD_DIRS = (ROOT / "harness" / "docs" / "wsp" / "verified" / "records",
-               ROOT / "harness" / "model" / "esrgan-compact" / "records")
+from harness import paths  # noqa: E402
+
+RECORD_DIRS = tuple(pathlib.Path(p) for p in paths.record_dirs())
 
 #: `to_dict()` adds this derived convenience key; it is not a `Record` field.
 _NOT_FIELDS = ("family",)

@@ -33,12 +33,12 @@ def main(argv=None) -> int:
                    instrument="channel-max |delta| over 64px blocks (gate_sweep --reference-kind config)",
                    config="sequential first-48-frame calibration against the spread decode, crops on both",
                    session=st.session, statistic="worst_of", tier="measured", id="SQ003",
-                   run="harness/scripts/wall_ab.sh + harness/scripts/gate_sweep.py", artifact=os.path.join(a.dir, "pair.json"),
+                   run="harness/model/esrgan-compact/scripts/wall_ab.sh + harness/scripts/gate_sweep.py", artifact=os.path.join(a.dir, "pair.json"),
                    extra={"artifact_sha256": sha(os.path.join(a.dir, "pair.json")),
                           "peak": pair["worst_peak"], "frames_above_bar": pair["frames_above_bar"]}))
     # the end-to-end start-up with both changes on (crops + sequential), same instrument as the split page
     import re
-    log = "harness/docs/wsp/verified/logs/startup-timed-seq.log"
+    log = "harness/model/esrgan-compact/logs/startup-timed-seq.log"
     total = None
     for line in open(log):
         m = re.search(r"startup: first frame enqueued ([\d.]+) s", line)

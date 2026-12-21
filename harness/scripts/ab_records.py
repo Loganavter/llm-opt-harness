@@ -83,7 +83,7 @@ def main(argv=None) -> int:
             continue
         rec = Record(value=round(statistics.median(ms[r] for r in kept), 2), unit="ms", population=pop,
                      instrument=instr, config=cfg, session=session, statistic="median", tier="measured",
-                     run=f"rve-backend.py, arm {arm}, logs from harness/scripts/wall_ab.sh", artifact=path,
+                     run=f"rve-backend.py, arm {arm}, logs from harness/model/esrgan-compact/scripts/wall_ab.sh", artifact=path,
                      extra={"of": "frame_time", "arm": arm,
                             "artifact_sha256": hashlib.sha256(open(path, "rb").read()).hexdigest()})
         rec.id = f"AB{len(out) + 1:03d}"

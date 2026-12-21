@@ -58,7 +58,7 @@ which is what keeps its cost at ~0 on the models that do not need it.
 RVE_TAIL_YUV=0 python3 harness/model/esrgan-compact/scripts/price_predictor_probe.py --model "<model>.pth" --out-file price.json
 PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/price_predictor_records.py
 PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-price-predictor.txt \
-    --records harness/model/esrgan-compact/records/int8-price-predictor.jsonl --bars harness/docs/claims-bars.json
+    --records harness/model/esrgan-compact/records/int8-price-predictor.jsonl --bars harness/docs/wsp/claims-bars.json
 ```
 
 @claim PR007 9.154372498640996e-06 levels "models [d3fd413c0f9b89bc] n=1" measured
