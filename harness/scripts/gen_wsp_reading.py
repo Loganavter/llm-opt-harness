@@ -458,13 +458,13 @@ A("|---|---|---|---|---|---|")
 ROWS = [
     # (name, verdict, page, records-file-or-None, status, path, line, token)
     ("int8-window", "int8-window-measured", "int8-window.txt", "int8-window.jsonl",
-     "shipped-opt-in-default-off", "backend/rve-backend.py", 732,
+     "shipped-opt-in-default-off", "backend/rve-backend.py", 830,
      'default="best",'),
     ("int8-triton-block", "int8-triton-block", "int8-block.txt", "int8-block.jsonl",
-     "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 905,
+     "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 911,
      "hop_padded_kernel[grid](src_h,"),
     ("int8-tail-shuffle", "int8-tail-epilogue", "int8-tail-epilogue.txt", "int8-tail-shuffle.jsonl",
-     "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 1000,
+     "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 1006,
      "tail_int8_shuffle_kernel[grid]("),
     ("int8-head-fusion", "int8-head-fusion", "int8-head-fusion.txt", "int8-head-fusion.jsonl",
      "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 195,
@@ -476,21 +476,21 @@ ROWS = [
      "lab-only", "rve:pytorch/compact/int8_body.py", 169,
      'self.fold = int(os.environ.get("RVE_INT8_EPILOGUE_FOLD", "0"))'),
     ("int8-hop-csplit", "int8-hop-csplit", "int8-hop-csplit.txt", "int8-hop-csplit.jsonl",
-     "not-in-code", "rve:pytorch/compact/int8_body.py", 907,
+     "not-in-code", "rve:pytorch/compact/int8_body.py", 913,
      "BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp,"),
     ("body_kernel_g3", "int8-hop-g3", "int8-window.txt", "int8-window.jsonl",
      "lab-only", "harness/model/esrgan-compact/scripts/int8_pipeline.py", 86, "def body_kernel_g3("),
     ("int8-graph-launcher", "int8-graph-launcher", "int8-block.txt", "int8-block.jsonl",
      "lab-only", "harness/model/esrgan-compact/scripts/int8_graph.py", 139, "g = torch.cuda.CUDAGraph()"),
     ("int8-certification-withdrawn", "int8-certification-withdrawn", "int8-probe-cost-2026-11-19.txt",
-     "int8-probe-cost.jsonl", "withdrawn", "rve:render_video.py", 2409,
+     "int8-probe-cost.jsonl", "withdrawn", "rve:render_video.py", 4435,
      "_certify = _forced not in"),
     ("int8-body-built-before-calibration", "int8-body-built-before-calibration", "int8-calibration-ordering.txt",
      "int8-calibration-ordering.jsonl", "shipped-opt-in-default-off",
-     "rve:pytorch/upscale_torch.py", 965, 'if getattr(self, "int8Frames", None) is None:'),
+     "rve:pytorch/upscale_torch.py", 1095, 'if getattr(self, "int8Frames", None) is None:'),
     ("int8-split-calibration", "int8-split-calibration", "int8-calibration-ordering.txt",
      "int8-calibration-ordering.jsonl", "shipped-opt-in-default-off",
-     "rve:pytorch/upscale_torch.py", 987, "body.calibrate(_frames)"),
+     "rve:pytorch/upscale_torch.py", 1117, "body.calibrate(_frames)"),
     ("int8-asymmetric", "int8-asymmetric", "int8-block.txt", "int8-block.jsonl",
      "lab-only", "harness/model/esrgan-compact/scripts/int8_accuracy_sim.py", 143,
      "# 256 codes over the observed span"),
@@ -504,18 +504,18 @@ ROWS = [
      "lab-only", "harness/scripts/gate_sweep.py", 190,
      'ap.add_argument("--reference-kind", default="undeclared",'),
     ("reuse-ships-on-with-correction", "reuse-ships-on-with-correction", "reuse-decision-statistic.txt",
-     "reuse-decision-statistic.jsonl", "shipped-on", "backend/rve-backend.py", 687, "default=True,"),
+     "reuse-decision-statistic.jsonl", "shipped-on", "backend/rve-backend.py", 785, "default=True,", '"--temporal_reuse",'),
     ("reuse-correction-limit", "reuse-correction-limit", "reuse-mv-reference.txt", "reuse-mv-reference.jsonl",
-     "shipped-on", "rve:render_video.py", 705,
+     "shipped-on", "rve:render_video.py", 1176,
      "self.temporalCorrection = ReferenceFrameCorrector()"),
     ("reuse-residual-imperceptible", "reuse-residual-imperceptible", "reuse-motion-content.txt",
-     "reuse-motion-content.jsonl", "shipped-on", "rve:render_video.py", 684,
+     "reuse-motion-content.jsonl", "shipped-on", "rve:render_video.py", 1149,
      "self.temporalReuseCorrection = bool(temporal_reuse_correction)"),
     ("gate-exceeds-bar-on-bd", "gate-exceeds-bar-on-bd", "gate-bd.txt", "gate-bd.jsonl",
-     "shipped-on", "rve:render_video.py", 756,
-     'noise_floor_refuse=(None if str(temporal_reuse_statistic) == "coarse" else 1.5),'),
+     "shipped-on", "rve:render_video.py", 1279,
+     'noise_floor_refuse=(None if configured_stat == "coarse" else 1.5),'),
     ("noise-floor-rises-on-bd", "noise-floor-rises-on-bd", "gate-bd.txt", "gate-bd.jsonl",
-     "shipped-on", "rve:render_video.py", 994,
+     "shipped-on", "rve:render_video.py", 1521,
      'gate_max_chain=int(getattr(self, "temporalReuseMaxChain", 4)),'
 ),
     ("trt-int8-rate-79", "trt-int8-rate-79", "int8-tactics.txt", "int8-tactics.jsonl",
@@ -530,21 +530,33 @@ ROWS = [
      "lab-only", "harness/model/esrgan-compact/scripts/probe_prelu_forms.py", 289, "store.emit(Record("),
 ]
 
-def _resolve_line(lines: list[str], line: int, token: str) -> int:
+def _resolve_line(lines: list[str], line: int, token: str, *,
+                  after: str | None = None, first: bool = False) -> int:
     """The line the token is on: the declared one when it still holds, else the token's single occurrence.
 
     A hand-copied line number rots on every edit above it, and this map has now rotted twice in one session
     (RenderVideo.py:2185 -> 2194 -> 2230 for one token). The map is GENERATED, so it should be generated from the
     code: resolve the token when it is unambiguous, and keep the assertion loud when it is not - a token that
-    disappeared or moved to two places is a citation nobody can check, not a number to guess.
+    disappeared or moved to two places is a citation nobody can check, not a number to guess. An ``after``
+    anchor scopes an ambiguous token (e.g. two `default=True,` parser flags) to one unique occurrence.
     """
-    if 1 <= line <= len(lines) and token in lines[line - 1]:
+    start = 0
+    if after is not None:
+        anchors = [i for i, text in enumerate(lines) if after in text]
+        if len(anchors) != 1:
+            raise SystemExit(f"BAD CODE ANCHOR {after!r}: hit {len(anchors)} lines")
+        start = anchors[0] + 1
+    if start <= line - 1 < len(lines) and token in lines[line - 1]:
         return line
-    hits = [i + 1 for i, text in enumerate(lines) if token in text]
-    return hits[0] if len(hits) == 1 else line
+    hits = [i + 1 for i in range(start, len(lines)) if token in lines[i]]
+    if first and hits:
+        hits = hits[:1]
+    return hits[0] if len(hits) == 1 or (first and hits) else line
 
 
-for name, v, page, rf, status, path, line, token in ROWS:
+for row in ROWS:
+    name, v, page, rf, status, path, line, token = row[:8]
+    after = row[8] if len(row) > 8 else None
     if rve_bridge.is_rve_locator(path) and not rve_bridge.rve_available():
         entry = rve_bridge.recorded_code_locator(path, token)
         shown_path, line = entry["path"], int(entry["line"])
@@ -554,7 +566,7 @@ for name, v, page, rf, status, path, line, token in ROWS:
         else:
             resolved, shown_path = resolve_path(path), path
         lines = open(resolved).read().splitlines()
-        line = _resolve_line(lines, line, token)
+        line = _resolve_line(lines, line, token, after=after, first=bool(after))
         actual = lines[line - 1]
         assert token in actual, f"BAD CODE CITATION {path}:{line}\n token={token!r}\n line={actual!r}"
         assert not actual.strip().startswith("#"), f"comment line cited: {path}:{line}"

@@ -44,6 +44,17 @@ def _report(checker) -> str:
     return (_ROOT / checker.DEFAULT_DOC).read_text(encoding="utf-8")
 
 
+def _locator_source(locator) -> Path:
+    """The locator's source file, resolved through the versioned RVE layout map when it moved."""
+    path = _ROOT / locator.path
+    if not path.is_file():
+        for candidate in rve_bridge.rve_path_candidates(locator.path):
+            mapped = _ROOT / candidate
+            if mapped.is_file():
+                return mapped
+    return path
+
+
 # ----------------------------------------------------------------------------------------------- the real document
 
 
@@ -69,7 +80,7 @@ def test_a_docstring_or_comment_is_not_an_emitter(checker):
                    if loc.doc_line == 40 and "render_video.py" in loc.path)
     result = checker.resolve(_ROOT, locator)
     assert result.status == "ok"
-    source = (_ROOT / locator.path).read_text(encoding="utf-8").splitlines()
+    source = _locator_source(locator).read_text(encoding="utf-8").splitlines()
     # The found lines must be the EMITTERS (a `return`/an append carrying the string), never the docstring that also
     # quotes it. Absolute numbers are the merge's business: this file is edited by other lanes, and a test that pins
     # `89` is a datum asserting a conclusion - it broke the first time two branches met.
@@ -100,7 +111,7 @@ def test_identifier_prose_locator_resolves_to_its_def(checker):
     locator = next(loc for loc in checker.parse_locators(text) if loc.identifier == "RenderJobController.worker")
     result = checker.resolve(_ROOT, locator)
     assert result.status == "ok"
-    source = (_ROOT / locator.path).read_text(encoding="utf-8").splitlines()
+    source = _locator_source(locator).read_text(encoding="utf-8").splitlines()
     assert source[result.found[0] - 1].strip().startswith("def worker")
 
 
@@ -121,26 +132,33 @@ def _shift_one(text: str, doc_line: int, delta: int) -> str:
 def test_one_line_off_is_caught_and_the_offset_is_reported(checker):
     text = _report(checker)
     locator = next(loc for loc in checker.parse_locators(text) if "video probe" in " ".join(loc.anchors))
+    base = checker.resolve(_ROOT, locator)
+    assert base.status == "ok", base
     shifted = _shift_one(text, locator.doc_line, 1)
     results = {r.locator.doc_line: r for r in checker.check(_ROOT, shifted)}
     result = results[locator.doc_line]
     # The quoted TEXT is the verdict: a shifted number still quotes the right line, so the row is true. The shift is
     # reported (`offsets`) for `--fix`, never made a failure - an insertion above a citation is not a wrong citation.
+    # Derive the expected offset from the unshifted anchor line: the live RVE REPORT may itself carry drift, and this
+    # test is about the +/-1 shift, not about REPORT.md being pre-aligned to today's source.
     assert result.status == "ok", result
-    assert result.offsets == (-1,), result
-    assert result.found == tuple(locator.numbers), result
+    assert result.found == base.found, result
+    assert result.offsets == tuple(found - (n + 1) for n, found in zip(locator.numbers, base.found)), result
 
 
 def test_the_cli_fails_on_a_shifted_copy_and_fix_restores_it(checker, tmp_path):
     text = _report(checker)
     locator = next(loc for loc in checker.parse_locators(text) if "video probe" in " ".join(loc.anchors))
+    base = checker.resolve(_ROOT, locator)
+    assert base.status == "ok", base
     copy = tmp_path / "REPORT.md"
     copy.write_text(_shift_one(text, locator.doc_line, 3), encoding="utf-8")
 
     # A shifted copy still PASSES (the text is there); `--fix` re-aligns the numbers for the reader.
     assert checker.main(["--root", str(_ROOT), "--doc", str(copy), "--quiet"]) == 0
     assert checker.main(["--root", str(_ROOT), "--doc", str(copy), "--fix", "--quiet"]) == 0
-    assert f"| {locator.numbers[0]} |" in copy.read_text(encoding="utf-8")
+    # --fix writes the anchor's live line, which equals the declared number when REPORT is already aligned.
+    assert f"| {base.found[0]} |" in copy.read_text(encoding="utf-8")
     assert checker.main(["--root", str(_ROOT), "--doc", str(copy), "--quiet"]) == 0
 
 

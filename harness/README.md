@@ -59,7 +59,7 @@ actionable error instead of reading a stale path. When no checkout is present, g
 missing from it fails closed). Other recorded debt baselines live beside it:
 `artifacts-baseline.json` (stale artifacts), `reference-declarations-baseline.json` (undeclared
 render-pair records) and `migrate-baseline.json` (legacy decision-bearing claims). Each gate fails on
-new entries and reports entries that no longer reproduce so the baselines can only shrink.
+new entries and reports entries that no longer reproduce so the baselines can only shrink. The RVE locator and ffmpeg-call-site baselines were refreshed against REAL-Video-Enhancer @ 69dd20fa5 (layout v2) on 2026-12-28.
 
 Known RVE-launch follow-up (recorded 2026-12-28, not hidden): `harness/model/esrgan-compact/scripts/wall_ab.sh`
 invokes the RVE backend from `$RVE_ROOT/backend` without `--runtime-channel` or `--cwd`; on current RVE HEAD

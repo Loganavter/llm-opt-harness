@@ -2,18 +2,19 @@
   "why": "Recorded RVE production-code locators for a harness-only checkout (no RVE_ROOT). The harness generators/gates resolve code locators through harness/rve_bridge.py's versioned layout map; when no RVE checkout is present, READING.md generation and the citation test verify against this recorded baseline instead of guessing or failing with a stale hardcoded path. A locator absent from this baseline fails closed; refresh it from a matching RVE_ROOT checkout when production code moves.",
   "layout_version": 2,
   "source_root": "backend/rve_backend",
+  "rve_snapshot": "REAL-Video-Enhancer @ 69dd20fa5",
   "recorded_at": "2026-12-28",
-  "recorded_from": "harness/docs/wsp/READING.md on base 5ba6ec7 (line numbers transcribed with the backend/src -> backend/rve_backend layout mapping; RVE checkout absent in the decoupling cell)",
+  "recorded_from": "REAL-Video-Enhancer @ 69dd20fa5 (live snapshot) via gen_wsp_reading.py's live token resolution; line numbers and tokens match that tree",
   "code_locators": [
     {
       "path": "backend/rve-backend.py",
       "token": "default=\"best\",",
-      "line": 732
+      "line": 830
     },
     {
       "path": "backend/rve-backend.py",
       "token": "default=True,",
-      "line": 687
+      "line": 785
     },
     {
       "path": "backend/rve_backend/pytorch/compact/int8_body.py",
@@ -23,27 +24,27 @@
     {
       "path": "backend/rve_backend/pytorch/compact/int8_body.py",
       "token": "BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp,",
-      "line": 907
+      "line": 913
     },
     {
       "path": "backend/rve_backend/pytorch/compact/int8_body.py",
       "token": "def _halo_buffers(",
-      "line": 606
+      "line": 612
     },
     {
       "path": "backend/rve_backend/pytorch/compact/int8_body.py",
       "token": "head_int8_kernel[grid](",
-      "line": 819
+      "line": 825
     },
     {
       "path": "backend/rve_backend/pytorch/compact/int8_body.py",
       "token": "hop_padded_kernel[grid](",
-      "line": 905
+      "line": 911
     },
     {
       "path": "backend/rve_backend/pytorch/compact/int8_body.py",
       "token": "hop_padded_kernel[grid](src_h,",
-      "line": 905
+      "line": 911
     },
     {
       "path": "backend/rve_backend/pytorch/compact/int8_body.py",
@@ -93,60 +94,60 @@
     {
       "path": "backend/rve_backend/pytorch/compact/int8_body.py",
       "token": "tail_int8_shuffle_kernel[grid](",
-      "line": 1000
+      "line": 1006
     },
     {
       "path": "backend/rve_backend/pytorch/upscale_torch.py",
       "token": "body.calibrate(_frames)",
-      "line": 987
+      "line": 1117
     },
     {
       "path": "backend/rve_backend/pytorch/upscale_torch.py",
       "token": "if getattr(self, \"int8Frames\", None) is None:",
-      "line": 965
+      "line": 1095
     },
     {
       "path": "backend/rve_backend/pytorch/upscale_torch.py",
       "token": "share, ok = body.certify(frame)",
-      "line": 998
+      "line": 1128
     },
     {
       "path": "backend/rve_backend/render_video.py",
       "token": "_certify = _forced not in",
-      "line": 2409
+      "line": 4435
     },
     {
       "path": "backend/rve_backend/render_video.py",
       "token": "gate_max_chain=int(getattr(self, \"temporalReuseMaxChain\", 4)),",
-      "line": 994
+      "line": 1521
     },
     {
       "path": "backend/rve_backend/render_video.py",
-      "token": "noise_floor_refuse=(None if str(temporal_reuse_statistic) == \"coarse\" else 1.5),",
-      "line": 756
+      "token": "noise_floor_refuse=(None if configured_stat == \"coarse\" else 1.5),",
+      "line": 1279
     },
     {
       "path": "backend/rve_backend/render_video.py",
       "token": "return \"fp16\" if quality_preset == \"best\" else \"int8\"",
-      "line": 102
+      "line": 112
     },
     {
       "path": "backend/rve_backend/render_video.py",
       "token": "self.temporalCorrection = ReferenceFrameCorrector()",
-      "line": 705
+      "line": 1176
     },
     {
       "path": "backend/rve_backend/render_video.py",
       "token": "self.temporalReuseCorrection = bool(temporal_reuse_correction)",
-      "line": 684
+      "line": 1149
     }
   ],
   "citations": [
     {
       "path": "backend/rve-backend.py",
       "lines": [
-        687,
-        732
+        785,
+        830
       ]
     },
     {
@@ -160,11 +161,11 @@
         210,
         219,
         226,
-        606,
-        819,
-        905,
-        907,
-        1000
+        612,
+        825,
+        911,
+        913,
+        1006
       ]
     },
     {
@@ -190,22 +191,22 @@
       "path": "backend/rve_backend/pytorch/upscale_torch.py",
       "lines": [
         167,
-        965,
-        987,
-        998
+        1095,
+        1117,
+        1128
       ]
     },
     {
       "path": "backend/rve_backend/render_video.py",
       "lines": [
-        102,
-        684,
-        705,
+        112,
         753,
         755,
-        756,
-        994,
-        2409
+        1149,
+        1176,
+        1279,
+        1521,
+        4435
       ]
     },
     {
