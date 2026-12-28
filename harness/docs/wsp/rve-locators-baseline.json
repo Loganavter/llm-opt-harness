@@ -1,0 +1,219 @@
+{
+  "why": "Recorded RVE production-code locators for a harness-only checkout (no RVE_ROOT). The harness generators/gates resolve code locators through harness/rve_bridge.py's versioned layout map; when no RVE checkout is present, READING.md generation and the citation test verify against this recorded baseline instead of guessing or failing with a stale hardcoded path. A locator absent from this baseline fails closed; refresh it from a matching RVE_ROOT checkout when production code moves.",
+  "layout_version": 2,
+  "source_root": "backend/rve_backend",
+  "recorded_at": "2026-12-28",
+  "recorded_from": "harness/docs/wsp/READING.md on base 5ba6ec7 (line numbers transcribed with the backend/src -> backend/rve_backend layout mapping; RVE checkout absent in the decoupling cell)",
+  "code_locators": [
+    {
+      "path": "backend/rve-backend.py",
+      "token": "default=\"best\",",
+      "line": 732
+    },
+    {
+      "path": "backend/rve-backend.py",
+      "token": "default=True,",
+      "line": 687
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "+0.61 ms/frame net (+2.3%)",
+      "line": 172
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp,",
+      "line": 907
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "def _halo_buffers(",
+      "line": 606
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "head_int8_kernel[grid](",
+      "line": 819
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "hop_padded_kernel[grid](",
+      "line": 905
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "hop_padded_kernel[grid](src_h,",
+      "line": 905
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "os.environ.get(\"RVE_TAIL_SHUFFLE\", \"1\")",
+      "line": 210
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "self.fold = int(os.environ.get(\"RVE_INT8_EPILOGUE_FOLD\", \"0\"))",
+      "line": 169
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "self.grid_auto = str(",
+      "line": 153
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "self.grid_auto = str(_k_env or \"\").lower() in (\"auto\", \"pick\")",
+      "line": 153
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "self.head_fused = (",
+      "line": 195
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "self.hop_halo = str(",
+      "line": 177
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "self.hop_halo = str(os.environ.get(\"RVE_HOP_HALO\", \"1\"))",
+      "line": 177
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "self.tail_yuv = bool(",
+      "line": 226
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "self.tail_yuv = bool(str(os.environ.get(\"RVE_TAIL_YUV\", \"1\"))",
+      "line": 226
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "token": "tail_int8_shuffle_kernel[grid](",
+      "line": 1000
+    },
+    {
+      "path": "backend/rve_backend/pytorch/upscale_torch.py",
+      "token": "body.calibrate(_frames)",
+      "line": 987
+    },
+    {
+      "path": "backend/rve_backend/pytorch/upscale_torch.py",
+      "token": "if getattr(self, \"int8Frames\", None) is None:",
+      "line": 965
+    },
+    {
+      "path": "backend/rve_backend/pytorch/upscale_torch.py",
+      "token": "share, ok = body.certify(frame)",
+      "line": 998
+    },
+    {
+      "path": "backend/rve_backend/render_video.py",
+      "token": "_certify = _forced not in",
+      "line": 2409
+    },
+    {
+      "path": "backend/rve_backend/render_video.py",
+      "token": "gate_max_chain=int(getattr(self, \"temporalReuseMaxChain\", 4)),",
+      "line": 994
+    },
+    {
+      "path": "backend/rve_backend/render_video.py",
+      "token": "noise_floor_refuse=(None if str(temporal_reuse_statistic) == \"coarse\" else 1.5),",
+      "line": 756
+    },
+    {
+      "path": "backend/rve_backend/render_video.py",
+      "token": "return \"fp16\" if quality_preset == \"best\" else \"int8\"",
+      "line": 102
+    },
+    {
+      "path": "backend/rve_backend/render_video.py",
+      "token": "self.temporalCorrection = ReferenceFrameCorrector()",
+      "line": 705
+    },
+    {
+      "path": "backend/rve_backend/render_video.py",
+      "token": "self.temporalReuseCorrection = bool(temporal_reuse_correction)",
+      "line": 684
+    }
+  ],
+  "citations": [
+    {
+      "path": "backend/rve-backend.py",
+      "lines": [
+        687,
+        732
+      ]
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_body.py",
+      "lines": [
+        153,
+        169,
+        172,
+        177,
+        195,
+        210,
+        219,
+        226,
+        606,
+        819,
+        905,
+        907,
+        1000
+      ]
+    },
+    {
+      "path": "backend/rve_backend/pytorch/compact/int8_kernels.py",
+      "lines": [
+        34,
+        52
+      ]
+    },
+    {
+      "path": "backend/rve_backend/pytorch/torch_utils.py",
+      "lines": [
+        243
+      ]
+    },
+    {
+      "path": "backend/rve_backend/pytorch/upscale_model_wrapper.py",
+      "lines": [
+        186
+      ]
+    },
+    {
+      "path": "backend/rve_backend/pytorch/upscale_torch.py",
+      "lines": [
+        167,
+        965,
+        987,
+        998
+      ]
+    },
+    {
+      "path": "backend/rve_backend/render_video.py",
+      "lines": [
+        102,
+        684,
+        705,
+        753,
+        755,
+        756,
+        994,
+        2409
+      ]
+    },
+    {
+      "path": "backend/rve_backend/utils/frame.py",
+      "lines": [
+        322,
+        377
+      ]
+    }
+  ]
+}

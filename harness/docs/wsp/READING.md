@@ -323,38 +323,40 @@ The five technique sets that used to be measured with no conclusion - tail shuff
 
 ## 7. Production map (executable code, not comments)
 
-The corpus describes measurements; production is what the program executes. This table pins each technique to a **repo-relative `path:line` holding an executable statement** — an env default, a dispatch, a call site, a guard or a `raise`. A comment, a page or a verdict is never evidence in the last column. Statuses use exactly: `shipped-on`, `shipped-opt-in-default-off`, `lab-only`, `withdrawn`, `not-in-code`. Where int8 is marked opt-in, the reason is the CLI default `best` → fp16; `--quality_preset fast` or `--int8_fit int8` selects the body (`backend/src/render_video.py:102`).
+The corpus describes measurements; production is what the program executes. This table pins each technique to a **repo-relative `path:line` holding an executable statement** — an env default, a dispatch, a call site, a guard or a `raise`. A comment, a page or a verdict is never evidence in the last column. Statuses use exactly: `shipped-on`, `shipped-opt-in-default-off`, `lab-only`, `withdrawn`, `not-in-code`. Where int8 is marked opt-in, the reason is the CLI default `best` → fp16; `--quality_preset fast` or `--int8_fit int8` selects the body (`backend/rve_backend/render_video.py:102`).
+
+Production locators are resolved through `harness/rve_bridge.py` (layout v2, source root `backend/rve_backend/`), so a source-tree move edits one versioned table rather than this generator. Without an `RVE_ROOT` checkout, `--check` uses the recorded locators in `harness/docs/wsp/rve-locators-baseline.json`; a locator missing from that baseline fails closed.
 
 | technique / claim | verdict | page | records n | production status | code evidence |
 |---|---|---|---|---|---|
 | `int8-window` | `int8-window-measured` | `int8-window.txt` | 5 | shipped-opt-in-default-off | `backend/rve-backend.py:732` :: default="best", |
-| `int8-triton-block` | `int8-triton-block` | `int8-block.txt` | 2 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:905` :: hop_padded_kernel[grid](src_h, |
-| `int8-tail-shuffle` | `int8-tail-epilogue` | `int8-tail-epilogue.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:1000` :: tail_int8_shuffle_kernel[grid]( |
-| `int8-head-fusion` | `int8-head-fusion` | `int8-head-fusion.txt` | 16 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:195` :: self.head_fused = ( |
-| `int8-hop-halo` | `int8-hop-halo-chain` | `int8-hop-halo-chain.txt` | 11 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:177` :: self.hop_halo = str(os.environ.get("RVE_HOP_HALO", "1")) |
-| `int8-epilogue-fold` | `int8-epilogue-fold` | `int8-epilogue-fold.txt` | 20 | lab-only | `backend/src/pytorch/compact/int8_body.py:169` :: self.fold = int(os.environ.get("RVE_INT8_EPILOGUE_FOLD", "0")) |
-| `int8-hop-csplit` | `int8-hop-csplit` | `int8-hop-csplit.txt` | 4 | not-in-code | `backend/src/pytorch/compact/int8_body.py:907` :: BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp, |
+| `int8-triton-block` | `int8-triton-block` | `int8-block.txt` | 2 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:905` :: hop_padded_kernel[grid](src_h, |
+| `int8-tail-shuffle` | `int8-tail-epilogue` | `int8-tail-epilogue.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:1000` :: tail_int8_shuffle_kernel[grid]( |
+| `int8-head-fusion` | `int8-head-fusion` | `int8-head-fusion.txt` | 16 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:195` :: self.head_fused = ( |
+| `int8-hop-halo` | `int8-hop-halo-chain` | `int8-hop-halo-chain.txt` | 11 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:177` :: self.hop_halo = str(os.environ.get("RVE_HOP_HALO", "1")) |
+| `int8-epilogue-fold` | `int8-epilogue-fold` | `int8-epilogue-fold.txt` | 20 | lab-only | `backend/rve_backend/pytorch/compact/int8_body.py:169` :: self.fold = int(os.environ.get("RVE_INT8_EPILOGUE_FOLD", "0")) |
+| `int8-hop-csplit` | `int8-hop-csplit` | `int8-hop-csplit.txt` | 4 | not-in-code | `backend/rve_backend/pytorch/compact/int8_body.py:907` :: BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp, |
 | `body_kernel_g3` | `int8-hop-g3` | `int8-window.txt` | 5 | lab-only | `harness/model/esrgan-compact/scripts/int8_pipeline.py:86` :: def body_kernel_g3( |
 | `int8-graph-launcher` | `int8-graph-launcher` | `int8-block.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/int8_graph.py:139` :: g = torch.cuda.CUDAGraph() |
-| `int8-certification-withdrawn` | `int8-certification-withdrawn` | `int8-probe-cost-2026-11-19.txt` | 3 | withdrawn | `backend/src/render_video.py:2409` :: _certify = _forced not in |
-| `int8-body-built-before-calibration` | `int8-body-built-before-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/upscale_torch.py:965` :: if getattr(self, "int8Frames", None) is None: |
-| `int8-split-calibration` | `int8-split-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/upscale_torch.py:987` :: body.calibrate(_frames) |
+| `int8-certification-withdrawn` | `int8-certification-withdrawn` | `int8-probe-cost-2026-11-19.txt` | 3 | withdrawn | `backend/rve_backend/render_video.py:2409` :: _certify = _forced not in |
+| `int8-body-built-before-calibration` | `int8-body-built-before-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/upscale_torch.py:965` :: if getattr(self, "int8Frames", None) is None: |
+| `int8-split-calibration` | `int8-split-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/upscale_torch.py:987` :: body.calibrate(_frames) |
 | `int8-asymmetric` | `int8-asymmetric` | `int8-block.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/int8_accuracy_sim.py:143` :: # 256 codes over the observed span |
-| `int8-tail-csc` | — | `int8-tail-csc.txt` | 20 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:226` :: self.tail_yuv = bool(str(os.environ.get("RVE_TAIL_YUV", "1")) |
-| `int8-grid-k-predict` | — | `int8-grid-k-predict.txt` | 12 | shipped-opt-in-default-off | `backend/src/pytorch/compact/int8_body.py:153` :: self.grid_auto = str(_k_env or "").lower() in ("auto", "pick") |
+| `int8-tail-csc` | — | `int8-tail-csc.txt` | 20 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:226` :: self.tail_yuv = bool(str(os.environ.get("RVE_TAIL_YUV", "1")) |
+| `int8-grid-k-predict` | — | `int8-grid-k-predict.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:153` :: self.grid_auto = str(_k_env or "").lower() in ("auto", "pick") |
 | `int8-body-vs-model` | `int8-body-vs-model` | `int8-scales-bd.txt` | 9 | lab-only | `harness/scripts/gate_sweep.py:190` :: ap.add_argument("--reference-kind", default="undeclared", |
 | `reuse-ships-on-with-correction` | `reuse-ships-on-with-correction` | `reuse-decision-statistic.txt` | 42 | shipped-on | `backend/rve-backend.py:687` :: default=True, |
-| `reuse-correction-limit` | `reuse-correction-limit` | `reuse-mv-reference.txt` | 8 | shipped-on | `backend/src/render_video.py:705` :: self.temporalCorrection = ReferenceFrameCorrector() |
-| `reuse-residual-imperceptible` | `reuse-residual-imperceptible` | `reuse-motion-content.txt` | 5 | shipped-on | `backend/src/render_video.py:684` :: self.temporalReuseCorrection = bool(temporal_reuse_correction) |
-| `gate-exceeds-bar-on-bd` | `gate-exceeds-bar-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/src/render_video.py:756` :: noise_floor_refuse=(None if str(temporal_reuse_statistic) == "coarse" else 1.5), |
-| `noise-floor-rises-on-bd` | `noise-floor-rises-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/src/render_video.py:994` :: gate_max_chain=int(getattr(self, "temporalReuseMaxChain", 4)), |
+| `reuse-correction-limit` | `reuse-correction-limit` | `reuse-mv-reference.txt` | 8 | shipped-on | `backend/rve_backend/render_video.py:705` :: self.temporalCorrection = ReferenceFrameCorrector() |
+| `reuse-residual-imperceptible` | `reuse-residual-imperceptible` | `reuse-motion-content.txt` | 5 | shipped-on | `backend/rve_backend/render_video.py:684` :: self.temporalReuseCorrection = bool(temporal_reuse_correction) |
+| `gate-exceeds-bar-on-bd` | `gate-exceeds-bar-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/rve_backend/render_video.py:756` :: noise_floor_refuse=(None if str(temporal_reuse_statistic) == "coarse" else 1.5), |
+| `noise-floor-rises-on-bd` | `noise-floor-rises-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/rve_backend/render_video.py:994` :: gate_max_chain=int(getattr(self, "temporalReuseMaxChain", 4)), |
 | `trt-int8-rate-79` | `trt-int8-rate-79` | `int8-tactics.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/probe_int8_tactics.py:97` :: stream = torch.cuda.Stream() |
 | `streams-no-overlap` | `streams-no-overlap` | `streams.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/probe_strips.py:185` :: store.emit(Record( |
 | `pyramid-budget` | `pyramid-budget` | `pyramid-budget.txt` | 8 | lab-only | `harness/model/esrgan-compact/scripts/pyramid_budget.py:168` :: store.emit(Record( |
 | `cone-budget` | `cone-budget` | `cone-budget.txt` | 17 | lab-only | `harness/model/esrgan-compact/scripts/cone_budget.py:140` :: rid = store.emit(Record( |
 | `b3-prelu-forms` | `b3-prelu-forms` | `prelu-forms.txt` | 4 | lab-only | `harness/model/esrgan-compact/scripts/probe_prelu_forms.py:289` :: store.emit(Record( |
 
-`lab-only` means the code that produced the number lives in `harness/scripts/` or `harness/model/esrgan-compact/scripts/`, not in the render path; `not-in-code` means the executable statement in the last column shows the production path doing something else (the full-width CTA at `backend/src/pytorch/compact/int8_body.py:907` has no channel split). `withdrawn` is a decision about a conclusion, not an absent module: the calibration half still ships.
+`lab-only` means the code that produced the number lives in `harness/scripts/` or `harness/model/esrgan-compact/scripts/`, not in the render path; `not-in-code` means the executable statement in the last column shows the production path doing something else (the full-width CTA at `backend/rve_backend/pytorch/compact/int8_body.py:907` has no channel split). `withdrawn` is a decision about a conclusion, not an absent module: the calibration half still ships.
 
 ### LIVE-PROOF WANTED (supervisor, app interpreter)
 
@@ -368,19 +370,19 @@ These cannot be settled from a static read; they are not claimed here:
 
 **Corpus says adopted, production does not do it (or only behind a default-off knob)**
 
-- `int8-window-measured`, `int8-triton-block`, `int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`: the pages call the chain "the shipped int8 default", but `backend/rve-backend.py:732` sets `default="best"` and `backend/src/render_video.py:102` resolves that to `fp16`. The body ships; it is opt-in.
+- `int8-window-measured`, `int8-triton-block`, `int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`: the pages call the chain "the shipped int8 default", but `backend/rve-backend.py:732` sets `default="best"` and `backend/rve_backend/render_video.py:102` resolves that to `fp16`. The body ships; it is opt-in.
 - `reuse-correction-limit`'s scope says "the gate ships off by default"; `backend/rve-backend.py:687` sets `--temporal_reuse` `default=True`, and `reuse-ships-on-with-correction` is the newer product verdict.
 
 **Production does it, no page/verdict records it**
 
-- `backend/src/pytorch/compact/int8_body.py:226` turns the tail's yuv420p payload on by default when the body runs (`int8-tail-csc.txt` has records but no verdict).
-- `backend/src/pytorch/compact/int8_body.py:153` implements an automatic grid-K pick behind `RVE_INT8_GRID_K=auto` (off by default); `int8-grid-k-predict.txt` has no verdict.
-- `backend/src/pytorch/upscale_torch.py:998` executes the first-frame sanity on every body build; no verdict covers the guard as a shipped behaviour (the verdict withdrawn is the probe certificate, not this call).
+- `backend/rve_backend/pytorch/compact/int8_body.py:226` turns the tail's yuv420p payload on by default when the body runs (`int8-tail-csc.txt` has records but no verdict).
+- `backend/rve_backend/pytorch/compact/int8_body.py:153` implements an automatic grid-K pick behind `RVE_INT8_GRID_K=auto` (off by default); `int8-grid-k-predict.txt` has no verdict.
+- `backend/rve_backend/pytorch/upscale_torch.py:998` executes the first-frame sanity on every body build; no verdict covers the guard as a shipped behaviour (the verdict withdrawn is the probe certificate, not this call).
 
 **Page and code disagree on a number or a default**
 
 - `reuse-correction-limit` scope ("ships off by default") vs `backend/rve-backend.py:687` (`default=True`). The corpus itself contradicts its own newer verdict; the executable line wins.
-- `int8-hop-halo-chain.txt` reports a negative frame delta while an adjacent *comment* in `backend/src/pytorch/compact/int8_body.py:172` still reads `+0.61 ms/frame net (+2.3%)`; the executable default at `backend/src/pytorch/compact/int8_body.py:177` and the record file, not the comment, decide the shipped state. Comments are never code evidence here.
+- `int8-hop-halo-chain.txt` reports a negative frame delta while an adjacent *comment* in `backend/rve_backend/pytorch/compact/int8_body.py:172` still reads `+0.61 ms/frame net (+2.3%)`; the executable default at `backend/rve_backend/pytorch/compact/int8_body.py:177` and the record file, not the comment, decide the shipped state. Comments are never code evidence here.
 
 ## 8. Worked example: "did we measure/build X for ESRGAN compact?"
 
@@ -390,27 +392,27 @@ For every X: verdict → page → records → app file. `none` on the verdict li
 
 - **Verdict:** `int8-triton-block` — page `int8-block.txt` → records `records/int8-block.jsonl`.
 - **Also current:** `int8-window-measured` (page `int8-window.txt`, `records/int8-window.jsonl`) for the whole window, `int8-body-hop` for the swept hop, `int8-body-vs-model` for the model-referenced picture. `trt-int8-two-pass` is superseded by `int8-triton-block`: it measured TRT's builder, not this kernel.
-- **Code:** `backend/src/pytorch/compact/int8_body.py` (`Int8Body.__call__`, `Int8Body._build`) and `backend/src/pytorch/compact/int8_kernels.py` (`body_prologue_kernel`, `hop_padded_kernel`). Enabled only when the render selects the fast path (§7).
+- **Code:** `backend/rve_backend/pytorch/compact/int8_body.py` (`Int8Body.__call__`, `Int8Body._build`) and `backend/rve_backend/pytorch/compact/int8_kernels.py` (`body_prologue_kernel`, `hop_padded_kernel`). Enabled only when the render selects the fast path (§7).
 
 ### The tail epilogue: shuffle + residual
 
 - **Verdict:** `int8-tail-epilogue` — page `int8-tail-epilogue.txt` → records `records/int8-tail-shuffle.jsonl`.
-- **Code:** `backend/src/pytorch/compact/int8_kernels.py::tail_int8_shuffle_kernel`, called from `backend/src/pytorch/compact/int8_body.py:1000`; the env default `RVE_TAIL_SHUFFLE=1` is at `backend/src/pytorch/compact/int8_body.py:210`. The page's byte-identity claim is covered by the `int8-tail-epilogue` verdict, whose scope names `RVE_TAIL_SHUFFLE=1`.
+- **Code:** `backend/rve_backend/pytorch/compact/int8_kernels.py::tail_int8_shuffle_kernel`, called from `backend/rve_backend/pytorch/compact/int8_body.py:1000`; the env default `RVE_TAIL_SHUFFLE=1` is at `backend/rve_backend/pytorch/compact/int8_body.py:210`. The page's byte-identity claim is covered by the `int8-tail-epilogue` verdict, whose scope names `RVE_TAIL_SHUFFLE=1`.
 
 ### The head fusion
 
 - **Verdict:** `int8-head-fusion` — page `int8-head-fusion.txt` → records `records/int8-head-fusion.jsonl`.
-- **Code:** `backend/src/pytorch/compact/int8_kernels.py::head_int8_kernel`, selected by `RVE_HEAD_FUSED` (default 1) in `backend/src/pytorch/compact/int8_body.py:195` and called at `backend/src/pytorch/compact/int8_body.py:819`.
+- **Code:** `backend/rve_backend/pytorch/compact/int8_kernels.py::head_int8_kernel`, selected by `RVE_HEAD_FUSED` (default 1) in `backend/rve_backend/pytorch/compact/int8_body.py:195` and called at `backend/rve_backend/pytorch/compact/int8_body.py:819`.
 
 ### The halo chain
 
 - **Verdict:** `int8-hop-halo-chain` — page `int8-hop-halo-chain.txt` → records `records/int8-hop-halo.jsonl`.
-- **Code:** `backend/src/pytorch/compact/int8_body.py::_halo_buffers` (backend/src/pytorch/compact/int8_body.py:606), `RVE_HOP_HALO` default at `backend/src/pytorch/compact/int8_body.py:177`, `hop_padded_kernel` call at `backend/src/pytorch/compact/int8_body.py:905` in `backend/src/pytorch/compact/int8_kernels.py`.
+- **Code:** `backend/rve_backend/pytorch/compact/int8_body.py::_halo_buffers` (backend/rve_backend/pytorch/compact/int8_body.py:606), `RVE_HOP_HALO` default at `backend/rve_backend/pytorch/compact/int8_body.py:177`, `hop_padded_kernel` call at `backend/rve_backend/pytorch/compact/int8_body.py:905` in `backend/rve_backend/pytorch/compact/int8_kernels.py`.
 
 ### The g3 three-accumulator variant
 
 - **Verdict:** `int8-hop-g3` — page `int8-window.txt` → records `records/int8-window.jsonl`; registered 2026-12-07 so the lab variant has a scope of its own instead of living inside another row's table.
-- **Code:** `harness/model/esrgan-compact/scripts/int8_pipeline.py::body_kernel_g3` (harness/model/esrgan-compact/scripts/int8_pipeline.py:86), selected with `--kernel g3` / `--g3-layers`. There is no g3 kernel in `backend/src/pytorch/compact/`; it is a lab variant, not the shipped body.
+- **Code:** `harness/model/esrgan-compact/scripts/int8_pipeline.py::body_kernel_g3` (harness/model/esrgan-compact/scripts/int8_pipeline.py:86), selected with `--kernel g3` / `--g3-layers`. There is no g3 kernel in `backend/rve_backend/pytorch/compact/`; it is a lab variant, not the shipped body.
 
 Read this the same way for any other X: find the id in table A, follow the page and its `@claim` ids into table B, then open §7 for whether the code actually runs it by default.
 

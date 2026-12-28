@@ -17,14 +17,21 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from harness.rve_bridge import rve_root
+import pytest
+
+from harness import rve_bridge
 
 HARNESS_ROOT = Path(__file__).resolve().parents[2]
-ROOT = rve_root()
 BASELINE = HARNESS_ROOT / "harness" / "ffmpeg-call-sites.txt"
 
+if not rve_bridge.rve_available():
+    pytest.skip("ffmpeg call-site gate scans RVE production source; set RVE_ROOT to run",
+                allow_module_level=True)
+ROOT = rve_bridge.rve_root()
+
 #: Every path whose code may spawn a process. A file outside these roots is not scanned at all.
-ROOTS = ("src", "backend/src")
+#: The backend source directory comes from the versioned RVE layout map, never a literal path.
+ROOTS = rve_bridge.source_roots()
 SCANNED_FILES = ("REAL-Video-Enhancer.py",)
 
 #: A process spawn, in the spellings this repo uses.
@@ -53,7 +60,7 @@ def scan() -> dict[str, int]:
             continue
         count = len(SPAWN.findall(text))
         if count:
-            found[str(path.relative_to(ROOT))] = count
+            found[rve_bridge.canonical_relpath(path.relative_to(ROOT))] = count
     return found
 
 
@@ -66,7 +73,7 @@ def load_baseline() -> dict[str, int]:
         if not line or line.startswith("#"):
             continue
         name, _, count = line.partition("\t")
-        baseline[name.strip()] = int(count or 0)
+        baseline[rve_bridge.canonical_relpath(name.strip())] = int(count or 0)
     return baseline
 
 

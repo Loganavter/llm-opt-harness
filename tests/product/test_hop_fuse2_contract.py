@@ -10,13 +10,15 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from harness.rve_bridge import rve_root
+import pytest
+
+from harness import rve_bridge
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_SCRIPTS = ROOT / "harness" / "model" / "esrgan-compact" / "scripts"
 CU = MODEL_SCRIPTS / "hop_fuse2_sass.cu"
 LAUNCHER = MODEL_SCRIPTS / "hop_fuse2_launch.py"
-TRITON = rve_root() / "backend" / "src" / "pytorch" / "compact" / "int8_kernels.py"
+TRITON_LOCATOR = "rve:pytorch/compact/int8_kernels.py"
 
 EPILOGUE_NAMES = ("w_scale", "bias", "slope", "out_scale", "m_next", "shift")
 
@@ -31,7 +33,8 @@ def _launcher_source() -> str:
 
 def _triton_epilogue_order() -> list[str]:
     """First-use order of the five constants + shift in hop_padded_kernel's epilogue."""
-    src = TRITON.read_text(encoding="utf-8")
+    triton, _ = rve_bridge.resolve_locator(TRITON_LOCATOR)
+    src = triton.read_text(encoding="utf-8")
     start = src.index("def hop_padded_kernel")
     body = src[start:src.index("\n@triton.jit", start)]
     ep = body[body.index("v = acc.to(tl.float32)"):body.index("tl.store")]
@@ -65,6 +68,9 @@ def test_both_entry_points_share_one_arithmetic_body() -> None:
 
 
 def test_epilogue_constants_match_shipped_order() -> None:
+    if not rve_bridge.rve_available():
+        pytest.skip("requires an RVE checkout for the shipped Triton kernel "
+                    f"({TRITON_LOCATOR}); set RVE_ROOT to run")
     expected = _triton_epilogue_order()
     params, body = _cu_epilogue()
     assert params == expected, f"epilogue parameter order {params} != shipped {expected}"

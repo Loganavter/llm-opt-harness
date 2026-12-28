@@ -17,11 +17,14 @@ from pathlib import Path
 
 import pytest
 
-from harness.rve_bridge import rve_root
+from harness import rve_bridge
 
 HARNESS_ROOT = Path(__file__).resolve().parents[2]
 _SCRIPT = HARNESS_ROOT / "harness" / "scripts" / "check_report_locators.py"
-_ROOT = rve_root()
+if not rve_bridge.rve_available():
+    pytest.skip("REPORT.md locator gate needs an RVE checkout (REPORT.md + production source); "
+                "set RVE_ROOT to run", allow_module_level=True)
+_ROOT = rve_bridge.rve_root()
 
 
 def _load_checker():

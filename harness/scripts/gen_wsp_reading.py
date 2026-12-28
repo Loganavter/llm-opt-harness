@@ -28,6 +28,13 @@ if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
 from harness.paths import corpus_roots, resolve as resolve_path  # noqa: E402
+from harness import rve_bridge  # noqa: E402
+
+RVE_SOURCE = rve_bridge.source_prefix()
+
+
+def rve_src(rel: str) -> str:
+    return f"{RVE_SOURCE}/{rel.lstrip('/')}"
 
 ROOTS = corpus_roots()
 VERDICTS = yaml.safe_load(open("harness/docs/wsp/verdicts.yaml"))
@@ -80,11 +87,21 @@ def code_cite(path: str, token: str, *, after: str | None = None,
     """Return `path:line` for the unique line holding `token`, resolved against the live tree.
 
     A generated page must not carry a hand-maintained line number: when the code moves, generation must
-    either follow the token or fail loudly, never print a pointer to an unrelated line.
+    either follow the token or fail loudly, never print a pointer to an unrelated line. RVE production
+    locators go through ``harness.rve_bridge`` (versioned layout map); without an RVE checkout the
+    recorded baseline locator is used and an unrecorded locator fails closed.
     """
-    resolved = resolve_path(path)
-    if not resolved or not os.path.exists(resolved):
-        raise SystemExit(f"BAD CODE CITATION: {path} does not resolve")
+    production = rve_bridge.is_rve_locator(path)
+    if production and not rve_bridge.rve_available():
+        entry = rve_bridge.recorded_code_locator(path, token)
+        return f"{entry['path']}:{entry['line']}"
+    if production:
+        resolved, relpath = rve_bridge.resolve_locator(path)
+    else:
+        resolved = resolve_path(path)
+        if not resolved or not os.path.exists(resolved):
+            raise SystemExit(f"BAD CODE CITATION: {path} does not resolve")
+        relpath = path
     lines = open(resolved, errors="replace").read().splitlines()
     start = 0
     if after is not None:
@@ -101,7 +118,7 @@ def code_cite(path: str, token: str, *, after: str | None = None,
     actual = lines[line - 1]
     if not allow_comment and actual.lstrip().startswith("#"):
         raise SystemExit(f"comment line cited: {path}:{line}: {actual!r}")
-    return f"{path}:{line}"
+    return f"{relpath}:{line}"
 
 
 def corpus_counts() -> tuple[int, int]:
@@ -123,35 +140,35 @@ def corpus_counts() -> tuple[int, int]:
 # Citations in the template prose are resolved from executable tokens, so moving code cannot
 # leave a stale line number in READING.md. A missing or ambiguous token aborts generation.
 CITE_RENDER_FP16 = code_cite(
-    "backend/src/render_video.py", 'return "fp16" if quality_preset == "best" else "int8"')
+    "rve:render_video.py", 'return "fp16" if quality_preset == "best" else "int8"')
 CITE_DEFAULT_BEST = code_cite("backend/rve-backend.py", 'default="best",')
 CITE_TIME_REUSE_DEFAULT = code_cite(
     "backend/rve-backend.py", "default=True,", after='"--temporal_reuse",', first=True)
 CITE_BODY_HOP_ARGS = code_cite(
-    "backend/src/pytorch/compact/int8_body.py",
+    "rve:pytorch/compact/int8_body.py",
     "BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp,")
 CITE_BODY_TAIL_YUV = code_cite(
-    "backend/src/pytorch/compact/int8_body.py", "self.tail_yuv = bool(")
+    "rve:pytorch/compact/int8_body.py", "self.tail_yuv = bool(")
 CITE_BODY_GRID_AUTO = code_cite(
-    "backend/src/pytorch/compact/int8_body.py", "self.grid_auto = str(")
+    "rve:pytorch/compact/int8_body.py", "self.grid_auto = str(")
 CITE_UPSCALE_SANITY = code_cite(
-    "backend/src/pytorch/upscale_torch.py", "share, ok = body.certify(frame)")
+    "rve:pytorch/upscale_torch.py", "share, ok = body.certify(frame)")
 CITE_HALO_COMMENT = code_cite(
-    "backend/src/pytorch/compact/int8_body.py", "+0.61 ms/frame net (+2.3%)", allow_comment=True)
+    "rve:pytorch/compact/int8_body.py", "+0.61 ms/frame net (+2.3%)", allow_comment=True)
 CITE_HOP_HALO_DEFAULT = code_cite(
-    "backend/src/pytorch/compact/int8_body.py", "self.hop_halo = str(")
+    "rve:pytorch/compact/int8_body.py", "self.hop_halo = str(")
 CITE_TAIL_SHUFFLE_CALL = code_cite(
-    "backend/src/pytorch/compact/int8_body.py", "tail_int8_shuffle_kernel[grid](")
+    "rve:pytorch/compact/int8_body.py", "tail_int8_shuffle_kernel[grid](")
 CITE_TAIL_SHUFFLE_ENV = code_cite(
-    "backend/src/pytorch/compact/int8_body.py", 'os.environ.get("RVE_TAIL_SHUFFLE", "1")')
+    "rve:pytorch/compact/int8_body.py", 'os.environ.get("RVE_TAIL_SHUFFLE", "1")')
 CITE_HEAD_FUSED = code_cite(
-    "backend/src/pytorch/compact/int8_body.py", "self.head_fused = (")
+    "rve:pytorch/compact/int8_body.py", "self.head_fused = (")
 CITE_HEAD_KERNEL_CALL = code_cite(
-    "backend/src/pytorch/compact/int8_body.py", "head_int8_kernel[grid](")
+    "rve:pytorch/compact/int8_body.py", "head_int8_kernel[grid](")
 CITE_HALO_BUFFERS = code_cite(
-    "backend/src/pytorch/compact/int8_body.py", "def _halo_buffers(")
+    "rve:pytorch/compact/int8_body.py", "def _halo_buffers(")
 CITE_HOP_KERNEL_CALL = code_cite(
-    "backend/src/pytorch/compact/int8_body.py", "hop_padded_kernel[grid](")
+    "rve:pytorch/compact/int8_body.py", "hop_padded_kernel[grid](")
 CITE_G3_KERNEL = code_cite(
     "harness/model/esrgan-compact/scripts/int8_pipeline.py", "def body_kernel_g3(")
 
@@ -430,6 +447,11 @@ A("The corpus describes measurements; production is what the program executes. T
   "Where int8 is marked opt-in, the reason is the CLI default `best` → fp16; `--quality_preset fast` or "
   f"`--int8_fit int8` selects the body (`{CITE_RENDER_FP16}`).")
 A("")
+A(f"Production locators are resolved through `harness/rve_bridge.py` (layout v{rve_bridge.RVE_LAYOUT_VERSION}, "
+  f"source root `{RVE_SOURCE}/`), so a source-tree move edits one versioned table rather than this generator. "
+  "Without an `RVE_ROOT` checkout, `--check` uses the recorded locators in "
+  "`harness/docs/wsp/rve-locators-baseline.json`; a locator missing from that baseline fails closed.")
+A("")
 A("| technique / claim | verdict | page | records n | production status | code evidence |")
 A("|---|---|---|---|---|---|")
 
@@ -439,44 +461,44 @@ ROWS = [
      "shipped-opt-in-default-off", "backend/rve-backend.py", 732,
      'default="best",'),
     ("int8-triton-block", "int8-triton-block", "int8-block.txt", "int8-block.jsonl",
-     "shipped-opt-in-default-off", "backend/src/pytorch/compact/int8_body.py", 905,
+     "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 905,
      "hop_padded_kernel[grid](src_h,"),
     ("int8-tail-shuffle", "int8-tail-epilogue", "int8-tail-epilogue.txt", "int8-tail-shuffle.jsonl",
-     "shipped-opt-in-default-off", "backend/src/pytorch/compact/int8_body.py", 1000,
+     "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 1000,
      "tail_int8_shuffle_kernel[grid]("),
     ("int8-head-fusion", "int8-head-fusion", "int8-head-fusion.txt", "int8-head-fusion.jsonl",
-     "shipped-opt-in-default-off", "backend/src/pytorch/compact/int8_body.py", 195,
+     "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 195,
      "self.head_fused = ("),
     ("int8-hop-halo", "int8-hop-halo-chain", "int8-hop-halo-chain.txt", "int8-hop-halo.jsonl",
-     "shipped-opt-in-default-off", "backend/src/pytorch/compact/int8_body.py", 177,
+     "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 177,
      'self.hop_halo = str(os.environ.get("RVE_HOP_HALO", "1"))'),
     ("int8-epilogue-fold", "int8-epilogue-fold", "int8-epilogue-fold.txt", "int8-epilogue-fold.jsonl",
-     "lab-only", "backend/src/pytorch/compact/int8_body.py", 169,
+     "lab-only", "rve:pytorch/compact/int8_body.py", 169,
      'self.fold = int(os.environ.get("RVE_INT8_EPILOGUE_FOLD", "0"))'),
     ("int8-hop-csplit", "int8-hop-csplit", "int8-hop-csplit.txt", "int8-hop-csplit.jsonl",
-     "not-in-code", "backend/src/pytorch/compact/int8_body.py", 907,
+     "not-in-code", "rve:pytorch/compact/int8_body.py", 907,
      "BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp,"),
     ("body_kernel_g3", "int8-hop-g3", "int8-window.txt", "int8-window.jsonl",
      "lab-only", "harness/model/esrgan-compact/scripts/int8_pipeline.py", 86, "def body_kernel_g3("),
     ("int8-graph-launcher", "int8-graph-launcher", "int8-block.txt", "int8-block.jsonl",
      "lab-only", "harness/model/esrgan-compact/scripts/int8_graph.py", 139, "g = torch.cuda.CUDAGraph()"),
     ("int8-certification-withdrawn", "int8-certification-withdrawn", "int8-probe-cost-2026-11-19.txt",
-     "int8-probe-cost.jsonl", "withdrawn", "backend/src/render_video.py", 2409,
+     "int8-probe-cost.jsonl", "withdrawn", "rve:render_video.py", 2409,
      "_certify = _forced not in"),
     ("int8-body-built-before-calibration", "int8-body-built-before-calibration", "int8-calibration-ordering.txt",
      "int8-calibration-ordering.jsonl", "shipped-opt-in-default-off",
-     "backend/src/pytorch/upscale_torch.py", 965, 'if getattr(self, "int8Frames", None) is None:'),
+     "rve:pytorch/upscale_torch.py", 965, 'if getattr(self, "int8Frames", None) is None:'),
     ("int8-split-calibration", "int8-split-calibration", "int8-calibration-ordering.txt",
      "int8-calibration-ordering.jsonl", "shipped-opt-in-default-off",
-     "backend/src/pytorch/upscale_torch.py", 987, "body.calibrate(_frames)"),
+     "rve:pytorch/upscale_torch.py", 987, "body.calibrate(_frames)"),
     ("int8-asymmetric", "int8-asymmetric", "int8-block.txt", "int8-block.jsonl",
      "lab-only", "harness/model/esrgan-compact/scripts/int8_accuracy_sim.py", 143,
      "# 256 codes over the observed span"),
     ("int8-tail-csc", None, "int8-tail-csc.txt", "int8-tail-csc.jsonl",
-     "shipped-opt-in-default-off", "backend/src/pytorch/compact/int8_body.py", 226,
+     "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 226,
      'self.tail_yuv = bool(str(os.environ.get("RVE_TAIL_YUV", "1"))'),
     ("int8-grid-k-predict", None, "int8-grid-k-predict.txt", "int8-grid-k.jsonl",
-     "shipped-opt-in-default-off", "backend/src/pytorch/compact/int8_body.py", 153,
+     "shipped-opt-in-default-off", "rve:pytorch/compact/int8_body.py", 153,
      'self.grid_auto = str(_k_env or "").lower() in ("auto", "pick")'),
     ("int8-body-vs-model", "int8-body-vs-model", "int8-scales-bd.txt", "int8-scales-bd.jsonl",
      "lab-only", "harness/scripts/gate_sweep.py", 190,
@@ -484,16 +506,16 @@ ROWS = [
     ("reuse-ships-on-with-correction", "reuse-ships-on-with-correction", "reuse-decision-statistic.txt",
      "reuse-decision-statistic.jsonl", "shipped-on", "backend/rve-backend.py", 687, "default=True,"),
     ("reuse-correction-limit", "reuse-correction-limit", "reuse-mv-reference.txt", "reuse-mv-reference.jsonl",
-     "shipped-on", "backend/src/render_video.py", 705,
+     "shipped-on", "rve:render_video.py", 705,
      "self.temporalCorrection = ReferenceFrameCorrector()"),
     ("reuse-residual-imperceptible", "reuse-residual-imperceptible", "reuse-motion-content.txt",
-     "reuse-motion-content.jsonl", "shipped-on", "backend/src/render_video.py", 684,
+     "reuse-motion-content.jsonl", "shipped-on", "rve:render_video.py", 684,
      "self.temporalReuseCorrection = bool(temporal_reuse_correction)"),
     ("gate-exceeds-bar-on-bd", "gate-exceeds-bar-on-bd", "gate-bd.txt", "gate-bd.jsonl",
-     "shipped-on", "backend/src/render_video.py", 756,
+     "shipped-on", "rve:render_video.py", 756,
      'noise_floor_refuse=(None if str(temporal_reuse_statistic) == "coarse" else 1.5),'),
     ("noise-floor-rises-on-bd", "noise-floor-rises-on-bd", "gate-bd.txt", "gate-bd.jsonl",
-     "shipped-on", "backend/src/render_video.py", 994,
+     "shipped-on", "rve:render_video.py", 994,
      'gate_max_chain=int(getattr(self, "temporalReuseMaxChain", 4)),'
 ),
     ("trt-int8-rate-79", "trt-int8-rate-79", "int8-tactics.txt", "int8-tactics.jsonl",
@@ -523,14 +545,22 @@ def _resolve_line(lines: list[str], line: int, token: str) -> int:
 
 
 for name, v, page, rf, status, path, line, token in ROWS:
-    lines = open(resolve_path(path)).read().splitlines()
-    line = _resolve_line(lines, line, token)
-    actual = lines[line - 1]
-    assert token in actual, f"BAD CODE CITATION {path}:{line}\n token={token!r}\n line={actual!r}"
-    assert not actual.strip().startswith("#"), f"comment line cited: {path}:{line}"
+    if rve_bridge.is_rve_locator(path) and not rve_bridge.rve_available():
+        entry = rve_bridge.recorded_code_locator(path, token)
+        shown_path, line = entry["path"], int(entry["line"])
+    else:
+        if rve_bridge.is_rve_locator(path):
+            resolved, shown_path = rve_bridge.resolve_locator(path)
+        else:
+            resolved, shown_path = resolve_path(path), path
+        lines = open(resolved).read().splitlines()
+        line = _resolve_line(lines, line, token)
+        actual = lines[line - 1]
+        assert token in actual, f"BAD CODE CITATION {path}:{line}\n token={token!r}\n line={actual!r}"
+        assert not actual.strip().startswith("#"), f"comment line cited: {path}:{line}"
     n = nlines(record_path(rf)) if rf else "—"
     A(f"| `{name}` | {('`'+v+'`') if v else '—'} | `{page}` | {n} | {status} | "
-      f"`{path}:{line}` :: {esc(token)} |")
+      f"`{shown_path}:{line}` :: {esc(token)} |")
 A("")
 A("`lab-only` means the code that produced the number lives in `harness/scripts/` or `harness/model/esrgan-compact/scripts/`, not in the render path; "
   "`not-in-code` means the executable statement in the last column shows the production path doing something "
@@ -587,14 +617,14 @@ A("- **Verdict:** `int8-triton-block` — page `int8-block.txt` → records `rec
 A("- **Also current:** `int8-window-measured` (page `int8-window.txt`, `records/int8-window.jsonl`) for the whole "
   "window, `int8-body-hop` for the swept hop, `int8-body-vs-model` for the model-referenced picture. "
   "`trt-int8-two-pass` is superseded by `int8-triton-block`: it measured TRT's builder, not this kernel.")
-A("- **Code:** `backend/src/pytorch/compact/int8_body.py` (`Int8Body.__call__`, `Int8Body._build`) and "
-  "`backend/src/pytorch/compact/int8_kernels.py` (`body_prologue_kernel`, `hop_padded_kernel`). "
+A(f"- **Code:** `{rve_src('pytorch/compact/int8_body.py')}` (`Int8Body.__call__`, `Int8Body._build`) and "
+  f"`{rve_src('pytorch/compact/int8_kernels.py')}` (`body_prologue_kernel`, `hop_padded_kernel`). "
   "Enabled only when the render selects the fast path (§7).")
 A("")
 A("### The tail epilogue: shuffle + residual")
 A("")
 A("- **Verdict:** `int8-tail-epilogue` — page `int8-tail-epilogue.txt` → records `records/int8-tail-shuffle.jsonl`.")
-A("- **Code:** `backend/src/pytorch/compact/int8_kernels.py::tail_int8_shuffle_kernel`, called from "
+A(f"- **Code:** `{rve_src('pytorch/compact/int8_kernels.py')}::tail_int8_shuffle_kernel`, called from "
   f"`{CITE_TAIL_SHUFFLE_CALL}`; the env default `RVE_TAIL_SHUFFLE=1` is at `{CITE_TAIL_SHUFFLE_ENV}`. "
   "The page's byte-identity claim is covered by the `int8-tail-epilogue` verdict, whose scope names "
   "`RVE_TAIL_SHUFFLE=1`.")
@@ -602,15 +632,15 @@ A("")
 A("### The head fusion")
 A("")
 A("- **Verdict:** `int8-head-fusion` — page `int8-head-fusion.txt` → records `records/int8-head-fusion.jsonl`.")
-A("- **Code:** `backend/src/pytorch/compact/int8_kernels.py::head_int8_kernel`, selected by "
+A(f"- **Code:** `{rve_src('pytorch/compact/int8_kernels.py')}::head_int8_kernel`, selected by "
   f"`RVE_HEAD_FUSED` (default 1) in `{CITE_HEAD_FUSED}` and called at `{CITE_HEAD_KERNEL_CALL}`.")
 A("")
 A("### The halo chain")
 A("")
 A("- **Verdict:** `int8-hop-halo-chain` — page `int8-hop-halo-chain.txt` → records `records/int8-hop-halo.jsonl`.")
-A(f"- **Code:** `backend/src/pytorch/compact/int8_body.py::_halo_buffers` ({CITE_HALO_BUFFERS}), "
+A(f"- **Code:** `{rve_src('pytorch/compact/int8_body.py')}::_halo_buffers` ({CITE_HALO_BUFFERS}), "
   f"`RVE_HOP_HALO` default at `{CITE_HOP_HALO_DEFAULT}`, `hop_padded_kernel` call at `{CITE_HOP_KERNEL_CALL}` in "
-  "`backend/src/pytorch/compact/int8_kernels.py`.")
+  f"`{rve_src('pytorch/compact/int8_kernels.py')}`.")
 A("")
 A("### The g3 three-accumulator variant")
 A("")
@@ -618,7 +648,7 @@ A("- **Verdict:** `int8-hop-g3` — page `int8-window.txt` → records `records/
   "2026-12-07 so the lab variant has a scope of its own instead of living inside another row's table.")
 A(f"- **Code:** `harness/model/esrgan-compact/scripts/int8_pipeline.py::body_kernel_g3` ({CITE_G3_KERNEL}), "
   "selected with `--kernel g3` / "
-  "`--g3-layers`. There is no g3 kernel in `backend/src/pytorch/compact/`; it is a lab variant, not the shipped "
+  f"`--g3-layers`. There is no g3 kernel in `{rve_src('pytorch/compact/')}`; it is a lab variant, not the shipped "
   "body.")
 A("")
 A("Read this the same way for any other X: find the id in table A, follow the page and its `@claim` ids into "

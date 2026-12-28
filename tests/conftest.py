@@ -57,7 +57,7 @@ HANG_SECONDS = 300
 def _rebind_app_src_modules() -> None:
     """Bind `src.constants` and `src.version` to the APP's modules (see the docstring below).
 
-    Both names exist in this tree and in `backend/src/`, and the path order puts the backend first. The app's modules
+    Both names exist in this tree and in the RVE backend package, and the path order puts the backend first. The app's modules
     work around that by dropping the cache entry and re-importing under the app root - but the re-import is a NO-OP
     when the module that pulls them (`src.ui.tabs.ProcessTab`) is already cached, so the entry stays ABSENT and the next
     lazy import binds the backend's: `from src.constants import BACKEND_PATH` then raises inside whatever test runs
@@ -97,7 +97,7 @@ def _app_src_modules_bound():
 def pytest_collection_finish(session):
     """Re-bind `src.constants` to the APP's module once every test module is imported.
 
-    Both the app (`src/constants.py`) and the backend (`backend/src/constants.py`) are namespace submodules named
+    Both the app (`src/constants.py`) and the RVE backend package's `constants.py` are namespace submodules named
     `src.constants`, and the path setup above resolves the backend's first. The app's modules each work around that
     by dropping the cache entry and importing under the app root - but a module that drops it LAST leaves no entry,
     and the next lazy import (`src.ui.render.render_command` -> `..constants`) then binds the BACKEND's module, which has no

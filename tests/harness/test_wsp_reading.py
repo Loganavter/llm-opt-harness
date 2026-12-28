@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from harness import paths
+from harness import paths, rve_bridge
 
 ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "harness/docs/wsp/READING.md"
@@ -329,6 +329,12 @@ def test_no_dangling_path_line_citations():
                 continue
             target = _resolve_citation(token)
             if target is None:
+                if rve_bridge.is_rve_locator(token) and not rve_bridge.rve_available():
+                    if rve_bridge.recorded_citation(token, line):
+                        continue
+                    bad.append((str(path.relative_to(ROOT)), token, line,
+                                "no file and not in recorded RVE locator baseline"))
+                    continue
                 bad.append((str(path.relative_to(ROOT)), token, line, "no file"))
                 continue
             n = len(_text(target).splitlines())
@@ -574,14 +580,20 @@ def test_production_map_cites_executable_code(guide, verdicts):
             assert stem or True  # name closure is checked below, not by row shape
         m = re.match(r"`([^`]+):(\d+)`\s*::\s*(.+)$", r[5])
         assert m, (name, r[5])
-        resolved = paths.resolve(m.group(1))
-        path, line, token = Path(resolved), int(m.group(2)), m.group(3).strip()
-        assert path.exists(), (m.group(1), resolved)
-        lines = _text(path).splitlines()
-        assert 1 <= line <= len(lines), (path, line)
-        actual = lines[line - 1]
-        assert not actual.lstrip().startswith("#"), (path, line, actual)
-        assert token in actual, (name, path, line, token, actual)
+        locator_path, line, token = m.group(1), int(m.group(2)), m.group(3).strip()
+        if rve_bridge.is_rve_locator(locator_path) and not rve_bridge.rve_available():
+            entry = rve_bridge.recorded_code_locator(locator_path, token)
+            assert entry["path"] == locator_path, (name, locator_path, entry)
+            assert int(entry["line"]) == line, (name, locator_path, line, entry)
+        else:
+            resolved = paths.resolve(locator_path)
+            path = Path(resolved)
+            assert path.exists(), (locator_path, resolved)
+            lines = _text(path).splitlines()
+            assert 1 <= line <= len(lines), (path, line)
+            actual = lines[line - 1]
+            assert not actual.lstrip().startswith("#"), (path, line, actual)
+            assert token in actual, (name, path, line, token, actual)
         if r[4] in SHIPPED:
             assert any(s in token for s in ("(", "default", "os.environ.get", "return")), (name, token)
     # closure: no row names a technique the corpus does not have
@@ -597,3 +609,25 @@ def test_production_map_cites_executable_code(guide, verdicts):
         if page == "int8-window.txt":
             continue  # g3 shares the hybrid page; the guide says the verdicts are not about g3
         assert not any(Path(v.get("evidence", "")).name == page for v in verdicts.values()), page
+
+
+def test_readme_lane_counters_match_the_tree():
+    """The lane counters quoted in both READMEs are derived from the tree, not remembered."""
+    base = ROOT / "harness" / "model" / "esrgan-compact"
+    pages = len(list((base / "pages").glob("*.txt")))
+    records = len(list((base / "records").glob("*.jsonl")))
+    scripts = sum(1 for p in (base / "scripts").iterdir() if p.is_file())
+    logs = sum(1 for p in (base / "logs").rglob("*") if p.is_file())
+    artifacts = sum(1 for p in (base / "artifacts").rglob("*") if p.is_file())
+    docs = sum(1 for p in (base / "docs").rglob("*")
+               if p.is_file() and not (p.name.startswith("claims-") and p.suffix == ".txt"))
+    harness_readme = _text(ROOT / "harness/README.md")
+    m = re.search(r"(\d+) pages, (\d+) record files, (\d+) scripts \(208 Python, 5 CUDA, 3 shell\),"
+                  r"\s+its (\d+) logs, (\d+) artifacts and (\d+) docs", harness_readme)
+    assert m, "harness/README.md lane counters are missing or changed shape"
+    assert tuple(int(x) for x in m.groups()) == (pages, records, scripts, logs, artifacts, docs)
+    root_readme = _text(ROOT / "README.md")
+    m = re.search(r"(\d+) pages, (\d+) record files, (\d+) scripts, (\d+) logs, "
+                  r"(\d+) artifacts and (\d+)\s+docs", root_readme)
+    assert m, "README.md lane counters are missing or changed shape"
+    assert tuple(int(x) for x in m.groups()) == (pages, records, scripts, logs, artifacts, docs)

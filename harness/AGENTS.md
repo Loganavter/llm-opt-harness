@@ -60,13 +60,17 @@ python3 harness/scripts/gen_wsp_reading.py --check   # READING.md is generated i
 python3 harness/scripts/check_artifacts.py           # every record artifact resolves and its digest matches
 python3 -m harness.journal render --check            # JOURNAL.md is a view of journal.jsonl
 python3 -m harness.cli db export-md --no-evidence     # regenerate the view; the suite pins it byte-for-byte
-python3 harness/scripts/check_report_locators.py --fix   # RVE REPORT.md locators and README/ledger counts after moving code
+python3 harness/scripts/check_report_locators.py --fix   # RVE REPORT.md locators and README/ledger counts after moving code (needs RVE_ROOT)
+python3 harness/scripts/check_reference_declarations.py  # render-pair reference debt (baselined entries only; new ones fail)
 ```
 
-`tests/conftest.py` puts the repo root plus the explicit `RVE_ROOT` checkout (and its `backend/src`) on
-`sys.path`; there is no `PYTHONPATH` to set. The tier gate requires **every** test file to have a `TYPE_MARKERS`
-entry and the README counts to match the tree, so a new test file edits `tests/conftest.py` and
-`harness/README.md` too. A clone cell has no `pytest-randomly`, so its runs need `-o addopts=""`.
+RVE production locators resolve through `harness/rve_bridge.py`'s versioned layout map; recorded
+offline/debt baselines are in `harness/docs/wsp/*-baseline.json` (RVE locators, artifacts, reference
+declarations, migrate) and new entries fail their gates. `tests/conftest.py` puts the repo root plus
+the explicit `RVE_ROOT` checkout's product import roots (`harness/rve_bridge.py` policy) on
+`sys.path`; tests that need production source skip without a checkout, and there is no `PYTHONPATH` to
+set. The tier gate requires **every** test file to have a `TYPE_MARKERS` entry and the README counts
+to match the tree, so a new test file edits `tests/conftest.py` and `harness/README.md` too. A clone cell has no `pytest-randomly`, so its runs need `-o addopts=""`.
 
 ## The instruments (`harness/scripts/` + model lane, 228 files)
 

@@ -21,12 +21,11 @@ from pathlib import Path
 
 import pytest
 
-from harness import astcheck
-from harness.rve_bridge import rve_root
+from harness import astcheck, rve_bridge
 
 HARNESS_ROOT = Path(__file__).resolve().parents[2]
 ROOT = HARNESS_ROOT
-RVE_ROOT = rve_root()
+RVE_ROOT = rve_bridge.candidate_root()
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
 #: `#@check: dead store` and `#@findings: 1` - the machine-readable half of the header.
@@ -75,6 +74,9 @@ def _undent(chunk: str) -> str:
 
 def _git(*args: str) -> subprocess.CompletedProcess[str]:
     # Fixture provenance cites RVE history, so the object store is the product checkout.
+    # Without an RVE checkout the fixture's provenance assertion must still fail closed.
+    if not RVE_ROOT.is_dir():
+        return subprocess.CompletedProcess(["git", *args], 1, "", "RVE checkout not available")
     return subprocess.run(["git", *args], cwd=RVE_ROOT, capture_output=True, text=True)
 
 

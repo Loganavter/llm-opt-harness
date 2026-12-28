@@ -9,7 +9,7 @@ test files where the tree holds 142, and the ledger's generated head claimed 152
 What counts as a locator:
 
 * a table row whose first cell is a line spec (``83/85``, ``303``, ``423-430``) under a heading that names the file
-  (``### `backend/src/render_video.py` ...``);
+  (``### `backend/<path>/render_video.py` ...``);
 * any backticked ``path:line`` in a table cell or in prose.
 
 The anchor is the quoted string in the same row (or sentence), not the number. Placeholders (``N``, ``M``, ``WxH``,
@@ -395,8 +395,20 @@ def _resolve_identifier(locator: Locator, lines: list[str], tolerance: int = 0) 
 
 
 def resolve(root: Path, locator: Locator, tolerance: int = 0) -> Result:
-    """Answer one locator against the tree. A missing file or a string quoted nowhere is a failure."""
+    """Answer one locator against the tree. A missing file or a string quoted nowhere is a failure.
+
+    Production locator paths go through the versioned RVE layout map (``harness.rve_bridge``), so a
+    citation written against an older RVE source layout still resolves after RVE moves its source.
+    """
     path = root / locator.path
+    if not path.is_file():
+        from harness import rve_bridge
+        if rve_bridge.is_rve_locator(locator.path):
+            for candidate in rve_bridge.rve_path_candidates(locator.path):
+                mapped = root / candidate
+                if mapped.is_file():
+                    path = mapped
+                    break
     if not path.is_file():
         return Result(locator, "missing-file", detail=f"no such file: {locator.path}")
     source = path.read_text(encoding="utf-8", errors="replace")
@@ -610,7 +622,7 @@ def fix_counts(root: Path, readme: str, ledger: str) -> tuple[str, str, list[tup
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--root", default=os.environ.get("RVE_ROOT") or str(HARNESS_ROOT.parent / "REAL-Video-Enhancer"))
+    ap.add_argument("--root", default=None, help="RVE checkout (default: RVE_ROOT or the sibling checkout)")
     ap.add_argument("--rve-root", default=None, help="explicit RVE checkout (overrides --root for source files)")
     ap.add_argument("--doc", default=DEFAULT_DOC)
     ap.add_argument("--readme", default=DEFAULT_README)
