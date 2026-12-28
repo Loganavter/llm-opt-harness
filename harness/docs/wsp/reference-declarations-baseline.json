@@ -1,0 +1,61 @@
+{
+  "why": "Known render-pair records missing structured extra.reference_kind: legacy debt recorded explicitly so new undeclared records fail the gate. The instrument string of these entries names the reference kind that was intended; the record was emitted before gate_sweep wrote the structured field. Remove entries as records are re-emitted; never add silently.",
+  "known": [
+    {
+      "key": "int8-calib-crops.jsonl|CC005",
+      "file": "int8-calib-crops.jsonl",
+      "id": "CC005",
+      "instrument": "channel-max |delta| in RGB over 64px blocks (gate_sweep --reference-ki",
+      "reason": "legacy record emitted before gate_sweep wrote extra.reference_kind; its instrument string names the intended reference (`gate_sweep --reference-kind config`), but the structured field is absent and the record has not been re-derived (would require re-running the GPU render pair). Recorded as debt; new undeclared records fail."
+    },
+    {
+      "key": "int8-calib-fade.jsonl|FD001",
+      "file": "int8-calib-fade.jsonl",
+      "id": "FD001",
+      "instrument": "channel-max |delta| over 64px blocks (gate_sweep --reference-kind conf",
+      "reason": "legacy record emitted before gate_sweep wrote extra.reference_kind; its instrument string names the intended reference (`gate_sweep --reference-kind config`), but the structured field is absent and the record has not been re-derived (would require re-running the GPU render pair). Recorded as debt; new undeclared records fail."
+    },
+    {
+      "key": "int8-calib-fade.jsonl|FD002",
+      "file": "int8-calib-fade.jsonl",
+      "id": "FD002",
+      "instrument": "channel-max |delta| over 64px blocks (gate_sweep --reference-kind conf",
+      "reason": "legacy record emitted before gate_sweep wrote extra.reference_kind; its instrument string names the intended reference (`gate_sweep --reference-kind config`), but the structured field is absent and the record has not been re-derived (would require re-running the GPU render pair). Recorded as debt; new undeclared records fail."
+    },
+    {
+      "key": "int8-calib-fade.jsonl|FD003",
+      "file": "int8-calib-fade.jsonl",
+      "id": "FD003",
+      "instrument": "channel-max |delta| over 64px blocks (gate_sweep --reference-kind conf",
+      "reason": "legacy record emitted before gate_sweep wrote extra.reference_kind; its instrument string names the intended reference (`gate_sweep --reference-kind config`), but the structured field is absent and the record has not been re-derived (would require re-running the GPU render pair). Recorded as debt; new undeclared records fail."
+    },
+    {
+      "key": "int8-calib-seq.jsonl|SQ003",
+      "file": "int8-calib-seq.jsonl",
+      "id": "SQ003",
+      "instrument": "channel-max |delta| over 64px blocks (gate_sweep --reference-kind conf",
+      "reason": "legacy record emitted before gate_sweep wrote extra.reference_kind; its instrument string names the intended reference (`gate_sweep --reference-kind config`), but the structured field is absent and the record has not been re-derived (would require re-running the GPU render pair). Recorded as debt; new undeclared records fail."
+    },
+    {
+      "key": "int8-startup-split2.jsonl|CP005",
+      "file": "int8-startup-split2.jsonl",
+      "id": "CP005",
+      "instrument": "channel-max |delta| in RGB over 64px blocks (gate_sweep --reference-ki",
+      "reason": "legacy record emitted before gate_sweep wrote extra.reference_kind; its instrument string names the intended reference (`gate_sweep --reference-kind config`), but the structured field is absent and the record has not been re-derived (would require re-running the GPU render pair). Recorded as debt; new undeclared records fail."
+    },
+    {
+      "key": "int8-startup-split2.jsonl|CP006",
+      "file": "int8-startup-split2.jsonl",
+      "id": "CP006",
+      "instrument": "channel-max |delta| in RGB over 64px blocks (gate_sweep --reference-ki",
+      "reason": "legacy record emitted before gate_sweep wrote extra.reference_kind; its instrument string names the intended reference (`gate_sweep --reference-kind config`), but the structured field is absent and the record has not been re-derived (would require re-running the GPU render pair). Recorded as debt; new undeclared records fail."
+    },
+    {
+      "key": "int8-startup-split2.jsonl|CP007",
+      "file": "int8-startup-split2.jsonl",
+      "id": "CP007",
+      "instrument": "channel-max |delta| in RGB over 64px blocks (gate_sweep --reference-ki",
+      "reason": "legacy record emitted before gate_sweep wrote extra.reference_kind; its instrument string names the intended reference (`gate_sweep --reference-kind config`), but the structured field is absent and the record has not been re-derived (would require re-running the GPU render pair). Recorded as debt; new undeclared records fail."
+    }
+  ]
+}

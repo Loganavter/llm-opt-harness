@@ -559,3 +559,13 @@ def test_env_check_flags_a_stale_claim_and_honours_the_opt_out():
     lines = sorted(h[0] for h in hits)
     assert lines == [1, 2], hits      # line 5 makes no absence claim, so it is not a hit
     assert all("AUDIT" not in h[2] for h in hits)
+
+
+def test_migrate_baseline_accepts_known_debt_and_refuses_a_new_decision_bearing_claim(tmp_path):
+    """The migrate gate stays green on the recorded legacy debt while a new relation still fails."""
+    from harness import migrate
+    corpus = str(Path(__file__).resolve().parents[2] / "harness/model/esrgan-compact/docs/claims-*.txt")
+    assert migrate.main([corpus]) == 0
+    fresh = tmp_path / "claims-fresh.txt"
+    fresh.write_text('@claim fresh_a 1.0 % "x"\n@claim fresh_b 2.0 % "x"\n@below fresh_a bar_share\n')
+    assert migrate.main([str(fresh)]) == 1

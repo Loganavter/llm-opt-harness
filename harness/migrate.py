@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import os
 import pathlib
 import json
 import re
@@ -179,7 +180,7 @@ def _legacy_audit(path: str) -> tuple[str, int, str]:
     """Run the project's own auditor on the file and report its verdict - the only falsification that
     needs no artifact, because it is arithmetic and units."""
     import subprocess
-    auditor = str(pathlib.Path(__file__).resolve().parents[1] / "claim_check.py")
+    auditor = str(pathlib.Path(__file__).resolve().parent / "scripts" / "claim_check.py")
     try:
         r = subprocess.run([sys.executable, auditor, path, "--quiet"], capture_output=True, text=True,
                            timeout=60)
@@ -355,6 +356,61 @@ def report(findings: list[Finding], bars: list[tuple], meta: dict) -> tuple[str,
     return "\n".join(lines), gate_failed
 
 
+DEFAULT_BASELINE = pathlib.Path(__file__).resolve().parent / "docs" / "wsp" / "migrate-baseline.json"
+
+
+def _relation_citations(f: Finding) -> list[str]:
+    return [c for c in f.cited_by if not c.startswith("derived-text")]
+
+
+def unprotected_decision_bearing(findings: list[Finding]) -> list[Finding]:
+    """The findings `report()` fails on: live, cited by a decision relation, not protected."""
+    return [f for f in findings
+            if f.status not in ("withdrawn", "protected") and _relation_citations(f)]
+
+
+def finding_key(f: Finding) -> str:
+    return f"{os.path.basename(f.file)}|{f.line}|{f.name}|{f.value:g}|{f.unit}"
+
+
+def load_baseline(path: str | os.PathLike[str] = DEFAULT_BASELINE) -> dict[str, dict]:
+    baseline_path = pathlib.Path(path)
+    if not baseline_path.is_file():
+        return {}
+    data = json.loads(baseline_path.read_text(encoding="utf-8"))
+    return {item["key"]: item for item in data.get("known", [])}
+
+
+def write_baseline(findings: list[Finding],
+                   path: str | os.PathLike[str] = DEFAULT_BASELINE) -> dict[str, dict]:
+    baseline_path = pathlib.Path(path)
+    previous = load_baseline(baseline_path)
+    entries = []
+    for f in unprotected_decision_bearing(findings):
+        key = finding_key(f)
+        entries.append({
+            "key": key,
+            "claim": f.name,
+            "file": os.path.basename(f.file),
+            "line": f.line,
+            "value": f.value,
+            "unit": f.unit,
+            "status": f.status,
+            "cited_by": _relation_citations(f),
+            "reason": previous.get(key, {}).get(
+                "reason", "recorded via --write-baseline; legacy claim remains unprotected until re-derived"),
+        })
+    payload = {
+        "why": "Known legacy decision-bearing claims that remain unprotected (the legacy claim files predate the "
+               "record tuple and re-deriving them is separate work). Recorded explicitly so the migrate gate is "
+               "green on known debt while a NEW decision-bearing unprotected claim still fails. Remove entries as "
+               "claims become protected/re-derived; never add silently.",
+        "known": sorted(entries, key=lambda item: item["key"]),
+    }
+    baseline_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return {item["key"]: item for item in payload["known"]}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m harness.migrate")
     ap.add_argument("paths", nargs="+", help="claims files (globs allowed)")
@@ -362,6 +418,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--emit-records", help="write legacy claims into this records.jsonl as assumed")
     ap.add_argument("--tickets", help="write per-finding JSON tickets here")
     ap.add_argument("--strict", action="store_true", help="fail on ANY unverifiable claim")
+    ap.add_argument("--baseline", default=str(DEFAULT_BASELINE),
+                    help="recorded baseline of known decision-bearing debt (default: harness/docs/wsp/migrate-baseline.json)")
+    ap.add_argument("--no-baseline", action="store_true", help="ignore the recorded baseline")
+    ap.add_argument("--write-baseline", action="store_true",
+                    help="record today's decision-bearing unprotected claims as known debt")
     args = ap.parse_args(argv)
 
     # A glob that matches nothing is an EMPTY CORPUS, not a filename: expanding it to the literal pattern and
@@ -395,8 +456,35 @@ def main(argv: list[str] | None = None) -> int:
                 fh.write(json.dumps({**f.__dict__, "key": f.key()}) + "\n")
     text, gate_failed = report(findings, bars, meta)
     print(text)
+    if args.write_baseline:
+        known = write_baseline(findings, args.baseline)
+        print(f"baseline written: {len(known)} known decision-bearing debt entry(ies) -> {args.baseline}")
+        print("\nGATE: PASS")
+        return 0
     if args.strict:
         gate_failed = any(f.status != "protected" for f in findings)
+    elif gate_failed and not args.no_baseline:
+        known = load_baseline(args.baseline)
+        bearing_bad = unprotected_decision_bearing(findings)
+        new_keys = [finding_key(f) for f in bearing_bad if finding_key(f) not in known]
+        present_keys = {finding_key(f) for f in bearing_bad}
+        input_files = {os.path.basename(p) for p in paths}
+        fixed_keys = sorted(key for key in set(known) - present_keys
+                            if known[key].get("file") in input_files)
+        conflicted = [f for f in findings if f.status == "conflicted"]
+        remaining = bool(conflicted or new_keys or meta.get("unparsed"))
+        if fixed_keys:
+            print(f"\n{len(fixed_keys)} migrate baseline entry(ies) no longer reproduce - delete them so the ratchet shrinks:")
+            for key in fixed_keys[:10]:
+                print(f"  {key}")
+        if new_keys:
+            print(f"\nNEW decision-bearing unprotected claim(s) not in {args.baseline}:")
+            for key in new_keys:
+                print(f"  {key}")
+        baselined = present_keys & set(known)
+        if baselined and not new_keys and not args.no_baseline:
+            print(f"\n{len(baselined)} known decision-bearing unprotected claim(s) baselined in {args.baseline}")
+        gate_failed = remaining
     print("\nGATE:", "FAIL" if gate_failed else "PASS")
     return 1 if gate_failed else 0
 

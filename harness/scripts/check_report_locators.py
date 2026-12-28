@@ -9,7 +9,7 @@ test files where the tree holds 142, and the ledger's generated head claimed 152
 What counts as a locator:
 
 * a table row whose first cell is a line spec (``83/85``, ``303``, ``423-430``) under a heading that names the file
-  (``### `backend/src/render_video.py` ...``);
+  (``### `backend/<path>/render_video.py` ...``);
 * any backticked ``path:line`` in a table cell or in prose.
 
 The anchor is the quoted string in the same row (or sentence), not the number. Placeholders (``N``, ``M``, ``WxH``,
@@ -395,8 +395,20 @@ def _resolve_identifier(locator: Locator, lines: list[str], tolerance: int = 0) 
 
 
 def resolve(root: Path, locator: Locator, tolerance: int = 0) -> Result:
-    """Answer one locator against the tree. A missing file or a string quoted nowhere is a failure."""
+    """Answer one locator against the tree. A missing file or a string quoted nowhere is a failure.
+
+    Production locator paths go through the versioned RVE layout map (``harness.rve_bridge``), so a
+    citation written against an older RVE source layout still resolves after RVE moves its source.
+    """
     path = root / locator.path
+    if not path.is_file():
+        from harness import rve_bridge
+        if rve_bridge.is_rve_locator(locator.path):
+            for candidate in rve_bridge.rve_path_candidates(locator.path):
+                mapped = root / candidate
+                if mapped.is_file():
+                    path = mapped
+                    break
     if not path.is_file():
         return Result(locator, "missing-file", detail=f"no such file: {locator.path}")
     source = path.read_text(encoding="utf-8", errors="replace")
@@ -422,21 +434,69 @@ def resolve(root: Path, locator: Locator, tolerance: int = 0) -> Result:
         return Result(locator, "ok", found=(nearest,), offsets=(nearest - start,), tiers=("exact",),
                       detail=f"range {start}-{end}: the anchor is at {nearest}")
 
-    # One line number per anchor site; assign each declared number to a distinct hit, nearest first.
+    # One line number per anchor site; assign each declared number to a distinct hit. An exact anchor beats a
+    # prefix hit, but only within 40 lines: a family description (`reuse frame=...`) is the honest anchor at its
+    # own site, and a far exact hit must not drag the number across the file. Optimise coverage first, then total
+    # distance, so a crowded duplicate anchor cannot steal both declared numbers and leave a sibling anchor
+    # unmatched (measured 2026-12-28 on RVE REPORT.md: two "loaded" emitters near a stale 731/738 pair).
     numbers = list(locator.numbers)
     all_hits = [hit for hits in per_anchor.values() for hit in hits]
-    chosen: dict[int, Hit] = {}
-    used: set[int] = set()
+
+    def _cost(hit: Hit, n: int) -> int:
+        return abs(hit.line - n) + (0 if hit.tier == "exact" else 40)
+
+    pools: list[list[Hit]] = []
     for n in numbers:
-        # An exact anchor beats a prefix hit, but only within 40 lines: a family description (`reuse frame=...`)
-        # is the honest anchor at its own site, and a far exact hit must not drag the number across the file.
-        candidates = sorted(all_hits, key=lambda h: (abs(h.line - n) + (0 if h.tier == "exact" else 40), h.line))
-        pick = next((h for h in candidates if h.line not in used), candidates[0])
-        chosen[n] = pick
-        used.add(pick.line)
-    if len(chosen) < len(numbers):
-        missing = [str(n) for n in numbers if n not in chosen]
-        return Result(locator, "unmatched", detail=f"no hit for line(s) {', '.join(missing)}")
+        ordered = sorted(all_hits, key=lambda h: (_cost(h, n), h.line))
+        keep: list[Hit] = []
+        seen: set[tuple[int, int]] = set()
+        for hit in ordered[:16]:
+            key = (hit.line, hit.anchor)
+            if key not in seen:
+                seen.add(key)
+                keep.append(hit)
+        for anchor_index in sorted(per_anchor):
+            for hit in [h for h in ordered if h.anchor == anchor_index][:4]:
+                key = (hit.line, hit.anchor)
+                if key not in seen:
+                    seen.add(key)
+                    keep.append(hit)
+        pools.append(keep)
+
+    best: tuple[tuple, tuple[Hit, ...]] | None = None
+
+    def _search(index: int, used_lines: set[int], chosen_hits: list[Hit],
+                covered_anchors: frozenset[int], total_cost: int) -> None:
+        nonlocal best
+        if index == len(numbers):
+            uncovered = len(per_anchor) - len(covered_anchors)
+            key = (uncovered, total_cost, tuple((h.line, h.anchor) for h in chosen_hits))
+            if best is None or key < best[0]:
+                best = (key, tuple(chosen_hits))
+            return
+        n = numbers[index]
+        for hit in pools[index]:
+            if hit.line in used_lines:
+                continue
+            used_lines.add(hit.line)
+            chosen_hits.append(hit)
+            _search(index + 1, used_lines, chosen_hits,
+                    covered_anchors | {hit.anchor}, total_cost + _cost(hit, n))
+            chosen_hits.pop()
+            used_lines.remove(hit.line)
+
+    if numbers and all(pools):
+        _search(0, set(), [], frozenset(), 0)
+    chosen: dict[int, Hit] = {}
+    if best is not None:
+        chosen = {n: hit for n, hit in zip(numbers, best[1])}
+    else:
+        used: set[int] = set()
+        for n in numbers:
+            candidates = sorted(all_hits, key=lambda h: (_cost(h, n), h.line))
+            pick = next((h for h in candidates if h.line not in used), candidates[0])
+            chosen[n] = pick
+            used.add(pick.line)
 
     covered = {h.anchor for h in chosen.values()}
     offsets = tuple(chosen[n].line - n for n in numbers)
@@ -610,7 +670,7 @@ def fix_counts(root: Path, readme: str, ledger: str) -> tuple[str, str, list[tup
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--root", default=os.environ.get("RVE_ROOT") or str(HARNESS_ROOT.parent / "REAL-Video-Enhancer"))
+    ap.add_argument("--root", default=None, help="RVE checkout (default: RVE_ROOT or the sibling checkout)")
     ap.add_argument("--rve-root", default=None, help="explicit RVE checkout (overrides --root for source files)")
     ap.add_argument("--doc", default=DEFAULT_DOC)
     ap.add_argument("--readme", default=DEFAULT_README)

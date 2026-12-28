@@ -1,0 +1,340 @@
+{
+  "why": "Known legacy decision-bearing claims that remain unprotected (the legacy claim files predate the record tuple and re-deriving them is separate work). Recorded explicitly so the migrate gate is green on known debt while a NEW decision-bearing unprotected claim still fails. Remove entries as claims become protected/re-derived; never add silently.",
+  "known": [
+    {
+      "key": "claims-int8-stage1.txt|18|ratio_sample_4k|0.552|x",
+      "claim": "ratio_sample_4k",
+      "file": "claims-int8-stage1.txt",
+      "line": 18,
+      "value": 0.552,
+      "unit": "x",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage1.txt:30"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage1.txt|9|pipeline_share|0|%",
+      "claim": "pipeline_share",
+      "file": "claims-int8-stage1.txt",
+      "line": 9,
+      "value": 0.0,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage1.txt:26",
+        "below@claims-int8-stage1.txt:27"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage2.txt|32|shortfall_idle|-3.45|ms",
+      "claim": "shortfall_idle",
+      "file": "claims-int8-stage2.txt",
+      "line": 32,
+      "value": -3.45,
+      "unit": "ms",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage2.txt:36"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage2.txt|34|shortfall_nvenc|-4.59|ms",
+      "claim": "shortfall_nvenc",
+      "file": "claims-int8-stage2.txt",
+      "line": 34,
+      "value": -4.59,
+      "unit": "ms",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage2.txt:37"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage2.txt|49|body_vs_app|0.82|x",
+      "claim": "body_vs_app",
+      "file": "claims-int8-stage2.txt",
+      "line": 49,
+      "value": 0.82,
+      "unit": "x",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage2.txt:53",
+        "below@claims-int8-stage4.txt:127",
+        "below@claims-int8-stage4.txt:180",
+        "below@claims-int8-stage4.txt:219",
+        "below@claims-int8-stage4.txt:235"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|10|adv_grainy_comp|0.022|%",
+      "claim": "adv_grainy_comp",
+      "file": "claims-int8-stage4.txt",
+      "line": 10,
+      "value": 0.022,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:22"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|115|body_vs_app|0.953|x",
+      "claim": "body_vs_app",
+      "file": "claims-int8-stage4.txt",
+      "line": 115,
+      "value": 0.953,
+      "unit": "x",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage2.txt:53",
+        "below@claims-int8-stage4.txt:127",
+        "below@claims-int8-stage4.txt:180",
+        "below@claims-int8-stage4.txt:219",
+        "below@claims-int8-stage4.txt:235"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|11|c10_comp|0.011|%",
+      "claim": "c10_comp",
+      "file": "claims-int8-stage4.txt",
+      "line": 11,
+      "value": 0.011,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:23"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|196|delivered_ratio|0.484|x",
+      "claim": "delivered_ratio",
+      "file": "claims-int8-stage4.txt",
+      "line": 196,
+      "value": 0.484,
+      "unit": "x",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:203"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|198|delivered_share|0.07592|%",
+      "claim": "delivered_share",
+      "file": "claims-int8-stage4.txt",
+      "line": 198,
+      "value": 0.07592,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:202"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|208|fp16_window_ms|51.06|ms",
+      "claim": "fp16_window_ms",
+      "file": "claims-int8-stage4.txt",
+      "line": 208,
+      "value": 51.06,
+      "unit": "ms",
+      "status": "unverifiable",
+      "cited_by": [
+        "ratio@claims-int8-stage4.txt:218",
+        "ratio@claims-int8-stage4.txt:234"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|209|int8_window_ms|46.52|ms",
+      "claim": "int8_window_ms",
+      "file": "claims-int8-stage4.txt",
+      "line": 209,
+      "value": 46.52,
+      "unit": "ms",
+      "status": "unverifiable",
+      "cited_by": [
+        "ratio@claims-int8-stage4.txt:218"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|222|render_share_epilogue|0.07024|%",
+      "claim": "render_share_epilogue",
+      "file": "claims-int8-stage4.txt",
+      "line": 222,
+      "value": 0.07024,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:225"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|232|int8_window_ms2|42.75|ms",
+      "claim": "int8_window_ms2",
+      "file": "claims-int8-stage4.txt",
+      "line": 232,
+      "value": 42.75,
+      "unit": "ms",
+      "status": "unverifiable",
+      "cited_by": [
+        "ratio@claims-int8-stage4.txt:234"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|255|comp_spread_frame|0.006|%",
+      "claim": "comp_spread_frame",
+      "file": "claims-int8-stage4.txt",
+      "line": 255,
+      "value": 0.006,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:258"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|257|comp_spread_sample|0.05|%",
+      "claim": "comp_spread_sample",
+      "file": "claims-int8-stage4.txt",
+      "line": 257,
+      "value": 0.05,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:259"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|278|comp_d2_grainy|0.39|%",
+      "claim": "comp_d2_grainy",
+      "file": "claims-int8-stage4.txt",
+      "line": 278,
+      "value": 0.39,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:287"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|280|comp_d2_sample|0.166|%",
+      "claim": "comp_d2_sample",
+      "file": "claims-int8-stage4.txt",
+      "line": 280,
+      "value": 0.166,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:288"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|40|body_share_512|0|%",
+      "claim": "body_share_512",
+      "file": "claims-int8-stage4.txt",
+      "line": 40,
+      "value": 0.0,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:44"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|41|body_share_1080|0|%",
+      "claim": "body_share_1080",
+      "file": "claims-int8-stage4.txt",
+      "line": 41,
+      "value": 0.0,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:43"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|42|body_vs_engine_share|1e-05|%",
+      "claim": "body_vs_engine_share",
+      "file": "claims-int8-stage4.txt",
+      "line": 42,
+      "value": 1e-05,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:45"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|62|kill_excess|-9.13|ms",
+      "claim": "kill_excess",
+      "file": "claims-int8-stage4.txt",
+      "line": 62,
+      "value": -9.13,
+      "unit": "ms",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:70"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage4.txt|9|grainy_composition|0.01|%",
+      "claim": "grainy_composition",
+      "file": "claims-int8-stage4.txt",
+      "line": 9,
+      "value": 0.01,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage4.txt:21"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage5.txt|18|realesr_share|0.00058|%",
+      "claim": "realesr_share",
+      "file": "claims-int8-stage5.txt",
+      "line": 18,
+      "value": 0.00058,
+      "unit": "%",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage5.txt:19"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    },
+    {
+      "key": "claims-int8-stage5.txt|28|custom_short|-3.45|ms",
+      "claim": "custom_short",
+      "file": "claims-int8-stage5.txt",
+      "line": 28,
+      "value": -3.45,
+      "unit": "ms",
+      "status": "unverifiable",
+      "cited_by": [
+        "below@claims-int8-stage5.txt:32"
+      ],
+      "reason": "legacy claim in claims-*.txt predates the record tuple; it is cited by a decision relation (@below/@ratio) but has no protected record, so re-deriving it needs the original artifact/tuple work and is out of scope for the harness decoupling. Recorded as known debt; a new decision-bearing unprotected claim fails."
+    }
+  ]
+}

@@ -153,13 +153,17 @@ def resolve(path: str) -> str:
     if cand.exists():
         return str(cand)
     # Product citations (backend/, src/, tests/, ...) live in the explicit RVE
-    # checkout, not in the harness repository. Try that root before basename lookup.
+    # checkout, not in the harness repository. Resolve through the versioned RVE
+    # layout adapter so legacy source citations follow the current tree.
     try:
-        from .rve_bridge import rve_root
+        from . import rve_bridge
 
-        product = rve_root() / path
-        if product.exists():
-            return str(product)
+        if rve_bridge.is_rve_locator(path) and rve_bridge.rve_available():
+            root = rve_bridge.rve_root()
+            for candidate in rve_bridge.rve_path_candidates(path):
+                product = root / candidate
+                if product.exists():
+                    return str(product)
     except Exception:
         pass
     return _by_basename(p.name) or (str(cand) if path.startswith("docs/") else path)

@@ -19,7 +19,7 @@ harness/
                   ledger-export.md, claims-bars.json, claims-example.txt, artifacts-baseline.json
     model/esrgan-compact/
                   the model lane: 128 pages, 148 record files, 216 scripts (208 Python, 5 CUDA, 3 shell),
-                  its 728 logs, 51 artifacts and 28 docs
+                  its 726 logs, 43 artifacts and 24 docs (plus 4 legacy claim files)
     scripts/      12 shared utilities: gates, reading generator, suite shards, claim/ffmpeg/artifact checks
     tests/        the suite: 18 files (the harness-owned checks extracted with this package)
 ```
@@ -30,7 +30,8 @@ The 17 files that exist today are the harness-owned tests under `tests/harness`,
 `tests/product`; `tests/conftest.py` is the eighteenth file in the counted tree (the helper
 `tests/tools` is excluded from the suite count). They are the harness-owned checks extracted from RVE
 (records, corpus gates, gate self-tests). `tests/conftest.py` puts this repository root and the explicit
-`RVE_ROOT` checkout on `sys.path`; missing RVE roots fail closed.
+`RVE_ROOT` checkout on `sys.path`; product-code tests skip cleanly when no checkout is present,
+while gates that resolve production source fail with an actionable `RVE_ROOT` message.
 
 The CPU-only harness tests run in seconds:
 
@@ -43,6 +44,30 @@ RVE_ROOT=/path/to/REAL-Video-Enhancer python3 -m pytest tests/harness tests/prod
 ffmpeg-call-site list, so run it against a matching `RVE_ROOT` checkout. For a change that touches one
 area, the targeted files are still the fastest loop; `harness/scripts/run_suite_shards.sh 4` shards a
 run across four processes when needed.
+
+## RVE source layout and offline baselines
+
+Production-code locators are not hardcoded in gates or generators. They go through the versioned
+layout table in `harness/rve_bridge.py` (`RVE_LAYOUT_VERSION`, `RVE_LAYOUTS`, `RVE_PATH_MAP`), where
+`rve:<path>` is a layout-independent source locator and legacy `backend/src/...` paths map to the
+current RVE source root (`backend/rve_backend/` for layout v2). A future RVE move edits that table.
+
+`RVE_ROOT` selects the product checkout (that environment variable, or an explicit `--rve-root`).
+Harness evidence gates run without a checkout; gates that genuinely need production source print an
+actionable error instead of reading a stale path. When no checkout is present, generated-doc
+`--check` uses the recorded locator baseline `harness/docs/wsp/rve-locators-baseline.json` (a locator
+missing from it fails closed). Other recorded debt baselines live beside it:
+`artifacts-baseline.json` (stale artifacts), `reference-declarations-baseline.json` (undeclared
+render-pair records) and `migrate-baseline.json` (legacy decision-bearing claims). Each gate fails on
+new entries and reports entries that no longer reproduce so the baselines can only shrink. The RVE locator and ffmpeg-call-site baselines were refreshed against REAL-Video-Enhancer @ 69dd20fa5 (layout v2) on 2026-12-28.
+
+Known RVE-launch follow-up (recorded 2026-12-28, not hidden): `harness/model/esrgan-compact/scripts/wall_ab.sh`
+invokes the RVE backend from `$RVE_ROOT/backend` without `--runtime-channel` or `--cwd`; on current RVE HEAD
+the runtime bootstrap scrubs runtime/vendor roots when `--runtime-channel` is omitted, so every arm fails with
+`ModuleNotFoundError: No module named 'torch'` (verified by the supervisor on 2026-12-28; relaunching with
+`--cwd $APP --runtime-channel pytorch-cuda-cu132` gives fp16 ~49.7 ms vs int8 ~29.6 ms/frame). The launcher
+seam needs one explicit runtime-channel/cwd adapter; this change leaves it as a documented follow-up rather
+than widening the decoupling task.
 
 ## Why the model instruments live with the lane
 

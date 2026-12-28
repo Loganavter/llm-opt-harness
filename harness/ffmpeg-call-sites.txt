@@ -2,11 +2,13 @@
 # Ratchet: a new file fails, a grown count fails, a lowered count must be recorded here.
 # The two legitimate kinds: the PROBE (one read of the source) and the WRITER/DECODER (the pipe).
 # Regenerate DOWN with: python3 harness/scripts/regen_ffmpeg_call_sites.py
-backend/src/pytorch/DRBA/models/utils/tools.py	1
-backend/src/utils/Int8Probe.py	4
-backend/src/utils/TileProbe.py	1
-backend/src/utils/ffprobe.py	1
+backend/rve_backend/pytorch/DRBA/models/utils/tools.py	1
+backend/rve_backend/utils/Int8Probe.py	4
+backend/rve_backend/utils/TileProbe.py	1
+backend/rve_backend/utils/ffprobe.py	1
+src/core/ffprobe.py	1
+src/devtools/measure_backend_startup.py	3
 src/integrations/DownloadDeps.py	1
 src/jobs/render_job.py	1
-src/ui/files/video_scan.py	1
+src/media/video_scan.py	1
 src/ui/tabs/ProcessTab.py	3

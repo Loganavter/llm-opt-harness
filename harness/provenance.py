@@ -16,17 +16,31 @@ import sys as _BridgeSys
 _HARNESS_ROOT = _BridgePath(__file__).resolve().parents[1]
 if str(_HARNESS_ROOT) not in _BridgeSys.path:
     _BridgeSys.path.insert(0, str(_HARNESS_ROOT))
-from harness.rve_bridge import add_rve_to_path as _add_rve_to_path
-_add_rve_to_path()
+from harness.rve_bridge import add_rve_to_path as _add_rve_to_path, rve_available as _rve_available
+if _rve_available():
+    _add_rve_to_path()
 
 # One implementation, in the product: the backend writes the same stamp into its run report, and two provenance
 # functions that disagree would be worse than none. The harness may import this; the backend must never import the
-# harness. The import is lazy so the harness still works in a tree where the backend was not installed.
-try:
-    from backend.src.utils.Provenance import (  # noqa: F401
-        device, git_state, model_digest, stamp, versions,
-    )
-except Exception:  # pragma: no cover - a fallback for a tree without the backend package
+# harness. The import is lazy so the harness still works in a tree where the backend was not installed (or no
+# RVE checkout is present at all - the harness journal must render without one).
+_PROVENANCE = None
+for _module_name in ("rve_backend.utils.Provenance", "backend.rve_backend.utils.Provenance",
+                     "backend.src.utils.Provenance"):
+    try:
+        from importlib import import_module as _import_module
+        _PROVENANCE = _import_module(_module_name)
+        break
+    except Exception:
+        continue
+
+if _PROVENANCE is not None:
+    device = _PROVENANCE.device
+    git_state = _PROVENANCE.git_state
+    model_digest = _PROVENANCE.model_digest
+    stamp = _PROVENANCE.stamp
+    versions = _PROVENANCE.versions
+else:  # pragma: no cover - a fallback for a tree without the backend package
     import datetime as _dt
     import hashlib
     import os

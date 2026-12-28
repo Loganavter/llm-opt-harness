@@ -63,3 +63,12 @@ def test_the_checker_sees_an_undeclared_record(tmp_path):
     assert len(checker.undeclared([str(bad)])) == 1
     assert checker.main(["--records", str(bad), "--quiet"]) == 1
     assert checker.main(["--records", str(good), "--quiet"]) == 0
+
+
+def test_the_shipped_baseline_is_explicit_debt_and_passes_the_checker():
+    checker = pytest.importorskip("check_reference_declarations")
+    baseline = checker.load_baseline()
+    assert baseline, "the recorded reference-declaration baseline must name the known debt"
+    assert all(item.get("reason") for item in baseline.values())
+    records = str(ROOT / "harness" / "model" / "esrgan-compact" / "records" / "*.jsonl")
+    assert checker.main(["--records", records, "--quiet"]) == 0
