@@ -80,9 +80,22 @@ PYTHONPATH=. python3 harness/model/esrgan-compact/scripts/hop_prefetch_records.p
 Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-hop-prefetch.txt \
        --records harness/model/esrgan-compact/records/int8-hop-prefetch.jsonl --bars harness/docs/wsp/claims-bars.json
 
-@claim P001 1.546 ms "frames [10cff28ea287d300] n=1" measured
-@claim P002 2.332 ms "frames [10cff28ea287d300] n=1" measured
-@claim P003 3.108 ms "frames [10cff28ea287d300] n=1" measured
+@claim P001 1.546 ms "frames [f2ce99921f995211] n=1" measured
+@claim P002 2.332 ms "frames [f2ce99921f995211] n=1" measured
+@claim P003 3.108 ms "frames [f2ce99921f995211] n=1" measured
 @claim P004 6.445 ms "frames [d4a113e952765a98] n=1" measured
 @claim P005 6.725 ms "frames [d4a113e952765a98] n=1" measured
 @claim P006 8.107 ms "frames [d4a113e952765a98] n=1" measured
+
+## Addendum 2027-01-02: tap-loop software pipeliner (the P1 run, now recorded)
+
+`hop_pipeline_probe.py` on the shipped zero-halo body with `tl.range(0, 9, num_stages=NS)` at frame 169
+(sample20s.mkv, 3 rounds × 20 iterations, median of rounds 2+; codes all identical to ns1, 0 differing):
+ns1 1.880 ms, ns2 1.826 ms (1.030×), ns3 1.923 ms, ns4 2.438 ms. The probe file is
+`harness/model/esrgan-compact/logs/hop-pipeline/probe.json`; the run was unrecorded in 2026-12-07 and is now
+emitted as P007–P010. The 3% ns2 edge is inside the run's spread (two worker cells were active); no win beyond noise.
+
+@claim P007 1.88 ms "frames [f2ce99921f995211] n=1" measured
+@claim P008 1.826 ms "frames [f2ce99921f995211] n=1" measured
+@claim P009 1.923 ms "frames [f2ce99921f995211] n=1" measured
+@claim P010 2.438 ms "frames [f2ce99921f995211] n=1" measured

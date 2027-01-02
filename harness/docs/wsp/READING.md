@@ -4,7 +4,7 @@
            the prose is a template in harness/scripts/gen_wsp_reading.py.
      Regenerate, from the repository root: python3 harness/scripts/gen_wsp_reading.py
      Verify:                              python3 harness/scripts/gen_wsp_reading.py --check
-     Data at generation: 52 verdicts, 148 record files, newest verdict date 2026-12-21.
+     Data at generation: 54 verdicts, 149 record files, newest verdict date 2027-01-02.
 -->
 
 # Reading the evidence corpus (`harness/docs/wsp/`)
@@ -20,7 +20,7 @@ This guide is an entry point, not a conclusion. It tells you where a number live
 | 3 — the conclusion | `verdicts.yaml` | `id`, `lane`, `status`, `scope`, `date`, `statement`, `evidence`, `superseded_by` | `harness.cli verdicts` refuses an unreadable registry (no scope, bad date, a chain that does not end at a current verdict) |
 | 4 — the view | `ledger.db`, `RESEARCH-LEDGER.md`'s generated `CURRENT STATE` block, `db export-md` | a queryable index and generated prose over layers 1–3 | `harness.cli db build` drops and rebuilds it from the files |
 
-**The DB is a cache; the files are truth.** Delete `ledger.db` and `db build` recreates it from a clone with no network. `RESEARCH-LEDGER.md` is 2,449 lines of history, cited by line number from old provenance tables, so it is never rewritten: only its marked `CURRENT STATE` block is generated. Everything below that block may be superseded. Follow `superseded_by` in the registry, never the position of a line in the ledger.
+**The DB is a cache; the files are truth.** Delete `ledger.db` and `db build` recreates it from a clone with no network. `RESEARCH-LEDGER.md` is 2,451 lines of history, cited by line number from old provenance tables, so it is never rewritten: only its marked `CURRENT STATE` block is generated. Everything below that block may be superseded. Follow `superseded_by` in the registry, never the position of a line in the ledger.
 
 Layer 2 is where people lose the thread: the page names its records in a `Records:` line and its run command, and ends with `@claim` lines. The prose can be skimmed; those directives are the load-bearing part. Records are grouped by lane name only — a record file and a page with the same stem are a convention, not a join; the join is the `@claim` id and the `Records:` line.
 
@@ -50,7 +50,7 @@ Every directive on a page is a pointer into a record, not a second number. Examp
 4. Find the lane in table A below, then follow `superseded_by` with `PYTHONPATH=. python3 -m harness.cli db lineage <verdict-id>` — the *current* verdict is the last one. A number quoted from an older id is stale by construction.
 5. Open that verdict's `evidence` page. Read the question, the arms and the run command; then read its `@claim` ids (and its `@below` bar ids) and look those ids up in the record file the page names. The page tells you what was compared; the record tells you on what population and with which instrument.
 6. Read the verdict's `scope` sentence last and quote it with the number. It is the configuration the conclusion is true of; without it, a result about a TRT builder travels to our Triton kernel and one about a 4 Mbps re-encode travels to BD material.
-7. If there is no verdict, stop calling the result a conclusion. Record files with no verdict resting on them show `—` in the last column of table B (118 of 148 at this generation); their prose has no `scope` and no lifetime. `db orphans` lists files no verdict's evidence page names; it cannot tell you whether a named file is load-bearing (see §5).
+7. If there is no verdict, stop calling the result a conclusion. Record files with no verdict resting on them show `—` in the last column of table B (117 of 149 at this generation); their prose has no `scope` and no lifetime. `db orphans` lists files no verdict's evidence page names; it cannot tell you whether a named file is load-bearing (see §5).
 
 Each step has a ceiling. The checker's own refusal list is printed by `PYTHONPATH=. python3 -m harness.cli scope` and is reproduced verbatim here:
 
@@ -103,7 +103,7 @@ The item-set hash proves *which* items were used, not that they were the right o
 | `PYTHONPATH=. python3 -m harness.migrate "harness/model/esrgan-compact/docs/claims-*.txt"` | refuses a decision-bearing legacy finding that still lacks the tuple | that a record-backed finding is correct |
 | `PYTHONPATH=. python3 -m harness.cli scope` | prints the eight gate classes and the `NOT checked` list | any measurement; it is a declaration, not a run |
 
-**What `db orphans` means now.** A verdict's `evidence` names a `.txt`/`.md` page, and the page names the `.jsonl` files it reads. The view resolves each evidence locator through `harness.paths.resolve` (so old `docs/...` locators and plane `projects/...` locators still work), then lists the record files whose basename no cited page names. Basenames match as whole names: `int8-window.jsonl` is not covered by a mention of `int8-window-measured.jsonl`. At this base the view reports **119 of the 148 record files across the declared corpus roots**; a missing evidence page is warned about and cannot cover anything. It still says **nothing about ownership**: a named file may be unused, and an unnamed one may be load-bearing. Table B below is the ownership map you actually want.
+**What `db orphans` means now.** A verdict's `evidence` names a `.txt`/`.md` page, and the page names the `.jsonl` files it reads. The view resolves each evidence locator through `harness.paths.resolve` (so old `docs/...` locators and plane `projects/...` locators still work), then lists the record files whose basename no cited page names. Basenames match as whole names: `int8-window.jsonl` is not covered by a mention of `int8-window-measured.jsonl`. At this base the view reports **118 of the 149 record files across the declared corpus roots**; a missing evidence page is warned about and cannot cover anything. It still says **nothing about ownership**: a named file may be unused, and an unnamed one may be load-bearing. Table B below is the ownership map you actually want.
 
 ## 6. Lane map (generated from the files)
 
@@ -163,6 +163,8 @@ The item-set hash proves *which* items were used, not that they were the right o
 | `int8-hop-row-reuse-dp4a` | current | int8 | Row reuse is bit-exact and 1.6x SLOWER in dp4a: 13.840 / 14.231 / 13.959 ms for F=2/4/8 against 8.785 ms for the 9-gather reference, with 0 of 2.07 M codes differing from a same-epilogue reference. | `harness/model/esrgan-compact/pages/int8-hop-row-reuse.txt` | — |
 | `trt-rtx-prelu-fusion-gap` | current | engine | Conv2d followed by scalar or per-channel PReLU is not fused into the convolution by TensorRT-RTX 1.7.1.116 or 1.8.2.18: the plan has 5 layers with a separate myelin MulLtSele pointwise layer, while standard TensorRT... | `harness/model/esrgan-compact/pages/trt-rtx-activation-fusion.txt` | — |
 | `trt-rtx-selu-softplus-fusion-gap` | current | engine | SELU and Softplus are likewise unfused by TensorRT-RTX 1.7.1.116 and 1.8.2.18: 5 engine layers with separate ExpMulAddGtrSeleMul / ExpLog1IsinSele pointwise passes against 4 fused layers on standard TensorRT 11.4.0.106. | `harness/model/esrgan-compact/pages/trt-rtx-activation-fusion.txt` | — |
+| `int8-smoothing-perhop-current-stack` | current | int8 | Per-hop SmoothQuant s does not rescue the knob; it is worse than both the shipped body and the single-s control. | `harness/model/esrgan-compact/pages/int8-smooth-beacon-followup.txt` | — |
+| `int8-beacon-fit-current-stack` | current | int8 | On the current stack the Beacon least-squares grids are only ~1.5% tighter than K=2 (mean ratio 0.985), so the clipping failure of the 2x-Custom-Anime/BD run does not reproduce and a clipping-aware fit has nothing... | `harness/model/esrgan-compact/pages/int8-smooth-beacon-followup.txt` | — |
 
 ### Table B — every record file
 
@@ -196,7 +198,7 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/int8-1440x1080-native.jsonl` | 4 | — | — |
 | `records/int8-1440x1080.jsonl` | 14 | — | — |
 | `records/int8-and-sample-sweeps.jsonl` | 10 | `int8-and-sample-sweeps.txt` | — |
-| `records/int8-beacon-scale.jsonl` | 14 | `int8-beacon-scale.txt` | — |
+| `records/int8-beacon-scale.jsonl` | 14 | `int8-beacon-scale.txt`, `int8-smooth-beacon-followup.txt` | `int8-beacon-fit-current-stack`, `int8-smoothing-perhop-current-stack` |
 | `records/int8-block-probe.jsonl` | 2 | — | — |
 | `records/int8-block.jsonl` | 2 | `int8-block.txt` | `int8-asymmetric`, `int8-graph-launcher`, `int8-triton-block` |
 | `records/int8-body-ve.jsonl` | 3 | `int8-body-ve.txt` | — |
@@ -237,7 +239,7 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/int8-hop-ncu.jsonl` | 17 | `int8-hop-ncu.txt` | `int8-hop-l1-bound` |
 | `records/int8-hop-occupancy.jsonl` | 12 | `int8-hop-occupancy.txt` | — |
 | `records/int8-hop-persistent.jsonl` | 5 | `int8-hop-persistent.txt` | — |
-| `records/int8-hop-prefetch.jsonl` | 6 | `int8-hop-prefetch.txt` | — |
+| `records/int8-hop-prefetch.jsonl` | 10 | `int8-hop-prefetch.txt` | — |
 | `records/int8-hop-roof.jsonl` | 10 | `int8-hop-roof.txt` | `int8-hop-index-arith` |
 | `records/int8-hop-row-reuse.jsonl` | 4 | `int8-hop-row-reuse.txt` | `int8-hop-row-reuse-dp4a` |
 | `records/int8-hop-sensitivity.jsonl` | 16 | `int8-hop-sensitivity.txt` | — |
@@ -258,6 +260,7 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/int8-price-predictor.jsonl` | 10 | `int8-price-predictor.txt` | — |
 | `records/int8-probe-cost.jsonl` | 3 | `int8-probe-cost-2026-11-19.txt` | `int8-certification-withdrawn` |
 | `records/int8-scales-bd.jsonl` | 9 | `int8-scales-bd.txt` | `engine-vs-model-uncertain`, `int8-body-vs-model` |
+| `records/int8-smooth-beacon-followup.jsonl` | 26 | `int8-smooth-beacon-followup.txt` | `int8-beacon-fit-current-stack`, `int8-smoothing-perhop-current-stack` |
 | `records/int8-smoothing.jsonl` | 6 | `int8-smoothing.txt` | `int8-smoothing` |
 | `records/int8-startup-split2.jsonl` | 7 | `int8-startup-split2.txt` | — |
 | `records/int8-sub8-codes.jsonl` | 8 | `int8-sub8-codes.txt` | — |
@@ -319,44 +322,44 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/trt-rtx-activation-fusion.jsonl` | 88 | `trt-rtx-activation-fusion.txt` | `trt-rtx-prelu-fusion-gap`, `trt-rtx-selu-softplus-fusion-gap` |
 | `records/wall-fixed-cost.jsonl` | 6 | `wall-fixed-cost.txt` | — |
 
-The five technique sets that used to be measured with no conclusion - tail shuffle, head fusion, halo chain, epilogue fold and the g3 three-accumulator variant - were registered as verdicts on 2026-12-07 (`int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`, `int8-epilogue-fold`, `int8-hop-g3`), each with its `scope` and the page as evidence. The channel-split experiment got one too (`int8-hop-csplit`, a negative result). Other record files remain measurements without a verdict: 118 of 148 at this generation show `—` in the last column. A new page with records and no verdict shows up there; this table is generated and pinned by tests.
+The five technique sets that used to be measured with no conclusion - tail shuffle, head fusion, halo chain, epilogue fold and the g3 three-accumulator variant - were registered as verdicts on 2026-12-07 (`int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`, `int8-epilogue-fold`, `int8-hop-g3`), each with its `scope` and the page as evidence. The channel-split experiment got one too (`int8-hop-csplit`, a negative result). Other record files remain measurements without a verdict: 117 of 149 at this generation show `—` in the last column. A new page with records and no verdict shows up there; this table is generated and pinned by tests.
 
 ## 7. Production map (executable code, not comments)
 
-The corpus describes measurements; production is what the program executes. This table pins each technique to a **repo-relative `path:line` holding an executable statement** — an env default, a dispatch, a call site, a guard or a `raise`. A comment, a page or a verdict is never evidence in the last column. Statuses use exactly: `shipped-on`, `shipped-opt-in-default-off`, `lab-only`, `withdrawn`, `not-in-code`. Where int8 is marked opt-in, the reason is the CLI default `best` → fp16; `--quality_preset fast` or `--int8_fit int8` selects the body (`backend/rve_backend/render_video.py:112`).
+The corpus describes measurements; production is what the program executes. This table pins each technique to a **repo-relative `path:line` holding an executable statement** — an env default, a dispatch, a call site, a guard or a `raise`. A comment, a page or a verdict is never evidence in the last column. Statuses use exactly: `shipped-on`, `shipped-opt-in-default-off`, `lab-only`, `withdrawn`, `not-in-code`. Where int8 is marked opt-in, the reason is the CLI default `best` → fp16; `--quality_preset fast` or `--int8_fit int8` selects the body (`backend/rve_backend/render_video.py:125`).
 
 Production locators are resolved through `harness/rve_bridge.py` (layout v2, source root `backend/rve_backend/`), so a source-tree move edits one versioned table rather than this generator. Without an `RVE_ROOT` checkout, `--check` uses the recorded locators in `harness/docs/wsp/rve-locators-baseline.json`; a locator missing from that baseline fails closed.
 
 | technique / claim | verdict | page | records n | production status | code evidence |
 |---|---|---|---|---|---|
 | `int8-window` | `int8-window-measured` | `int8-window.txt` | 5 | shipped-opt-in-default-off | `backend/rve-backend.py:830` :: default="best", |
-| `int8-triton-block` | `int8-triton-block` | `int8-block.txt` | 2 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:911` :: hop_padded_kernel[grid](src_h, |
-| `int8-tail-shuffle` | `int8-tail-epilogue` | `int8-tail-epilogue.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:1006` :: tail_int8_shuffle_kernel[grid]( |
-| `int8-head-fusion` | `int8-head-fusion` | `int8-head-fusion.txt` | 16 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:195` :: self.head_fused = ( |
-| `int8-hop-halo` | `int8-hop-halo-chain` | `int8-hop-halo-chain.txt` | 11 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:177` :: self.hop_halo = str(os.environ.get("RVE_HOP_HALO", "1")) |
-| `int8-epilogue-fold` | `int8-epilogue-fold` | `int8-epilogue-fold.txt` | 20 | lab-only | `backend/rve_backend/pytorch/compact/int8_body.py:169` :: self.fold = int(os.environ.get("RVE_INT8_EPILOGUE_FOLD", "0")) |
-| `int8-hop-csplit` | `int8-hop-csplit` | `int8-hop-csplit.txt` | 4 | not-in-code | `backend/rve_backend/pytorch/compact/int8_body.py:913` :: BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp, |
+| `int8-triton-block` | `int8-triton-block` | `int8-block.txt` | 2 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:919` :: hop_padded_kernel[grid](src_h, |
+| `int8-tail-shuffle` | `int8-tail-epilogue` | `int8-tail-epilogue.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:1020` :: tail_int8_shuffle_kernel[grid]( |
+| `int8-head-fusion` | `int8-head-fusion` | `int8-head-fusion.txt` | 16 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:202` :: self.head_fused = ( |
+| `int8-hop-halo` | `int8-hop-halo-chain` | `int8-hop-halo-chain.txt` | 11 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:184` :: self.hop_halo = str(os.environ.get("RVE_HOP_HALO", "1")) |
+| `int8-epilogue-fold` | `int8-epilogue-fold` | `int8-epilogue-fold.txt` | 20 | lab-only | `backend/rve_backend/pytorch/compact/int8_body.py:176` :: self.fold = int(os.environ.get("RVE_INT8_EPILOGUE_FOLD", "0")) |
+| `int8-hop-csplit` | `int8-hop-csplit` | `int8-hop-csplit.txt` | 4 | not-in-code | `backend/rve_backend/pytorch/compact/int8_body.py:921` :: BLOCK_M=self.block_m, C=self.cpad, READ_PADDED=rp, |
 | `body_kernel_g3` | `int8-hop-g3` | `int8-window.txt` | 5 | lab-only | `harness/model/esrgan-compact/scripts/int8_pipeline.py:86` :: def body_kernel_g3( |
 | `int8-graph-launcher` | `int8-graph-launcher` | `int8-block.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/int8_graph.py:139` :: g = torch.cuda.CUDAGraph() |
-| `int8-certification-withdrawn` | `int8-certification-withdrawn` | `int8-probe-cost-2026-11-19.txt` | 3 | withdrawn | `backend/rve_backend/render_video.py:4435` :: _certify = _forced not in |
-| `int8-body-built-before-calibration` | `int8-body-built-before-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/upscale_torch.py:1095` :: if getattr(self, "int8Frames", None) is None: |
-| `int8-split-calibration` | `int8-split-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/upscale_torch.py:1117` :: body.calibrate(_frames) |
+| `int8-certification-withdrawn` | `int8-certification-withdrawn` | `int8-probe-cost-2026-11-19.txt` | 3 | withdrawn | `backend/rve_backend/render_video.py:4623` :: _certify = _forced not in |
+| `int8-body-built-before-calibration` | `int8-body-built-before-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/upscale_torch.py:1112` :: if getattr(self, "int8Frames", None) is None: |
+| `int8-split-calibration` | `int8-split-calibration` | `int8-calibration-ordering.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/upscale_torch.py:1134` :: body.calibrate(_frames) |
 | `int8-asymmetric` | `int8-asymmetric` | `int8-block.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/int8_accuracy_sim.py:143` :: # 256 codes over the observed span |
-| `int8-tail-csc` | — | `int8-tail-csc.txt` | 20 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:226` :: self.tail_yuv = bool(str(os.environ.get("RVE_TAIL_YUV", "1")) |
-| `int8-grid-k-predict` | — | `int8-grid-k-predict.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:153` :: self.grid_auto = str(_k_env or "").lower() in ("auto", "pick") |
+| `int8-tail-csc` | — | `int8-tail-csc.txt` | 20 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:233` :: self.tail_yuv = bool(str(os.environ.get("RVE_TAIL_YUV", "1")) |
+| `int8-grid-k-predict` | — | `int8-grid-k-predict.txt` | 12 | shipped-opt-in-default-off | `backend/rve_backend/pytorch/compact/int8_body.py:160` :: self.grid_auto = str(_k_env or "").lower() in ("auto", "pick") |
 | `int8-body-vs-model` | `int8-body-vs-model` | `int8-scales-bd.txt` | 9 | lab-only | `harness/scripts/gate_sweep.py:190` :: ap.add_argument("--reference-kind", default="undeclared", |
 | `reuse-ships-on-with-correction` | `reuse-ships-on-with-correction` | `reuse-decision-statistic.txt` | 42 | shipped-on | `backend/rve-backend.py:785` :: default=True, |
-| `reuse-correction-limit` | `reuse-correction-limit` | `reuse-mv-reference.txt` | 8 | shipped-on | `backend/rve_backend/render_video.py:1176` :: self.temporalCorrection = ReferenceFrameCorrector() |
-| `reuse-residual-imperceptible` | `reuse-residual-imperceptible` | `reuse-motion-content.txt` | 5 | shipped-on | `backend/rve_backend/render_video.py:1149` :: self.temporalReuseCorrection = bool(temporal_reuse_correction) |
-| `gate-exceeds-bar-on-bd` | `gate-exceeds-bar-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/rve_backend/render_video.py:1279` :: noise_floor_refuse=(None if configured_stat == "coarse" else 1.5), |
-| `noise-floor-rises-on-bd` | `noise-floor-rises-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/rve_backend/render_video.py:1521` :: gate_max_chain=int(getattr(self, "temporalReuseMaxChain", 4)), |
+| `reuse-correction-limit` | `reuse-correction-limit` | `reuse-mv-reference.txt` | 8 | shipped-on | `backend/rve_backend/render_video.py:1200` :: self.temporalCorrection = ReferenceFrameCorrector() |
+| `reuse-residual-imperceptible` | `reuse-residual-imperceptible` | `reuse-motion-content.txt` | 5 | shipped-on | `backend/rve_backend/render_video.py:1173` :: self.temporalReuseCorrection = bool(temporal_reuse_correction) |
+| `gate-exceeds-bar-on-bd` | `gate-exceeds-bar-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/rve_backend/render_video.py:1303` :: noise_floor_refuse=(None if configured_stat == "coarse" else 1.5), |
+| `noise-floor-rises-on-bd` | `noise-floor-rises-on-bd` | `gate-bd.txt` | 76 | shipped-on | `backend/rve_backend/render_video.py:1545` :: gate_max_chain=int(getattr(self, "temporalReuseMaxChain", 4)), |
 | `trt-int8-rate-79` | `trt-int8-rate-79` | `int8-tactics.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/probe_int8_tactics.py:97` :: stream = torch.cuda.Stream() |
 | `streams-no-overlap` | `streams-no-overlap` | `streams.txt` | 2 | lab-only | `harness/model/esrgan-compact/scripts/probe_strips.py:185` :: store.emit(Record( |
 | `pyramid-budget` | `pyramid-budget` | `pyramid-budget.txt` | 8 | lab-only | `harness/model/esrgan-compact/scripts/pyramid_budget.py:168` :: store.emit(Record( |
 | `cone-budget` | `cone-budget` | `cone-budget.txt` | 17 | lab-only | `harness/model/esrgan-compact/scripts/cone_budget.py:140` :: rid = store.emit(Record( |
 | `b3-prelu-forms` | `b3-prelu-forms` | `prelu-forms.txt` | 4 | lab-only | `harness/model/esrgan-compact/scripts/probe_prelu_forms.py:289` :: store.emit(Record( |
 
-`lab-only` means the code that produced the number lives in `harness/scripts/` or `harness/model/esrgan-compact/scripts/`, not in the render path; `not-in-code` means the executable statement in the last column shows the production path doing something else (the full-width CTA at `backend/rve_backend/pytorch/compact/int8_body.py:913` has no channel split). `withdrawn` is a decision about a conclusion, not an absent module: the calibration half still ships.
+`lab-only` means the code that produced the number lives in `harness/scripts/` or `harness/model/esrgan-compact/scripts/`, not in the render path; `not-in-code` means the executable statement in the last column shows the production path doing something else (the full-width CTA at `backend/rve_backend/pytorch/compact/int8_body.py:921` has no channel split). `withdrawn` is a decision about a conclusion, not an absent module: the calibration half still ships.
 
 ### LIVE-PROOF WANTED (supervisor, app interpreter)
 
@@ -370,19 +373,19 @@ These cannot be settled from a static read; they are not claimed here:
 
 **Corpus says adopted, production does not do it (or only behind a default-off knob)**
 
-- `int8-window-measured`, `int8-triton-block`, `int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`: the pages call the chain "the shipped int8 default", but `backend/rve-backend.py:830` sets `default="best"` and `backend/rve_backend/render_video.py:112` resolves that to `fp16`. The body ships; it is opt-in.
+- `int8-window-measured`, `int8-triton-block`, `int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`: the pages call the chain "the shipped int8 default", but `backend/rve-backend.py:830` sets `default="best"` and `backend/rve_backend/render_video.py:125` resolves that to `fp16`. The body ships; it is opt-in.
 - `reuse-correction-limit`'s scope says "the gate ships off by default"; `backend/rve-backend.py:785` sets `--temporal_reuse` `default=True`, and `reuse-ships-on-with-correction` is the newer product verdict.
 
 **Production does it, no page/verdict records it**
 
-- `backend/rve_backend/pytorch/compact/int8_body.py:226` turns the tail's yuv420p payload on by default when the body runs (`int8-tail-csc.txt` has records but no verdict).
-- `backend/rve_backend/pytorch/compact/int8_body.py:153` implements an automatic grid-K pick behind `RVE_INT8_GRID_K=auto` (off by default); `int8-grid-k-predict.txt` has no verdict.
-- `backend/rve_backend/pytorch/upscale_torch.py:1128` executes the first-frame sanity on every body build; no verdict covers the guard as a shipped behaviour (the verdict withdrawn is the probe certificate, not this call).
+- `backend/rve_backend/pytorch/compact/int8_body.py:233` turns the tail's yuv420p payload on by default when the body runs (`int8-tail-csc.txt` has records but no verdict).
+- `backend/rve_backend/pytorch/compact/int8_body.py:160` implements an automatic grid-K pick behind `RVE_INT8_GRID_K=auto` (off by default); `int8-grid-k-predict.txt` has no verdict.
+- `backend/rve_backend/pytorch/upscale_torch.py:1145` executes the first-frame sanity on every body build; no verdict covers the guard as a shipped behaviour (the verdict withdrawn is the probe certificate, not this call).
 
 **Page and code disagree on a number or a default**
 
 - `reuse-correction-limit` scope ("ships off by default") vs `backend/rve-backend.py:785` (`default=True`). The corpus itself contradicts its own newer verdict; the executable line wins.
-- `int8-hop-halo-chain.txt` reports a negative frame delta while an adjacent *comment* in `backend/rve_backend/pytorch/compact/int8_body.py:172` still reads `+0.61 ms/frame net (+2.3%)`; the executable default at `backend/rve_backend/pytorch/compact/int8_body.py:177` and the record file, not the comment, decide the shipped state. Comments are never code evidence here.
+- `int8-hop-halo-chain.txt` reports a negative frame delta while an adjacent *comment* in `backend/rve_backend/pytorch/compact/int8_body.py:179` still reads `+0.61 ms/frame net (+2.3%)`; the executable default at `backend/rve_backend/pytorch/compact/int8_body.py:184` and the record file, not the comment, decide the shipped state. Comments are never code evidence here.
 
 ## 8. Worked example: "did we measure/build X for ESRGAN compact?"
 
@@ -397,17 +400,17 @@ For every X: verdict → page → records → app file. `none` on the verdict li
 ### The tail epilogue: shuffle + residual
 
 - **Verdict:** `int8-tail-epilogue` — page `int8-tail-epilogue.txt` → records `records/int8-tail-shuffle.jsonl`.
-- **Code:** `backend/rve_backend/pytorch/compact/int8_kernels.py::tail_int8_shuffle_kernel`, called from `backend/rve_backend/pytorch/compact/int8_body.py:1006`; the env default `RVE_TAIL_SHUFFLE=1` is at `backend/rve_backend/pytorch/compact/int8_body.py:210`. The page's byte-identity claim is covered by the `int8-tail-epilogue` verdict, whose scope names `RVE_TAIL_SHUFFLE=1`.
+- **Code:** `backend/rve_backend/pytorch/compact/int8_kernels.py::tail_int8_shuffle_kernel`, called from `backend/rve_backend/pytorch/compact/int8_body.py:1020`; the env default `RVE_TAIL_SHUFFLE=1` is at `backend/rve_backend/pytorch/compact/int8_body.py:217`. The page's byte-identity claim is covered by the `int8-tail-epilogue` verdict, whose scope names `RVE_TAIL_SHUFFLE=1`.
 
 ### The head fusion
 
 - **Verdict:** `int8-head-fusion` — page `int8-head-fusion.txt` → records `records/int8-head-fusion.jsonl`.
-- **Code:** `backend/rve_backend/pytorch/compact/int8_kernels.py::head_int8_kernel`, selected by `RVE_HEAD_FUSED` (default 1) in `backend/rve_backend/pytorch/compact/int8_body.py:195` and called at `backend/rve_backend/pytorch/compact/int8_body.py:825`.
+- **Code:** `backend/rve_backend/pytorch/compact/int8_kernels.py::head_int8_kernel`, selected by `RVE_HEAD_FUSED` (default 1) in `backend/rve_backend/pytorch/compact/int8_body.py:202` and called at `backend/rve_backend/pytorch/compact/int8_body.py:833`.
 
 ### The halo chain
 
 - **Verdict:** `int8-hop-halo-chain` — page `int8-hop-halo-chain.txt` → records `records/int8-hop-halo.jsonl`.
-- **Code:** `backend/rve_backend/pytorch/compact/int8_body.py::_halo_buffers` (backend/rve_backend/pytorch/compact/int8_body.py:612), `RVE_HOP_HALO` default at `backend/rve_backend/pytorch/compact/int8_body.py:177`, `hop_padded_kernel` call at `backend/rve_backend/pytorch/compact/int8_body.py:911` in `backend/rve_backend/pytorch/compact/int8_kernels.py`.
+- **Code:** `backend/rve_backend/pytorch/compact/int8_body.py::_halo_buffers` (backend/rve_backend/pytorch/compact/int8_body.py:620), `RVE_HOP_HALO` default at `backend/rve_backend/pytorch/compact/int8_body.py:184`, `hop_padded_kernel` call at `backend/rve_backend/pytorch/compact/int8_body.py:919` in `backend/rve_backend/pytorch/compact/int8_kernels.py`.
 
 ### The g3 three-accumulator variant
 

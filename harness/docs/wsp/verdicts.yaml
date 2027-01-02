@@ -1017,8 +1017,8 @@
     The more important number is the control: the SHIPPED app path reads 0.000229% share and peak 9.87 on the
     same held-out frames, i.e. 437x under the share bar and half the peak bar. The corpus's 0.114% share and
     peak 55 belong to the lab pipeline (per-channel grids, nine calibration frames, older build), not to the
-    app - the lane had been quoting the lab as the product. The knob stays off; a per-hop `s` is untested and
-    would have to beat 0.000229% to matter.
+    app - the lane had been quoting the lab as the product. The knob stays off; a per-hop `s` was measured
+    2027-01-02 on the current stack and is worse, not better (see int8-smoothing-perhop-current-stack).
 
 - id: int8-hop-l1-bound
   lane: int8
@@ -1120,3 +1120,45 @@
   note: >-
     Library-level fusion finding only: none of the local RVE/spandrel checkpoints uses SELU or
     Softplus. Filed upstream 2026-12-22 as NVIDIA/TensorRT-RTX#53.
+
+- id: int8-smoothing-perhop-current-stack
+  lane: int8
+  status: current
+  scope: >-
+    the current shipped int8 body (fused head, 16 zero-halo hops, int8 tail with shuffle+residual),
+    2x-AniScale, clip_g 1920x1080 8-bit, calibration on 4 frames 0/42/84/126 (4 crops each), 9 held-out
+    frames 169..503 of the 13-frame spread set, body against the torch fp16 model
+  date: 2027-01-02
+  statement: >-
+    Per-hop SmoothQuant s does not rescue the knob; it is worse than both the shipped body and the
+    single-s control. Held-out worst share >8: shipped K=2 0.000024% (peak 9), single-s alpha 0.3
+    0.004666% (peak 16), single-s alpha 0.5 0.092448% (peak 26), per-hop alpha 0.3 0.036663% (peak 20),
+    per-hop alpha 0.5 0.597150% (peak 42, 6x over the 0.1% bar). Re-deriving s per hop stretches the
+    per-channel grids far above K=2 (mean grid ratio 5.98 at alpha 0.5, max 17.5, against 2.97 single-s).
+  evidence: harness/model/esrgan-compact/pages/int8-smooth-beacon-followup.txt
+  note: >-
+    The per-hop fold was exercised through the body's RVE_INT8_GRID_FIT injection (weight=w*grid,
+    codes=round(x/grid)); single-s injection controls on the same path match the real RVE_INT8_SMOOTH=1
+    environment path (0.003894% vs 0.004666% at alpha 0.3; 0.087083% vs 0.092448% at alpha 0.5).
+    Records SB001-SB009, SB019, SB020.
+
+- id: int8-beacon-fit-current-stack
+  lane: int8
+  status: current
+  scope: >-
+    the current shipped int8 body, 2x-AniScale, clip_g 1920x1080 8-bit, calibration on 4 frames
+    0/42/84/126 (4 crops each), 9 held-out frames 169..503 of the 13-frame spread set, body against the
+    torch fp16 model
+  date: 2027-01-02
+  statement: >-
+    On the current stack the Beacon least-squares grids are only ~1.5% tighter than K=2 (mean ratio 0.985),
+    so the clipping failure of the 2x-Custom-Anime/BD run does not reproduce and a clipping-aware fit has
+    nothing left to repair: LS 0.000072% (peak 11), clipping-aware tau=0.1/1/5% 0.000072%, zero-clip
+    tau=0 0.000060% (peak 12), EC 0.000096% (peak 12), all against shipped K=2 0.000024% (peak 9). All are
+    2.5-4x worse than K=2 and three orders of magnitude under the 0.1% bar; none displaces the K=2 clamp.
+  evidence: harness/model/esrgan-compact/pages/int8-smooth-beacon-followup.txt
+  note: >-
+    The 2000x gap on 2x-Custom-Anime/BD (int8-beacon-scale page, BK001-BK014) is population-specific.
+    Bias correction (RVE_INT8_BIAS_CORR=1 vs 0) leaves the held-out worst share/peak unchanged (0.000024%,
+    9), lowers mean absolute error 0.343 -> 0.3406 and the all-13-frame worst share 0.000133% -> 0.000109%;
+    stays off by default. Records SB010-SB018, SB021-SB026.

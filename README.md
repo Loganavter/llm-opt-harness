@@ -47,7 +47,7 @@ fields, reading procedure, gates and what they do **not** check).
 
 The harness has already been exercised end to end on RealESRGAN Compact
 (`harness/model/esrgan-compact/`): its model lane is the largest worked corpus
-here — 128 pages, 148 record files, 216 scripts, 726 logs, 43 artifacts and 24
+here — 129 pages, 149 record files, 218 scripts, 739 logs, 43 artifacts and 24
 docs (plus 4 legacy claim files) covering the fp16 engine, the int8 body and its kernels, PReLU
 forms/fusion, frame budget, model fit, performance and the hop-level
 investigations. Use that lane as the reference for how probes, records, pages,

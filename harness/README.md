@@ -18,8 +18,8 @@ harness/
     docs/wsp/     shared registry and generated views: verdicts.yaml, journal.jsonl/JOURNAL.md, READING.md,
                   ledger-export.md, claims-bars.json, claims-example.txt, artifacts-baseline.json
     model/esrgan-compact/
-                  the model lane: 128 pages, 148 record files, 216 scripts (208 Python, 5 CUDA, 3 shell),
-                  its 726 logs, 43 artifacts and 24 docs (plus 4 legacy claim files)
+                  the model lane: 129 pages, 149 record files, 218 scripts (210 Python, 5 CUDA, 3 shell),
+                  its 739 logs, 43 artifacts and 24 docs (plus 4 legacy claim files)
     scripts/      12 shared utilities: gates, reading generator, suite shards, claim/ffmpeg/artifact checks
     tests/        the suite: 18 files (the harness-owned checks extracted with this package)
 ```
@@ -73,7 +73,7 @@ than widening the decoupling task.
 
 `harness/scripts/` holds the shared machinery: generic gates, the reading generator, claim/record
 helpers and the suite shard runner. The model-lane probes, sweeps, emitters and their CUDA/Triton
-helpers live in `harness/model/esrgan-compact/scripts/` (216 scripts), beside the pages, records, logs,
+helpers live in `harness/model/esrgan-compact/scripts/` (218 scripts), beside the pages, records, logs,
 artifacts and docs they produce. That keeps the shared harness small enough to audit and keeps a model
 lane's instruments with its evidence. The old `harness/scripts/` mixed both; after the move, prose that
 still names an old instrument path is stale, and `tests/harness/test_wsp_reading.py` checks instrument

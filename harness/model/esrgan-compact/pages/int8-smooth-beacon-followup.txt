@@ -1,0 +1,104 @@
+# Per-hop SmoothQuant and Beacon clipping-aware/EC on the current stack: all worse than K=2, all under the bar
+
+Measured 2027-01-02 (local), RTX 4060 Ti, model `2x-AniScale.pth`, clip `clip_g.mkv` (1920x1080 8-bit),
+calibration on 4 frames (0/42/84/126, 4 crops of 256x256 each), evaluation on the 13-frame spread set
+(0,42,84,126,169,211,253,295,338,380,422,464,503) with 9 held-out frames 169..503. Instrument: the int8
+body's output against the **torch fp16 model** on the same frame, per-pixel channel-max |delta| rounded to
+8-bit levels; worst-frame share >8 levels, peak, mean absolute level error. Records:
+`int8-smooth-beacon-followup.jsonl` (SB001-SB026); raw:
+`harness/model/esrgan-compact/logs/smooth-beacon/{smooth_beacon_results.json,bias_corr_results.json}`; probes:
+`harness/model/esrgan-compact/scripts/{smooth_beacon_probe.py,bias_corr_check.py}`.
+
+Why this page exists: the 2026-12-07 `int8-smoothing` page measured only a single `s` vector reused across
+all hops and named a per-hop `s` as untested; the 2026-11-20 `int8-beacon-scale` page measured the Beacon
+least-squares fit and named the clipping-aware fit and the EC variant as untested; the bias correction had
+a prose table but no record. This page measures all three on the current stack.
+
+## Results (held-out 9 frames; bar 0.1% share / peak 20)
+
+| variant | worst share >8 | peak | mean abs |
+|---|---|---|---|
+| shipped K=2 baseline | **0.000024%** (SB001) | **9** (SB002) | 0.343 (SB003) |
+| single-s SmoothQuant alpha 0.3 (real `RVE_INT8_SMOOTH=1`) | 0.004666% (SB004) | 16 | 0.666 |
+| single-s SmoothQuant alpha 0.5 (real `RVE_INT8_SMOOTH=1`) | 0.092448% (SB005) | 26 | 0.966 |
+| single-s alpha 0.3 injected as `grid*s` (equivalence control) | 0.003894% (SB019) | 15 | 0.665 |
+| single-s alpha 0.5 injected as `grid*s` (equivalence control) | 0.087083% (SB020) | 26 | 0.957 |
+| **per-hop s alpha 0.3** | **0.036663%** (SB006) | **20** (SB008) | 0.824 |
+| **per-hop s alpha 0.5** | **0.597150%** (SB007) | **42** (SB009) | 1.066 |
+| Beacon least-squares fit | 0.000072% (SB010) | 11 (SB011) | 0.3435 |
+| Beacon clipping-aware fit tau=0 (zero clip) | 0.000060% (SB012) | 12 (SB013) | 0.3433 |
+| Beacon clipping-aware fit tau=0.1% / 1% / 5% | 0.000072% (SB016/SB017/SB018) | 11 | 0.3435 |
+| Beacon EC (sequential fit on partially quantised inputs) | 0.000096% (SB014) | 12 (SB015) | 0.3438 |
+| bias correction off (`RVE_INT8_BIAS_CORR=0`) | 0.000024% (SB021) | 9 | 0.343 (SB023) |
+| bias correction on (`RVE_INT8_BIAS_CORR=1`) | 0.000024% (SB022) | 9 | 0.3406 (SB024) |
+
+On all 13 spread frames the bias-correction off/on worst share is 0.000133% (SB026) / 0.000109% (SB025).
+
+## What it shows
+
+**Per-hop SmoothQuant is not the missing repair; it is worse than both controls.** The fold identity is
+exact for any `s` (weights times `s`, activation grid times `s`), so injecting per-hop grids equals folding
+per-hop `s` into the hop weights; the single-s injection controls match the real env path (0.0039 vs 0.0047
+at alpha 0.3; 0.0871 vs 0.0924 at alpha 0.5; the small residual is the env path's last-hop output grid
+scaling). Re-deriving `s` at every hop from that hop's input max and weight max stretches the per-channel
+grids far above the shipped K=2 clamp: mean grid ratio vs K=2 is 5.98 for per-hop alpha 0.5 (max 17.5)
+against 2.97 for single-s (max 5.76). Result: alpha 0.3 0.036663% (1500x baseline), alpha 0.5 0.597150%
+(25,000x baseline and 6x over the 0.1% bar). The knob stays off; per-hop is no longer an open variant.
+
+**Beacon clipping-aware fit cannot beat K=2 on this stack because there is no clipping failure to repair.**
+On 2x-Custom-Anime/BD (2026-11-20) the LS fit was 2.81x tighter than K=2 and saturated 31% of codes on the
+last hop, giving 0.36669% vs 0.00018%. On the current stack the LS grids are only ~1.5% tighter than K=2 on
+average (mean ratio 0.985, max 1.044): LS reads 0.000072%, clipping-aware `max(c_ls, quantile(|y|,1-tau)/127)`
+is identical (0.000072%) for tau 0.1/1/5% because the constraint is not binding, and even zero-clip tau=0
+reads 0.000060%; EC reads 0.000096%. All are 2.5-4x worse than the shipped K=2 baseline (0.000024%) and all
+are three orders of magnitude under the 0.1% bar. So the old 2000x gap is population-specific, and on the
+current model the repair for it is still not a replacement for the K=2 clamp.
+
+**Bias correction is real but tiny.** `RVE_INT8_BIAS_CORR=1` leaves the held-out worst share and peak
+unchanged (0.000024%, 9), lowers mean absolute error 0.343 -> 0.3406 (-0.7%), and lowers the all-13-frame
+worst share 0.000133% -> 0.000109% (-18%); it stays available and off by default.
+
+## What this closes / does not cover
+
+- Closes the per-hop SmoothQuant variant (A14) and the Beacon clipping-aware/EC variants (A26) as measured
+  alternatives; the bias correction now has records.
+- Not covered: one model (`2x-AniScale`), one clip (grain/geometry of `clip_g`), 4-frame calibration, 13
+  frames, no encoder round trip; the old `2x-Custom-Anime`/BD stack was not re-run with the clipping-aware
+  fit (its clipping mechanism is already on record in `int8-beacon-scale.jsonl`); other models of the ladder
+  are untested.
+
+## Reproduce
+
+```bash
+flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/smooth_beacon_probe.py
+flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/bias_corr_check.py
+PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-smooth-beacon-followup.txt \
+    --records harness/model/esrgan-compact/records/int8-smooth-beacon-followup.jsonl --bars harness/docs/wsp/claims-bars.json
+```
+
+@claim SB001 2.4e-05 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB002 9.0 levels "frames [e054ff1447168e2d] n=9" measured
+@claim SB003 0.343 levels "frames [e054ff1447168e2d] n=9" measured
+@claim SB004 0.004666 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB005 0.092448 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB006 0.036663 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB007 0.59715 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB008 20.0 levels "frames [e054ff1447168e2d] n=9" measured
+@claim SB009 42.0 levels "frames [e054ff1447168e2d] n=9" measured
+@claim SB010 7.2e-05 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB011 11.0 levels "frames [e054ff1447168e2d] n=9" measured
+@claim SB012 6e-05 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB013 12.0 levels "frames [e054ff1447168e2d] n=9" measured
+@claim SB014 9.6e-05 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB015 12.0 levels "frames [e054ff1447168e2d] n=9" measured
+@claim SB016 7.2e-05 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB017 7.2e-05 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB018 7.2e-05 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB019 0.003894 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB020 0.087083 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB021 2.4e-05 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB022 2.4e-05 % "frames [e054ff1447168e2d] n=9" measured
+@claim SB023 0.343 levels "frames [e054ff1447168e2d] n=9" measured
+@claim SB024 0.3406 levels "frames [e054ff1447168e2d] n=9" measured
+@claim SB025 0.000109 % "frames [c423cd000fe56f65] n=13" measured
+@claim SB026 0.000133 % "frames [c423cd000fe56f65] n=13" measured

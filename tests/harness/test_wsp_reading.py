@@ -622,10 +622,12 @@ def test_readme_lane_counters_match_the_tree():
     docs = sum(1 for p in (base / "docs").rglob("*")
                if p.is_file() and not (p.name.startswith("claims-") and p.suffix == ".txt"))
     harness_readme = _text(ROOT / "harness/README.md")
-    m = re.search(r"(\d+) pages, (\d+) record files, (\d+) scripts \(208 Python, 5 CUDA, 3 shell\),"
+    m = re.search(r"(\d+) pages, (\d+) record files, (\d+) scripts \((\d+) Python, (\d+) CUDA, (\d+) shell\),"
                   r"\s+its (\d+) logs, (\d+) artifacts and (\d+) docs", harness_readme)
     assert m, "harness/README.md lane counters are missing or changed shape"
-    assert tuple(int(x) for x in m.groups()) == (pages, records, scripts, logs, artifacts, docs)
+    g = tuple(int(x) for x in m.groups())
+    assert (g[0], g[1], g[2], g[6], g[7], g[8]) == (pages, records, scripts, logs, artifacts, docs)
+    assert g[3] + g[4] + g[5] == scripts, m.groups()
     root_readme = _text(ROOT / "README.md")
     m = re.search(r"(\d+) pages, (\d+) record files, (\d+) scripts, (\d+) logs, "
                   r"(\d+) artifacts and (\d+)\s+docs", root_readme)

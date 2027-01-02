@@ -11,7 +11,7 @@
 
 # RVE evidence index - export
 
-Generated from `harness/docs/wsp/ledger.db` (1941 records, 213 claims, 52 verdicts: 36 current, 15 superseded, 1 refuted).
+Generated from `harness/docs/wsp/ledger.db` (1971 records, 213 claims, 54 verdicts: 38 current, 15 superseded, 1 refuted).
 
 This is a snapshot. The source of truth is the files - `harness/docs/wsp/verdicts.yaml` and the records/claims/pages roots declared in `harness/corpus.yaml` - and the index is rebuilt from them with `python -m harness.cli db build`. A verdict marked *superseded* is kept only so that the replacement can be followed; do not cite one.
 
@@ -180,6 +180,18 @@ Evidence: `harness/model/esrgan-compact/pages/int8-wall-defaults.txt`
 Evidence: `harness/model/esrgan-compact/pages/int8-calibration-ordering.txt`
 
 **OPEN:** Every app-measured int8 content number in this corpus was taken with the certificate present, i.e. with single-frame calibration, so those numbers describe a configuration that no longer exists - they need re-taking (rve-int8-picture-remeasure-2026-11-19). The model-referenced numbers (body vs model 0.004-0.019%) came from scripts/ and calibrate explicitly, so they stand.
+
+**int8-smoothing-perhop-current-stack** (2027-01-02) - *the current shipped int8 body (fused head, 16 zero-halo hops, int8 tail with shuffle+residual), 2x-AniScale, clip_g 1920x1080 8-bit, calibration on 4 frames 0/42/84/126 (4 crops each), 9 held-out frames 169..503 of the 13-frame spread set, body against the torch fp16 model*
+
+> Per-hop SmoothQuant s does not rescue the knob; it is worse than both the shipped body and the single-s control. Held-out worst share >8: shipped K=2 0.000024% (peak 9), single-s alpha 0.3 0.004666% (peak 16), single-s alpha 0.5 0.092448% (peak 26), per-hop alpha 0.3 0.036663% (peak 20), per-hop alpha 0.5 0.597150% (peak 42, 6x over the 0.1% bar). Re-deriving s per hop stretches the per-channel grids far above K=2 (mean grid ratio 5.98 at alpha 0.5, max 17.5, against 2.97 single-s).
+
+Evidence: `harness/model/esrgan-compact/pages/int8-smooth-beacon-followup.txt`
+
+**int8-beacon-fit-current-stack** (2027-01-02) - *the current shipped int8 body, 2x-AniScale, clip_g 1920x1080 8-bit, calibration on 4 frames 0/42/84/126 (4 crops each), 9 held-out frames 169..503 of the 13-frame spread set, body against the torch fp16 model*
+
+> On the current stack the Beacon least-squares grids are only ~1.5% tighter than K=2 (mean ratio 0.985), so the clipping failure of the 2x-Custom-Anime/BD run does not reproduce and a clipping-aware fit has nothing left to repair: LS 0.000072% (peak 11), clipping-aware tau=0.1/1/5% 0.000072%, zero-clip tau=0 0.000060% (peak 12), EC 0.000096% (peak 12), all against shipped K=2 0.000024% (peak 9). All are 2.5-4x worse than K=2 and three orders of magnitude under the 0.1% bar; none displaces the K=2 clamp.
+
+Evidence: `harness/model/esrgan-compact/pages/int8-smooth-beacon-followup.txt`
 
 **int8-tail-epilogue** (2026-11-20) - *the int8 tail of the 2x Compact family (a plain nn.PixelShuffle(2) whose output is 3*r*r = 12 channels), BD sample 1920x1080 to 4K, RVE_TAIL_SHUFFLE=1 (the default since 2026-11-20)*
 
@@ -1368,6 +1380,10 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | P004 | 6.445 | ms | median | l2_vs_smem | measured | a scalar CUDA microbenchmark of the hop's address pattern: nine depend |
 | P005 | 6.725 | ms | median | l2_vs_smem | measured | a scalar CUDA microbenchmark of the hop's address pattern: nine depend |
 | P006 | 8.107 | ms | median | l2_vs_smem | measured | a scalar CUDA microbenchmark of the hop's address pattern: nine depend |
+| P007 | 1.88 | ms | median |  | measured | sample20s.mkv frame 169, one hop, tap-loop pipeline depth varied (arit |
+| P008 | 1.826 | ms | median |  | measured | sample20s.mkv frame 169, one hop, tap-loop pipeline depth varied (arit |
+| P009 | 1.923 | ms | median |  | measured | sample20s.mkv frame 169, one hop, tap-loop pipeline depth varied (arit |
+| P010 | 2.438 | ms | median |  | measured | sample20s.mkv frame 169, one hop, tap-loop pipeline depth varied (arit |
 
 ### `harness/model/esrgan-compact/records/int8-hop-roof.jsonl`
 
@@ -1605,6 +1621,37 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | I07 | 0.0136237 | % | worst_of |  | measured | sample20s.mkv, int8 simulation against the fp16 reference |
 | I08 | 0.00118152 | % | worst_of |  | measured | sample20s.mkv, int8 simulation against the fp16 reference |
 | I09 | 0.307991 | % | worst_of |  | measured | sample20s.mkv, int8 simulation against the fp16 reference |
+
+### `harness/model/esrgan-compact/records/int8-smooth-beacon-followup.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| SB001 | 2.4e-05 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB002 | 9 | levels | max |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB003 | 0.343 | levels | mean |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB004 | 0.004666 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB005 | 0.092448 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB006 | 0.036663 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB007 | 0.59715 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB008 | 20 | levels | max |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB009 | 42 | levels | max |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB010 | 7.2e-05 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB011 | 11 | levels | max |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB012 | 6e-05 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB013 | 12 | levels | max |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB014 | 9.6e-05 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB015 | 12 | levels | max |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB016 | 7.2e-05 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB017 | 7.2e-05 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB018 | 7.2e-05 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB019 | 0.003894 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB020 | 0.087083 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB021 | 2.4e-05 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB022 | 2.4e-05 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB023 | 0.343 | levels | mean |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB024 | 0.3406 | levels | mean |  | measured | clip_g 1920x1080 8-bit, 9 held-out frames 169..503, int8 body vs torch |
+| SB025 | 0.000109 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, all 13 spread frames 0..503, int8 body vs torc |
+| SB026 | 0.000133 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, all 13 spread frames 0..503, int8 body vs torc |
 
 ### `harness/model/esrgan-compact/records/int8-smoothing.jsonl`
 
