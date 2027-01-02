@@ -684,6 +684,12 @@
     larger than the int8 body's deviation on the same frames. Whether that is TRT's tactics, fp16
     accumulation or the head pad is not measured.
   evidence: harness/model/esrgan-compact/pages/int8-scales-bd.txt
+  note: >-
+    Current stack (2027-01-02): cached fp16 TRT engine opt-5 tiling-full headpad5 (TRT 11.4) vs torch
+    fp16 model on 13 clip_g spread frames reads 0.0% >8, peak 1 level, mean 0.0325 (EV001-EV003), and
+    the raw vs PadInputConv-wrapped torch models are bit-identical (EV004-EV006); the old 0.055-0.087%
+    BD pair did not reproduce on that stack. See engine-vs-model-current-stack for the current-stack
+    verdict; the open question below stays scoped to the old BD run.
   open_question: >-
     Which term: tactic family, accumulation precision, or the padded head. Answerable by building the same
     graph with fp32 accumulation and comparing, which nobody has done.
@@ -877,6 +883,8 @@
     The quantise pass existed to compress a 265 MB fp16 activation into 133 MB of codes; writing the
     codes directly removes the activation, not just one launch. The isolated head conv is memory-side
     (26 FLOP/byte), which is why the layout knobs in int8-head-conv could not fix it and fusion could.
+    Follow-up 2027-01-02: this measured 0.662 ms fused fp16 head is also below the C2 int8-head
+    hypothesis estimate (0.7-1.1 ms), closing that hypothesis by arithmetic without building a kernel.
 
 - id: int8-hop-halo-chain
   lane: int8
@@ -1162,3 +1170,43 @@
     Bias correction (RVE_INT8_BIAS_CORR=1 vs 0) leaves the held-out worst share/peak unchanged (0.000024%,
     9), lowers mean absolute error 0.343 -> 0.3406 and the all-13-frame worst share 0.000133% -> 0.000109%;
     stays off by default. Records SB010-SB018, SB021-SB026.
+
+- id: int8-quality-current-stack
+  lane: int8
+  status: current
+  scope: >-
+    2027-01-02 current stack (RVE e3658c1db, 2x-AniScale), two populations: clip_a.mkv 1440x1080
+    10-bit 495 frames lossless ffv1 yuv420p10le int8-vs-fp16 render pair, and clip_g.mkv 1920x1080
+    8-bit 13-frame spread set (0,42,84,126,169,211,253,295,338,380,422,464,503), int8 body calibrated
+    on frame 0 vs torch fp16 model
+  date: 2027-01-02
+  statement: >-
+    The int8 body stays well under the 0.1% bar on both current-stack populations: 495-frame 1440x1080
+    lossless pair worst-frame share 0.002042% (frame 171), peak 25 levels, 0/495 frames above the bar;
+    13-frame clip_g spread worst 0.000301% (frame 169), peak 12, mean absolute error 0.3147 levels.
+    The product-encoded pair (worst 2.175797%) is dominated by codec error: the encoder floor alone is
+    4.543756% worst.
+  evidence: harness/model/esrgan-compact/pages/int8-quality-current-stack.txt
+  note: >-
+    Closes the two open populations of the dossier's 3.8 items 8 (spread set) and 13 (1440x1080
+    495-frame pair) on the current stack; grain-heavy/native-4K/rare-48-channel models remain open.
+    Records IQ001-IQ008.
+
+- id: engine-vs-model-current-stack
+  lane: engine
+  status: current
+  scope: >-
+    cached fp16 TensorRT engine (opt-5 tiling-full headpad5, TRT 11.4.0.106, torch_tensorrt
+    2.15.0+cu132, flavor standard) against the torch fp16 model on 2x-AniScale, clip_g 1920x1080 8-bit,
+    13 spread frames; plus raw spandrel model vs PadInputConv-wrapped model on frames 0-1
+  date: 2027-01-02
+  statement: >-
+    On the current stack the cached fp16 TRT engine matches the torch fp16 model on all 13 spread frames:
+    0.0% of pixels above 8 levels, peak 1 level, mean absolute error 0.0325 levels. The head pad is
+    bit-identical in torch (raw vs wrapped: 0.0% >8, peak 0), so it contributes nothing. The old
+    0.055-0.087% BD figure did not reproduce on this pair; its tactics-vs-fp16-accumulation question
+    stays open and scoped to that old run.
+  evidence: harness/model/esrgan-compact/pages/engine-vs-model-current-stack.txt
+  note: >-
+    Records EV001-EV006. Separate from engine-vs-model-uncertain (2026-11-18, BD sample), which keeps
+    its open_question for the old BD run; this verdict covers the current-stack engine-vs-model pair.

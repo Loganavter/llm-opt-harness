@@ -1,0 +1,70 @@
+# Current-stack int8 picture: 495-frame 1440x1080 lossless pair and 13-frame spread set
+
+Measured 2027-01-02 (local), RTX 4060 Ti, RVE `e3658c1db` (after the packer wave PR #179-#195), model
+`2x-AniScale.pth`. Records: `int8-quality-current-stack.jsonl` (IQ001-IQ008); raw artifacts:
+`harness/model/esrgan-compact/logs/int8-quality-current-stack/{matched_8bit_results.json,spread_results.json}`;
+probes: `article-rve/measurements/2027-01-02-matched-8bit/run_matched.py`,
+`harness/model/esrgan-compact/scripts/int8_spread_current_stack.py`.
+
+Why this page exists: the 2026-11/12 corpus had a 494-frame pair on a 720p/BD clip and a 4-frame BD sample.
+The 2027-01-02 current stack needed a 1440x1080 10-bit clip and a spread sample; these are the two new
+populations behind the dossier's §3.8 items 8 and 13.
+
+## A. 1440x1080 10-bit, 495 frames, lossless render pair (clip_a.mkv, `2x-AniScale`)
+
+Instrument: rendered frames decoded to rgb24, per-pixel channel-max |delta| >8 levels; int8 body against
+fp16 model (both fork, lossless ffv1 yuv420p10le; no encoder on either side).
+
+| comparison | worst-frame share >8 | peak (all frames) | frames above 0.1% |
+|---|---|---|---|
+| lossless int8 vs fp16 | **0.002042%** (IQ001, frame 171) | **25** (IQ002) | **0 / 495** (IQ003) |
+| product int8 vs fp16 (HEVC NVENC cq10 p1 uhq) | 2.175797% (IQ004, frame 170) | 67 | 97 / 495 |
+| encoder floor: lossless fp16 vs product fp16 | 4.543756% (IQ005, frame 186) | 73 | 139 / 495 |
+
+The lossless pair (IQ001) is the quantiser-plus-body gate: 0.002042% worst share against the 0.1% bar
+(~49x under), 0 frames above the bar. The product pair (IQ004) mixes int8 with the codec; the encoder
+floor alone (IQ005) is twice its worst share, so it is not an int8 picture gate. This covers the
+1440x1080 10-bit population previously listed open for the 495-frame pair.
+
+## B. 1920x1080 8-bit spread set, 13 frames (clip_g.mkv, `2x-AniScale`)
+
+Instrument: int8 body output (calibrated on frame 0) against the torch fp16 model on the same frame,
+per-pixel channel-max |delta| rounded to 8-bit levels; frames 0,42,84,126,169,211,253,295,338,380,422,464,503.
+
+| statistic | value |
+|---|---|
+| worst-frame share >8 | **0.000301%** (IQ006, frame 169) |
+| peak across the 13 frames | **12 levels** (IQ007) |
+| mean absolute error, average over frames | **0.3147 levels** (IQ008) |
+
+Bars: 0.1% share / peak 20. This is a different calibration from the smooth/Beacon follow-up page
+(where the body was calibrated on 4 frames 0/42/84/126 and read 0.000024% on the held-out 9); both
+populations are recorded and neither is interchangeable with the other.
+
+## What this closes / does not cover
+
+- Closes the two open populations of §3.8 (item 8 spread set; item 13 1440x1080 495-frame pair) on the
+  current stack; grain-heavy clips, native 4K and rare 48-channel models remain untested, as does the
+  encoder round trip as a quality gate.
+- One model (`2x-AniScale`), one lossless pair and one spread set per clip; no A/A pair here (the timing
+  session's A/A on decoded framemd5 is in the same matched session artifact).
+
+## Reproduce
+
+```bash
+# 495-frame quality: full matched session (timing + quality, ~25 min, writes results.json)
+<install-python> article-rve/measurements/2027-01-02-matched-8bit/run_matched.py
+# 13-frame spread check
+flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/int8_spread_current_stack.py
+PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/int8-quality-current-stack.txt \
+    --records harness/model/esrgan-compact/records/int8-quality-current-stack.jsonl --bars harness/docs/wsp/claims-bars.json
+```
+
+@claim IQ001 0.002042 % "frames [10c94d92872df07c] n=495" measured
+@claim IQ002 25.0 levels "frames [10c94d92872df07c] n=495" measured
+@claim IQ003 0.0 frames "frames [10c94d92872df07c] n=495" measured
+@claim IQ004 2.175797 % "frames [10c94d92872df07c] n=495" measured
+@claim IQ005 4.543756 % "frames [10c94d92872df07c] n=495" measured
+@claim IQ006 0.000301 % "frames [c423cd000fe56f65] n=13" measured
+@claim IQ007 12.0 levels "frames [c423cd000fe56f65] n=13" measured
+@claim IQ008 0.3147 levels "frames [c423cd000fe56f65] n=13" measured

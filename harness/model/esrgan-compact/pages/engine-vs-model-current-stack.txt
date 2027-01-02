@@ -1,0 +1,43 @@
+# Engine vs model on the current stack: 0.0% above 8, peak 1, and the head pad contributes nothing
+
+Measured 2027-01-02 (local), RTX 4060 Ti, model `2x-AniScale.pth`, clip `clip_g.mkv` 1920x1080 8-bit,
+13 spread frames 0,42,84,126,169,211,253,295,338,380,422,464,503. Instrument: cached fp16 TensorRT
+engine (`opt-5 tiling-full headpad5`, TRT 11.4.0.106, flavor standard, torch_tensorrt 2.15.0+cu132)
+against the torch fp16 model on the same decoded frames, per-pixel channel-max |delta| rounded to 8-bit
+levels. Records: `engine-vs-model-current-stack.jsonl` (EV001-EV006); raw artifacts:
+`harness/model/esrgan-compact/logs/engine-vs-model-current-stack/{engine_results.json,headpad_results.json}`;
+probes: `harness/model/esrgan-compact/scripts/{engine_vs_model_current_stack.py,headpad_current_stack.py}`.
+
+Why this page exists: the 2026-11-18 `engine-vs-model-uncertain` verdict reported the fp16 engine's own
+deviation from the weights as 0.055-0.087% of pixels above 8 on two BD frames, and asked which term
+caused it (tactics, fp16 accumulation or the padded head). This page measures the current stack and
+isolates the head pad.
+
+| measurement | worst-frame share >8 | peak | mean abs |
+|---|---|---|---|
+| cached fp16 TRT engine vs torch fp16 model, 13 frames | **0.0%** (EV001) | **1 level** (EV002) | 0.0325 levels (EV003) |
+| raw spandrel model vs PadInputConv-wrapped model, frames 0-1 | **0.0%** (EV004) | **0 levels** (EV005) | 0.0 levels (EV006) |
+
+**Head pad is ruled out on this pair:** the raw and padded torch models are bit-identical on the two
+frames (0 levels peak, 0.0 mean; EV004-EV006). The engine differs from the model only by one level at
+worst on all 13 frames, orders below the 0.1% share / 20-level bars.
+
+**What stays open:** the old 0.055-0.087% BD figure did not reproduce on this current-stack pair; for
+that old BD run the attribution between TRT tactics and fp16 accumulation is still unmeasured (the
+fp32-accumulation build nobody has done). The current-stack verdict is separate from that open question.
+
+## Reproduce
+
+```bash
+flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/engine_vs_model_current_stack.py
+flock -n /var/tmp/opencode/gpu.lock <install-python> harness/model/esrgan-compact/scripts/headpad_current_stack.py
+PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/pages/engine-vs-model-current-stack.txt \
+    --records harness/model/esrgan-compact/records/engine-vs-model-current-stack.jsonl --bars harness/docs/wsp/claims-bars.json
+```
+
+@claim EV001 0.0 % "frames [c423cd000fe56f65] n=13" measured
+@claim EV002 1.0 levels "frames [c423cd000fe56f65] n=13" measured
+@claim EV003 0.0325 levels "frames [c423cd000fe56f65] n=13" measured
+@claim EV004 0.0 % "frames [f957970e2149df26] n=2" measured
+@claim EV005 0.0 levels "frames [f957970e2149df26] n=2" measured
+@claim EV006 0.0 levels "frames [f957970e2149df26] n=2" measured

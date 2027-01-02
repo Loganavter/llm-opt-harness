@@ -72,9 +72,9 @@ the explicit `RVE_ROOT` checkout's product import roots (`harness/rve_bridge.py`
 set. The tier gate requires **every** test file to have a `TYPE_MARKERS` entry and the README counts
 to match the tree, so a new test file edits `tests/conftest.py` and `harness/README.md` too. A clone cell has no `pytest-randomly`, so its runs need `-o addopts=""`.
 
-## The instruments (`harness/scripts/` + model lane, 230 files)
+## The instruments (`harness/scripts/` + model lane, 233 files)
 
-`harness/scripts/` holds the 12 shared gates and utilities; the 218 model-lane probes, sweeps, emitters and
+`harness/scripts/` holds the 12 shared gates and utilities; the 221 model-lane probes, sweeps, emitters and
 helpers live in `harness/model/esrgan-compact/scripts/`. Each script's docstring is its own manual: what it
 measures, the population it measures on, and the record file it emits into the corpus root's `records/`
 directory (`harness/model/esrgan-compact/records/`; the roots are declared in `harness/corpus.yaml`). The loop

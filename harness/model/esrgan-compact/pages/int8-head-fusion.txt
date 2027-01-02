@@ -115,3 +115,10 @@ Run: PYTHONPATH=. python3 -m harness.cli check harness/model/esrgan-compact/page
 @claim HF002 0.0 count "frames [13137e4e7dd10e98] n=494" measured
 @claim HF003 1.927978515625 levels "frames [13137e4e7dd10e98] n=494" measured
 @claim HF004 13.0 levels "frames [13137e4e7dd10e98] n=494" measured
+
+
+## Addendum 2027-01-02: C2 int8-head hypothesis closed by arithmetic
+
+The C2 `int8-head` estimate was 0.7-1.1 ms (RESEARCH-candidates-2026-11-19). The fused fp16 head measured
+here is 0.662 ms, below the estimate's lower bound, so an int8 head kernel cannot beat the shipped path;
+no kernel and no falsifier were built. The hypothesis is closed as superseded by the fused fp16 head.

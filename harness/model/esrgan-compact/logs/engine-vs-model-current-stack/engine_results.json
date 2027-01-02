@@ -1,0 +1,89 @@
+{
+ "clip": "/home/jorj/2Tb/reuse-corpus/clip_g.mkv",
+ "model": "/home/jorj/\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0438/projects/article-rve/measurements/2027-01-02-matched-8bit/models_fork/2x-AniScale.pth",
+ "engine": "/home/jorj/\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0438/projects/article-rve/measurements/2027-01-02-matched-8bit/models_fork/2x-AniScale.pth_fp16_NVIDIA GeForce RTX 4060 Ti_trt-11.4.0.106_torch_tensorrt-2.15.0+cu132_opt-5_tiling-full_headpad5_1920x1080.engine_2.4.1-dev16_flavor-standard_kind-torchscript.engine",
+ "frames": 13,
+ "rows": [
+  {
+   "source_frame": 0,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0342
+  },
+  {
+   "source_frame": 42,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0344
+  },
+  {
+   "source_frame": 84,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0342
+  },
+  {
+   "source_frame": 126,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0337
+  },
+  {
+   "source_frame": 169,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0339
+  },
+  {
+   "source_frame": 211,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0363
+  },
+  {
+   "source_frame": 253,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0374
+  },
+  {
+   "source_frame": 295,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0238
+  },
+  {
+   "source_frame": 338,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0252
+  },
+  {
+   "source_frame": 380,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0331
+  },
+  {
+   "source_frame": 422,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.0321
+  },
+  {
+   "source_frame": 464,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.032
+  },
+  {
+   "source_frame": 503,
+   "over8_pct": 0.0,
+   "peak": 1,
+   "mean_abs": 0.032
+  }
+ ],
+ "worst_over8_pct": 0.0,
+ "peak_all": 1,
+ "mean_abs_avg": 0.0325
+}

@@ -11,7 +11,7 @@
 
 # RVE evidence index - export
 
-Generated from `harness/docs/wsp/ledger.db` (1971 records, 213 claims, 54 verdicts: 38 current, 15 superseded, 1 refuted).
+Generated from `harness/docs/wsp/ledger.db` (1985 records, 213 claims, 56 verdicts: 40 current, 15 superseded, 1 refuted).
 
 This is a snapshot. The source of truth is the files - `harness/docs/wsp/verdicts.yaml` and the records/claims/pages roots declared in `harness/corpus.yaml` - and the index is rebuilt from them with `python -m harness.cli db build`. A verdict marked *superseded* is kept only so that the replacement can be followed; do not cite one.
 
@@ -30,6 +30,12 @@ Evidence: `harness/model/esrgan-compact/pages/trt-rtx-activation-fusion.txt`
 > SELU and Softplus are likewise unfused by TensorRT-RTX 1.7.1.116 and 1.8.2.18: 5 engine layers with separate ExpMulAddGtrSeleMul / ExpLog1IsinSele pointwise passes against 4 fused layers on standard TensorRT 11.4.0.106. SELU takes 1.844 / 2.502 / 2.174 ms (standard / RTX 1.7.1 / RTX 1.8.2) and Softplus 1.847 / 2.431 / 2.143 ms; the rewrites scale*(max(x,0)+alpha*(exp(min(x,0))-1)) and relu(x)+log1p(exp(-abs(x))) fuse on RTX (2.164 / 1.888 ms SELU; 2.008 / 1.731 ms Softplus) with max abs diff 0.0078 / 0.0049 raw fp16 units and A/A identical.
 
 Evidence: `harness/model/esrgan-compact/pages/trt-rtx-activation-fusion.txt`
+
+**engine-vs-model-current-stack** (2027-01-02) - *cached fp16 TensorRT engine (opt-5 tiling-full headpad5, TRT 11.4.0.106, torch_tensorrt 2.15.0+cu132, flavor standard) against the torch fp16 model on 2x-AniScale, clip_g 1920x1080 8-bit, 13 spread frames; plus raw spandrel model vs PadInputConv-wrapped model on frames 0-1*
+
+> On the current stack the cached fp16 TRT engine matches the torch fp16 model on all 13 spread frames: 0.0% of pixels above 8 levels, peak 1 level, mean absolute error 0.0325 levels. The head pad is bit-identical in torch (raw vs wrapped: 0.0% >8, peak 0), so it contributes nothing. The old 0.055-0.087% BD figure did not reproduce on this pair; its tactics-vs-fp16-accumulation question stays open and scoped to that old run.
+
+Evidence: `harness/model/esrgan-compact/pages/engine-vs-model-current-stack.txt`
 
 **engine-vs-model-uncertain** (2026-11-18) - *fp16 TensorRT engine (topt 5, tiling full) against the torch fp16 model, BD sample*
 
@@ -58,6 +64,12 @@ Evidence: `harness/model/esrgan-compact/pages/streams.txt`
 Evidence: `harness/model/esrgan-compact/pages/pyramid-budget.txt`
 
 ### int8
+
+**int8-quality-current-stack** (2027-01-02) - *2027-01-02 current stack (RVE e3658c1db, 2x-AniScale), two populations: clip_a.mkv 1440x1080 10-bit 495 frames lossless ffv1 yuv420p10le int8-vs-fp16 render pair, and clip_g.mkv 1920x1080 8-bit 13-frame spread set (0,42,84,126,169,211,253,295,338,380,422,464,503), int8 body calibrated on frame 0 vs torch fp16 model*
+
+> The int8 body stays well under the 0.1% bar on both current-stack populations: 495-frame 1440x1080 lossless pair worst-frame share 0.002042% (frame 171), peak 25 levels, 0/495 frames above the bar; 13-frame clip_g spread worst 0.000301% (frame 169), peak 12, mean absolute error 0.3147 levels. The product-encoded pair (worst 2.175797%) is dominated by codec error: the encoder floor alone is 4.543756% worst.
+
+Evidence: `harness/model/esrgan-compact/pages/int8-quality-current-stack.txt`
 
 **int8-graph-launcher** (2026-11-17) - *CUDA graph over 16 int8 launches, head and tail leading out of the graph*
 
@@ -369,6 +381,17 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R009 | 4.3885 | % | single | share | measured | heldout_f100.raw: c2x_int8_fp16heads.plan vs compact2x_1080p_static.pl |
 | R010 | 89.48 | levels | max | peak | measured | heldout_f100.raw: c2x_int8_fp16heads.plan vs compact2x_1080p_static.pl |
 | R011 | 37.95 | dB | single | quality | measured | heldout_f100.raw: c2x_int8_fp16heads.plan vs compact2x_1080p_static.pl |
+
+### `harness/model/esrgan-compact/records/engine-vs-model-current-stack.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| EV001 | 0 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 13 spread frames 0..503, cached fp16 TRT engin |
+| EV002 | 1 | levels | max |  | measured | clip_g 1920x1080 8-bit, 13 spread frames 0..503, cached fp16 TRT engin |
+| EV003 | 0.0325 | levels | mean |  | measured | clip_g 1920x1080 8-bit, 13 spread frames 0..503, cached fp16 TRT engin |
+| EV004 | 0 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, frames 0-1, raw spandrel model vs PadInputConv |
+| EV005 | 0 | levels | max |  | measured | clip_g 1920x1080 8-bit, frames 0-1, raw spandrel model vs PadInputConv |
+| EV006 | 0 | levels | max |  | measured | clip_g 1920x1080 8-bit, frames 0-1, raw spandrel model vs PadInputConv |
 
 ### `harness/model/esrgan-compact/records/fast-preset.jsonl`
 
@@ -1607,6 +1630,19 @@ Each row is a measurement tuple: value, unit, statistic, and the population it w
 | R001 | 29.301 | s | max | frame_time | measured | /tmp/opencode/sample20s.mkv, probe cost, calibration only (decode + sc |
 | R002 | 62.669 | s | max | frame_time | measured | /tmp/opencode/sample20s.mkv, probe cost, calibration + certificate (re |
 | R003 | 33.368 | s | max |  | derived | /tmp/opencode/sample20s.mkv, probe cost, calibration + certificate (re |
+
+### `harness/model/esrgan-compact/records/int8-quality-current-stack.jsonl`
+
+| id | value | unit | statistic | of | tier | population |
+|---|---|---|---|---|---|---|
+| IQ001 | 0.002042 | % | worst_of |  | measured | clip_a 1440x1080 10-bit, 495 frames, lossless ffv1 yuv420p10le renders |
+| IQ002 | 25 | levels | max |  | measured | clip_a 1440x1080 10-bit, 495 frames, lossless ffv1 yuv420p10le renders |
+| IQ003 | 0 | frames | sum |  | measured | clip_a 1440x1080 10-bit, 495 frames, lossless ffv1 yuv420p10le renders |
+| IQ004 | 2.1758 | % | worst_of |  | measured | clip_a 1440x1080 10-bit, 495 frames, lossless ffv1 yuv420p10le renders |
+| IQ005 | 4.54376 | % | worst_of |  | measured | clip_a 1440x1080 10-bit, 495 frames, lossless ffv1 yuv420p10le renders |
+| IQ006 | 0.000301 | % | worst_of |  | measured | clip_g 1920x1080 8-bit, 13 spread frames 0..503, int8 body calibrated  |
+| IQ007 | 12 | levels | max |  | measured | clip_g 1920x1080 8-bit, 13 spread frames 0..503, int8 body calibrated  |
+| IQ008 | 0.3147 | levels | mean |  | measured | clip_g 1920x1080 8-bit, 13 spread frames 0..503, int8 body calibrated  |
 
 ### `harness/model/esrgan-compact/records/int8-scales-bd.jsonl`
 

@@ -4,7 +4,7 @@
            the prose is a template in harness/scripts/gen_wsp_reading.py.
      Regenerate, from the repository root: python3 harness/scripts/gen_wsp_reading.py
      Verify:                              python3 harness/scripts/gen_wsp_reading.py --check
-     Data at generation: 54 verdicts, 149 record files, newest verdict date 2027-01-02.
+     Data at generation: 56 verdicts, 151 record files, newest verdict date 2027-01-02.
 -->
 
 # Reading the evidence corpus (`harness/docs/wsp/`)
@@ -20,7 +20,7 @@ This guide is an entry point, not a conclusion. It tells you where a number live
 | 3 — the conclusion | `verdicts.yaml` | `id`, `lane`, `status`, `scope`, `date`, `statement`, `evidence`, `superseded_by` | `harness.cli verdicts` refuses an unreadable registry (no scope, bad date, a chain that does not end at a current verdict) |
 | 4 — the view | `ledger.db`, `RESEARCH-LEDGER.md`'s generated `CURRENT STATE` block, `db export-md` | a queryable index and generated prose over layers 1–3 | `harness.cli db build` drops and rebuilds it from the files |
 
-**The DB is a cache; the files are truth.** Delete `ledger.db` and `db build` recreates it from a clone with no network. `RESEARCH-LEDGER.md` is 2,451 lines of history, cited by line number from old provenance tables, so it is never rewritten: only its marked `CURRENT STATE` block is generated. Everything below that block may be superseded. Follow `superseded_by` in the registry, never the position of a line in the ledger.
+**The DB is a cache; the files are truth.** Delete `ledger.db` and `db build` recreates it from a clone with no network. `RESEARCH-LEDGER.md` is 2,453 lines of history, cited by line number from old provenance tables, so it is never rewritten: only its marked `CURRENT STATE` block is generated. Everything below that block may be superseded. Follow `superseded_by` in the registry, never the position of a line in the ledger.
 
 Layer 2 is where people lose the thread: the page names its records in a `Records:` line and its run command, and ends with `@claim` lines. The prose can be skimmed; those directives are the load-bearing part. Records are grouped by lane name only — a record file and a page with the same stem are a convention, not a join; the join is the `@claim` id and the `Records:` line.
 
@@ -50,7 +50,7 @@ Every directive on a page is a pointer into a record, not a second number. Examp
 4. Find the lane in table A below, then follow `superseded_by` with `PYTHONPATH=. python3 -m harness.cli db lineage <verdict-id>` — the *current* verdict is the last one. A number quoted from an older id is stale by construction.
 5. Open that verdict's `evidence` page. Read the question, the arms and the run command; then read its `@claim` ids (and its `@below` bar ids) and look those ids up in the record file the page names. The page tells you what was compared; the record tells you on what population and with which instrument.
 6. Read the verdict's `scope` sentence last and quote it with the number. It is the configuration the conclusion is true of; without it, a result about a TRT builder travels to our Triton kernel and one about a 4 Mbps re-encode travels to BD material.
-7. If there is no verdict, stop calling the result a conclusion. Record files with no verdict resting on them show `—` in the last column of table B (117 of 149 at this generation); their prose has no `scope` and no lifetime. `db orphans` lists files no verdict's evidence page names; it cannot tell you whether a named file is load-bearing (see §5).
+7. If there is no verdict, stop calling the result a conclusion. Record files with no verdict resting on them show `—` in the last column of table B (117 of 151 at this generation); their prose has no `scope` and no lifetime. `db orphans` lists files no verdict's evidence page names; it cannot tell you whether a named file is load-bearing (see §5).
 
 Each step has a ceiling. The checker's own refusal list is printed by `PYTHONPATH=. python3 -m harness.cli scope` and is reproduced verbatim here:
 
@@ -103,7 +103,7 @@ The item-set hash proves *which* items were used, not that they were the right o
 | `PYTHONPATH=. python3 -m harness.migrate "harness/model/esrgan-compact/docs/claims-*.txt"` | refuses a decision-bearing legacy finding that still lacks the tuple | that a record-backed finding is correct |
 | `PYTHONPATH=. python3 -m harness.cli scope` | prints the eight gate classes and the `NOT checked` list | any measurement; it is a declaration, not a run |
 
-**What `db orphans` means now.** A verdict's `evidence` names a `.txt`/`.md` page, and the page names the `.jsonl` files it reads. The view resolves each evidence locator through `harness.paths.resolve` (so old `docs/...` locators and plane `projects/...` locators still work), then lists the record files whose basename no cited page names. Basenames match as whole names: `int8-window.jsonl` is not covered by a mention of `int8-window-measured.jsonl`. At this base the view reports **118 of the 149 record files across the declared corpus roots**; a missing evidence page is warned about and cannot cover anything. It still says **nothing about ownership**: a named file may be unused, and an unnamed one may be load-bearing. Table B below is the ownership map you actually want.
+**What `db orphans` means now.** A verdict's `evidence` names a `.txt`/`.md` page, and the page names the `.jsonl` files it reads. The view resolves each evidence locator through `harness.paths.resolve` (so old `docs/...` locators and plane `projects/...` locators still work), then lists the record files whose basename no cited page names. Basenames match as whole names: `int8-window.jsonl` is not covered by a mention of `int8-window-measured.jsonl`. At this base the view reports **118 of the 151 record files across the declared corpus roots**; a missing evidence page is warned about and cannot cover anything. It still says **nothing about ownership**: a named file may be unused, and an unnamed one may be load-bearing. Table B below is the ownership map you actually want.
 
 ## 6. Lane map (generated from the files)
 
@@ -165,6 +165,8 @@ The item-set hash proves *which* items were used, not that they were the right o
 | `trt-rtx-selu-softplus-fusion-gap` | current | engine | SELU and Softplus are likewise unfused by TensorRT-RTX 1.7.1.116 and 1.8.2.18: 5 engine layers with separate ExpMulAddGtrSeleMul / ExpLog1IsinSele pointwise passes against 4 fused layers on standard TensorRT 11.4.0.106. | `harness/model/esrgan-compact/pages/trt-rtx-activation-fusion.txt` | — |
 | `int8-smoothing-perhop-current-stack` | current | int8 | Per-hop SmoothQuant s does not rescue the knob; it is worse than both the shipped body and the single-s control. | `harness/model/esrgan-compact/pages/int8-smooth-beacon-followup.txt` | — |
 | `int8-beacon-fit-current-stack` | current | int8 | On the current stack the Beacon least-squares grids are only ~1.5% tighter than K=2 (mean ratio 0.985), so the clipping failure of the 2x-Custom-Anime/BD run does not reproduce and a clipping-aware fit has nothing... | `harness/model/esrgan-compact/pages/int8-smooth-beacon-followup.txt` | — |
+| `int8-quality-current-stack` | current | int8 | The int8 body stays well under the 0.1% bar on both current-stack populations: 495-frame 1440x1080 lossless pair worst-frame share 0.002042% (frame 171), peak 25 levels, 0/495 frames above the bar; 13-frame clip_g... | `harness/model/esrgan-compact/pages/int8-quality-current-stack.txt` | — |
+| `engine-vs-model-current-stack` | current | engine | On the current stack the cached fp16 TRT engine matches the torch fp16 model on all 13 spread frames: 0.0% of pixels above 8 levels, peak 1 level, mean absolute error 0.0325 levels. | `harness/model/esrgan-compact/pages/engine-vs-model-current-stack.txt` | — |
 
 ### Table B — every record file
 
@@ -179,6 +181,7 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/eight-second-sweep.jsonl` | 6 | `eight-second-sweep.txt` | — |
 | `records/engine-fp16.jsonl` | 6 | `engine-fp16.txt` | — |
 | `records/engine-int8.jsonl` | 11 | `engine-int8.txt` | `trt-int8-two-pass` |
+| `records/engine-vs-model-current-stack.jsonl` | 6 | `engine-vs-model-current-stack.txt` | `engine-vs-model-current-stack` |
 | `records/fast-preset.jsonl` | 4 | `fast-preset-second-family.txt` | — |
 | `records/flip-condition.jsonl` | 4 | `flip-condition.txt` | — |
 | `records/fp16-engine.jsonl` | 17 | `fp16-engine-layers.txt` | — |
@@ -259,6 +262,7 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/int8-pipeline-ve.jsonl` | 3 | `int8-pipeline-ve.txt` | — |
 | `records/int8-price-predictor.jsonl` | 10 | `int8-price-predictor.txt` | — |
 | `records/int8-probe-cost.jsonl` | 3 | `int8-probe-cost-2026-11-19.txt` | `int8-certification-withdrawn` |
+| `records/int8-quality-current-stack.jsonl` | 8 | `int8-quality-current-stack.txt` | `int8-quality-current-stack` |
 | `records/int8-scales-bd.jsonl` | 9 | `int8-scales-bd.txt` | `engine-vs-model-uncertain`, `int8-body-vs-model` |
 | `records/int8-smooth-beacon-followup.jsonl` | 26 | `int8-smooth-beacon-followup.txt` | `int8-beacon-fit-current-stack`, `int8-smoothing-perhop-current-stack` |
 | `records/int8-smoothing.jsonl` | 6 | `int8-smoothing.txt` | `int8-smoothing` |
@@ -322,7 +326,7 @@ A page "reads" a record file when the page text names that `.jsonl` file. A verd
 | `records/trt-rtx-activation-fusion.jsonl` | 88 | `trt-rtx-activation-fusion.txt` | `trt-rtx-prelu-fusion-gap`, `trt-rtx-selu-softplus-fusion-gap` |
 | `records/wall-fixed-cost.jsonl` | 6 | `wall-fixed-cost.txt` | — |
 
-The five technique sets that used to be measured with no conclusion - tail shuffle, head fusion, halo chain, epilogue fold and the g3 three-accumulator variant - were registered as verdicts on 2026-12-07 (`int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`, `int8-epilogue-fold`, `int8-hop-g3`), each with its `scope` and the page as evidence. The channel-split experiment got one too (`int8-hop-csplit`, a negative result). Other record files remain measurements without a verdict: 117 of 149 at this generation show `—` in the last column. A new page with records and no verdict shows up there; this table is generated and pinned by tests.
+The five technique sets that used to be measured with no conclusion - tail shuffle, head fusion, halo chain, epilogue fold and the g3 three-accumulator variant - were registered as verdicts on 2026-12-07 (`int8-tail-epilogue`, `int8-head-fusion`, `int8-hop-halo-chain`, `int8-epilogue-fold`, `int8-hop-g3`), each with its `scope` and the page as evidence. The channel-split experiment got one too (`int8-hop-csplit`, a negative result). Other record files remain measurements without a verdict: 117 of 151 at this generation show `—` in the last column. A new page with records and no verdict shows up there; this table is generated and pinned by tests.
 
 ## 7. Production map (executable code, not comments)
 
